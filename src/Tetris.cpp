@@ -125,6 +125,7 @@ void draw(){
 
     cout << "Score: " << score << endl;
 }
+void removeLine(){
 
 
 int removeLine(){
@@ -140,6 +141,7 @@ int removeLine(){
                 break;
             }
         }
+        if (full) {
 
         if (full) {
             lines++;
@@ -150,11 +152,13 @@ int removeLine(){
                     board[row][col] = board[row - 1][col];
                 }
             }
+            
 
             // Xoa hang tren cung
             for (int col = 1; col < W - 1; col++) {
                 board[1][col] = ' ';
             }
+            
 
             i++;
         }
