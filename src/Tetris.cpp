@@ -1,5 +1,8 @@
 #include <iostream>
 #include <conio.h>
+#include <cstdlib>
+#include <ctime>
+#include <windows.h>
 
 using namespace std;
 #define H 20
@@ -7,6 +10,7 @@ using namespace std;
 char board[H][W] = {};
 
 int x, y, b;
+int score = 0;
 char blocks[][4][4] ={
         {{' ','I',' ',' '},
          {' ','I',' ',' '},
@@ -112,13 +116,20 @@ void initBoard(){
 '#';
             else board[i][j] = ' ';
 }
+
 void draw(){
     system("cls");
 
     for (int i = 0 ; i < H ; i++, cout<<endl)
         for (int j = 0 ; j < W ; j++) cout<<board[i][j];
+
+    cout << "Score: " << score << endl;
 }
-void removeLine(){
+
+
+int removeLine(){
+    int lines = 0;
+
     for (int i = H - 2; i >= 1; i--) {
         bool full = true;
 
@@ -129,23 +140,28 @@ void removeLine(){
                 break;
             }
         }
+
         if (full) {
+            lines++;
+
             // Dich cac hang phia tren xuong
             for (int row = i; row > 1; row--) {
                 for (int col = 1; col < W - 1; col++) {
                     board[row][col] = board[row - 1][col];
                 }
             }
-            
+
             // Xoa hang tren cung
             for (int col = 1; col < W - 1; col++) {
                 board[1][col] = ' ';
             }
-            
+
             i++;
         }
     }
+    return lines;
 }
+
 
 int main()
 {
@@ -180,12 +196,13 @@ int main()
                 soLanXoay++;
             }
             soLanXoay = 0;
-            removeLine();
+            int lines = removeLine();
+            score += lines * 100;
             x = 5; y = 0; b = rand()%7;
         }
         block2Board();
         draw();
-        _sleep(500);
+        Sleep(500);
     }
     return 0;
 }
