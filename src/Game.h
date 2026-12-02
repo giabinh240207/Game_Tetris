@@ -23,4 +23,5 @@ class Game{
         vector<Block> blocks; 
         Block currentBlock;
         Block nextBlock;
+        void LockBlock();
 };

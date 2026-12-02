@@ -1,6 +1,7 @@
 #include "Game.h"
 #include<random>
-
+ 
+using namespace std;
 Game::Game()
 {
     grid = Grid();
@@ -54,6 +55,7 @@ void Game::MoveBlockDown()
     currentBlock.Move(1,0);
     if(IsBlockOutSide()){ 
         currentBlock.Move(-1,0);
+        LockBlock();
     }
 }
 
@@ -69,4 +71,13 @@ bool Game::IsBlockOutSide(){
 void Game::RotateBlock(){
     currentBlock.Rotate();
     if(IsBlockOutSide()) currentBlock.UndoRotation(); // neu ma out thi dung viec xoay khoi 
+}
+
+void Game::LockBlock(){
+    vector<Position> tiles = currentBlock.GetCellPosition(); // vi tri hien tai cua tat cac o trong khoi
+    for (Position item:tiles){
+        grid.grid[item.row][item.col] = currentBlock.id;
+    }
+    currentBlock = nextBlock;
+    nextBlock = GetRandomBlock();
 }
