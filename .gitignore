@@ -1,2 +1,6 @@
 .DS_Store
 .pdf
+build/
+*.o
+*.d
+*.dSYM/

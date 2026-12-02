@@ -134,4 +134,4 @@ Có thể thêm việc đổi luôn giao diện chơi theo mức điểm hoặc 
 ## 5. Ghi chú
 
 - Các mục ở phần tính năng phụ có thể điều chỉnh thứ tự tùy thời gian và nguồn lực.
-- Mục 3.8 và 3.9 cần được thống nhất rõ phạm vi trước khi triển khai.
+- Mục 3.8 và 3.9 cần được thống nhất rõ phạm vi trước khi triển khai.x`
