@@ -5,11 +5,10 @@
 
 using namespace std;
 
-static mt19937 rng(random_device{}());
+static mt19937 rng(random_device{}()); //ham random
 
 Game::Game()
 {
-    srand(time(0)); // Khởi tạo seed theo thời gian thực trước khi lấy khối
     grid = Grid();
     blocks = GetAllBlocks();
     currentBlock = GetRandomBlock(); 
@@ -46,14 +45,14 @@ void Game::HandleInput(){
 void Game::MoveBlockLeft()
 {
     currentBlock.Move(0, -1);    
-    if(IsBlockOutSide()){
+    if(IsBlockOutSide()||BlockFits()==false){
         currentBlock.Move(0,1);
     }
 }
 void Game::MoveBlockRight()
 {
     currentBlock.Move(0,1);
-    if(IsBlockOutSide()){
+    if(IsBlockOutSide()||BlockFits()==false){
         currentBlock.Move(0,-1);
     }
 }
@@ -77,7 +76,7 @@ bool Game::IsBlockOutSide(){
 
 void Game::RotateBlock(){
     currentBlock.Rotate();
-    if(IsBlockOutSide()) currentBlock.UndoRotation(); // neu ma out thi dung viec xoay khoi 
+    if(IsBlockOutSide()||BlockFits()==false) currentBlock.UndoRotation(); // neu ma out thi dung viec xoay khoi 
 }
 
 void Game::LockBlock(){
