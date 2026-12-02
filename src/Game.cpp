@@ -53,7 +53,7 @@ void Game::MoveBlockRight()
 void Game::MoveBlockDown()
 {
     currentBlock.Move(1,0);
-    if(IsBlockOutSide()){ 
+    if(IsBlockOutSide()||BlockFits()==false){ 
         currentBlock.Move(-1,0);
         LockBlock();
     }
@@ -80,4 +80,12 @@ void Game::LockBlock(){
     }
     currentBlock = nextBlock;
     nextBlock = GetRandomBlock();
+} 
+
+bool Game::BlockFits(){
+    vector<Position> tiles  = currentBlock.GetCellPosition();
+    for(Position item : tiles){
+        if(grid.IsCellEmpty(item.row,item.col)==false) return false; 
+    }
+    return true;
 }

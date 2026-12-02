@@ -24,4 +24,5 @@ class Game{
         Block currentBlock;
         Block nextBlock;
         void LockBlock();
+        bool BlockFits();
 };
