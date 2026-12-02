@@ -163,6 +163,13 @@ int removeLine(){
     return lines;
 }
 
+bool hetCho(){
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            if (blocks[b][i][j] != ' ' && y + i >= 1 && board[y+i][x+j] != ' ')
+                return true;
+    return false;
+}
 
 int main()
 {
@@ -200,6 +207,12 @@ int main()
             int lines = removeLine();
             score += lines * 100;
             x = 5; y = 0; b = rand()%7;
+            if (hetCho()) {
+                draw();
+                cout << "GAME OVER! Diem cua ban: " << score << endl;
+                system("pause");
+                break;
+            }
         }
         block2Board();
         draw();
