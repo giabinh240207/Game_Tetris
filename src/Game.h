@@ -16,6 +16,7 @@ class Game{
         void MoveBlockRight();
 
         void MoveBlockDown();
+        bool gameOver = false;
 
     private: 
         void RotateBlock();

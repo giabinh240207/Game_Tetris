@@ -44,24 +44,36 @@ void Game::HandleInput(){
 
 void Game::MoveBlockLeft()
 {
-    currentBlock.Move(0, -1);    
-    if(IsBlockOutSide()||BlockFits()==false){
-        currentBlock.Move(0,1);
+     if (!gameOver)
+    {
+        currentBlock.Move(0, -1);
+        if (IsBlockOutSide() || BlockFits() == false)
+        {
+            currentBlock.Move(0, 1);
+        }
     }
 }
 void Game::MoveBlockRight()
 {
-    currentBlock.Move(0,1);
-    if(IsBlockOutSide()||BlockFits()==false){
-        currentBlock.Move(0,-1);
+   if (!gameOver)
+    {
+        currentBlock.Move(0, 1);
+        if (IsBlockOutSide() || BlockFits() == false)
+        {
+            currentBlock.Move(0, -1);
+        }
     }
 }
 void Game::MoveBlockDown()
 {
-    currentBlock.Move(1,0);
-    if(IsBlockOutSide()||BlockFits()==false){ 
-        currentBlock.Move(-1,0);
-        LockBlock();
+   if (!gameOver)
+    {
+        currentBlock.Move(1, 0);
+        if (IsBlockOutSide() || BlockFits() == false)
+        {
+            currentBlock.Move(-1, 0);
+            LockBlock();
+        }
     }
 }
 
@@ -75,8 +87,10 @@ bool Game::IsBlockOutSide(){
 }
 
 void Game::RotateBlock(){
-    currentBlock.Rotate();
-    if(IsBlockOutSide()||BlockFits()==false) currentBlock.UndoRotation(); // neu ma out thi dung viec xoay khoi 
+    if(!gameOver){
+        currentBlock.Rotate();
+        if(IsBlockOutSide()||BlockFits()==false) currentBlock.UndoRotation(); // neu ma out thi dung viec xoay khoi 
+    }
 }
 
 void Game::LockBlock(){
@@ -84,9 +98,14 @@ void Game::LockBlock(){
     for (Position item:tiles){
         grid.grid[item.row][item.col] = currentBlock.id;
     }
-    currentBlock = nextBlock;
-    nextBlock = GetRandomBlock();
     grid.ClearFullRows();
+    currentBlock = nextBlock;
+    if(BlockFits()==false){
+        gameOver = true;
+
+    }
+    nextBlock = GetRandomBlock();
+ 
 } 
 
 bool Game::BlockFits(){

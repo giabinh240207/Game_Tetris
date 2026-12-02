@@ -23,7 +23,7 @@ int main()
     {
 
         game.HandleInput();
-        if(EventTriggered(0.4))   game.MoveBlockDown(); // xoay mot khoang thoi gian thi khoi se roi xuong 
+        if(EventTriggered(0.01))   game.MoveBlockDown(); // xoay mot khoang thoi gian thi khoi se roi xuong 
         BeginDrawing();
         ClearBackground(darkBlue);
         game.Draw();
