@@ -32,3 +32,12 @@ vector<Position> Block::GetCellPosition()
     }
     return moveTiles;
 }
+
+void Block::Rotate()
+{
+    rotationState++;
+    if(rotationState== (int)cells.size()) // ep kieu int 
+    {
+        rotationState =0;
+    }
+}

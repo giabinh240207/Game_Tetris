@@ -32,6 +32,7 @@ void Game::HandleInput(){
     if (IsKeyPressed(KEY_LEFT)||IsKeyPressed(KEY_A))  MoveBlockLeft();   // sang trái: cột -1
     if (IsKeyPressed(KEY_RIGHT)||IsKeyPressed(KEY_D)) MoveBlockRight();    // sang phải: cột +1
     if (IsKeyPressed(KEY_DOWN)||IsKeyPressed(KEY_S))  MoveBlockDown();    // xuống: hàng +1
+    if (IsKeyPressed(KEY_UP)||IsKeyPressed(KEY_W)) RotateBlock(); //Gọi hàm xoay khối
 }
 
 void Game::MoveBlockLeft()
@@ -63,4 +64,8 @@ bool Game::IsBlockOutSide(){
         if(grid.IsCellOutside(item.row,item.col)) return true;
     }
     return false;
+}
+
+void Game::RotateBlock(){
+    currentBlock.Rotate();
 }

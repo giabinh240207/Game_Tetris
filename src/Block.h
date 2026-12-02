@@ -14,6 +14,7 @@ class Block
         vector<Position> GetCellPosition();
         int id; // ma dinh danh phan biet cac khoi khac nhau
         map<int, vector<Position>> cells;
+        void Rotate();
     private:
         int cellSize;
         int rotationState;
