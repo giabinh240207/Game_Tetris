@@ -68,4 +68,5 @@ bool Game::IsBlockOutSide(){
 
 void Game::RotateBlock(){
     currentBlock.Rotate();
+    if(IsBlockOutSide()) currentBlock.UndoRotation(); // neu ma out thi dung viec xoay khoi 
 }

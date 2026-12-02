@@ -15,6 +15,7 @@ class Block
         int id; // ma dinh danh phan biet cac khoi khac nhau
         map<int, vector<Position>> cells;
         void Rotate();
+        void UndoRotation(); // hoan tac viec xoay khoi 
     private:
         int cellSize;
         int rotationState;
