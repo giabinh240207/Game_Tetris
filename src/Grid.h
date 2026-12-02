@@ -13,7 +13,6 @@ class Grid
         void Draw();
         int grid[20][20];
     private:
-        vector<Color> GetCellColor();  
         int numRows, numColumns;
         int cellSize;
         vector<Color> colors; // mang luu tru mau sac cua cac khoi 

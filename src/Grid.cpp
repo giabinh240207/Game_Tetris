@@ -1,6 +1,6 @@
 #include "Grid.h"
 #include<iostream>
-
+#include "colors.h"
 using namespace std;
 
 Grid::Grid()
@@ -9,7 +9,7 @@ Grid::Grid()
     numColumns = 10;
     cellSize = 30;
     Initialize();
-    colors = GetCellColor();
+    colors = GetCellColors();
     Print();
 }
 
@@ -32,19 +32,6 @@ void Grid::Print()
     }
 }
 
-vector<Color> Grid::GetCellColor()
-{
-    Color cyan    = { 30, 190, 220, 255}; // I
-    Color yellow  = {240, 220,  30, 255}; // O (suy ra từ viền vàng)
-    Color magenta = {200,  50, 200, 255}; // T
-    Color green   = { 50, 200,  50, 255}; // S
-    Color red     = {240,  70,  20, 255}; // Z
-    Color blue    = { 30,  80, 230, 255}; // J
-    Color orange  = {230, 120,  20, 255}; // L
-    Color darkGrey = {26,31,40,225}; // màu cho ô trống 
-
-    return {darkGrey,cyan,yellow,magenta,green,red,blue,orange};
-}
 
 void Grid::Draw()
 {
