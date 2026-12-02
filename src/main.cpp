@@ -10,9 +10,7 @@ using namespace std;
 char board[H][W] = {};
 
 int x, y, b;
-int nextBlock;
 int score = 0;
-bool gameOver = false;
 char blocks[][4][4] ={
         {{' ','I',' ',' '},
          {' ','I',' ',' '},
@@ -114,35 +112,19 @@ void xoayBlock(){
 void initBoard(){
     for (int i = 0 ; i < H ; i++)
         for (int j = 0 ; j < W ; j++)
-            if (i == 0 || i == H-1 || j ==0 || j == W-1) board[i][j] = 
-'#';
+            if (i == 0 || i == H-1 || j ==0 || j == W-1) board[i][j] = '#';
             else board[i][j] = ' ';
 }
 
 void draw(){
     system("cls");
 
-    for (int i = 0; i < H; i++) {
-    for (int j = 0; j < W; j++)
-        cout << board[i][j];
-
-    if (i == 2) cout << "     NEXT BLOCK";
-    else if (i >= 3 && i <= 6) {
-        cout << "     ";
-        for (int j = 0; j < 4; j++)
-            cout << blocks[nextBlock][i-3][j];
-    }
-
-    cout << endl;
-}
+    for (int i = 0 ; i < H ; i++, cout<<endl)
+        for (int j = 0 ; j < W ; j++) cout<<board[i][j];
 
     cout << "Score: " << score << endl;
-
-    if (gameOver) {
-        cout << "\n========== GAME OVER ==========" << endl;
-        cout << "Final Score: " << score << endl;
-    }
 }
+
 
 int removeLine(){
     int lines = 0;
@@ -157,6 +139,7 @@ int removeLine(){
                 break;
             }
         }
+        if (full) {
 
         if (full) {
             lines++;
@@ -180,6 +163,7 @@ int removeLine(){
     }
     return lines;
 }
+}
 
 
 int main()
@@ -187,20 +171,14 @@ int main()
     srand(time(0));
     int soLanXoay = 0;
     x = 5; y = 0; b = rand()%7;
-    nextBlock = rand()%7;
     initBoard();
-    while (!gameOver){
+    while (1){
         boardDelBlock();
         if (kbhit()){
             char c = getch();
             if (c == 'a' && canMove(-1,0)) x--;
             if (c == 'd' && canMove( 1,0)) x++;
             if (c == 'x' && canMove( 0,1)) y++;
-               if (c == ' ') {
-               while (canMove(0,1)) {
-                     y++;
-                 }
-             }
             if (c == 'w') {
                 xoayBlock();
                 soLanXoay++;
@@ -223,21 +201,11 @@ int main()
             soLanXoay = 0;
             int lines = removeLine();
             score += lines * 100;
-
-            x = 5;
-            y = 0;
-            b = nextBlock;
-            nextBlock = rand()%7;
-
-            // Kiem tra vi tri xuat hien cua khoi moi
-            if (!canMove(0,0)) {
-            gameOver = true;
-            }
+            x = 5; y = 0; b = rand()%7;
         }
         block2Board();
         draw();
         Sleep(500);
     }
-    draw();
     return 0;
 }
