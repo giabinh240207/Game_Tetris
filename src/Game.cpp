@@ -36,6 +36,12 @@ void Game::Draw()
 }
 
 void Game::HandleInput(){
+    int keyPressed = GetKeyPressed();
+    if (gameOver && keyPressed != 0)
+    {
+        gameOver = false;
+        Reset();
+    }
     if (IsKeyPressed(KEY_LEFT)||IsKeyPressed(KEY_A))  MoveBlockLeft();   // sang trái: cột -1
     if (IsKeyPressed(KEY_RIGHT)||IsKeyPressed(KEY_D)) MoveBlockRight();    // sang phải: cột +1
     if (IsKeyPressed(KEY_DOWN)||IsKeyPressed(KEY_S))  MoveBlockDown();    // xuống: hàng +1
@@ -114,4 +120,13 @@ bool Game::BlockFits(){
         if(grid.IsCellEmpty(item.row,item.col)==false) return false; 
     }
     return true;
+}
+
+void Game::Reset()
+{
+    grid.Initialize();
+    blocks = GetAllBlocks();
+    currentBlock = GetRandomBlock();
+    nextBlock = GetRandomBlock();
+
 }
