@@ -125,8 +125,6 @@ void draw(){
 
     cout << "Score: " << score << endl;
 }
-void removeLine(){
-
 
 int removeLine(){
     int lines = 0;
@@ -141,7 +139,6 @@ int removeLine(){
                 break;
             }
         }
-        if (full) {
 
         if (full) {
             lines++;
