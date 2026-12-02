@@ -8,5 +8,5 @@
     "code-runner.executorMap": {
         "cpp": "cd $workspaceRoot && make run"
     },
-    "C_Cpp.errorSquiggles": "disabled"
+    "C_Cpp.errorSquiggles": "enabled"
 }

@@ -18,6 +18,7 @@ class Game{
         void MoveBlockDown();
 
     private: 
+        bool IsBlockOutSide();
         vector<Block> blocks; 
         Block currentBlock;
         Block nextBlock;

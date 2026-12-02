@@ -37,12 +37,30 @@ void Game::HandleInput(){
 void Game::MoveBlockLeft()
 {
     currentBlock.Move(0, -1);    
+    if(IsBlockOutSide()){
+        currentBlock.Move(0,1);
+    }
 }
 void Game::MoveBlockRight()
 {
     currentBlock.Move(0,1);
+    if(IsBlockOutSide()){
+        currentBlock.Move(0,-1);
+    }
 }
 void Game::MoveBlockDown()
 {
     currentBlock.Move(1,0);
+    if(IsBlockOutSide()){ 
+        currentBlock.Move(-1,0);
+    }
+}
+
+bool Game::IsBlockOutSide(){
+    vector<Position> tiles = currentBlock.GetCellPosition();
+    //dinh nghia khoi do co nam ngoai hay khong 
+    for(Position item:  tiles){
+        if(grid.IsCellOutside(item.row,item.col)) return true;
+    }
+    return false;
 }
