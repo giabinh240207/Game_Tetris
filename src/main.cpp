@@ -1,6 +1,18 @@
 #include <raylib.h>
 #include "Game.h"
 
+
+
+double lastUpdateTime = 0; //Bien theo doi thoi gian cap nhat cuoi cung cua tro choi
+bool EventTriggered(double interval) // ham kiem tra xem mot khoan thoi gian nao do da troi qua hay chua 
+{
+    double currentTime =  GetTime();
+    if(currentTime - lastUpdateTime >= interval){
+        lastUpdateTime = currentTime;
+        return true;
+    }
+    return false;
+}
 int main()
 {
     Color darkBlue = {44,44,127,255}; // tao mau dark blue  
@@ -12,7 +24,7 @@ int main()
     {
 
         game.HandleInput();
-        game.MoveBlockDown();
+        if(EventTriggered(0.5))   game.MoveBlockDown();
         BeginDrawing();
         ClearBackground(darkBlue);
         game.Draw();
