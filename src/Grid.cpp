@@ -39,9 +39,10 @@ bool Grid::IsCellOutside(int row, int column)
     return true;
 }
 
-bool Grid::IsCellEmpty(int row, int column){ // hàm kiểm tra lứoi có trống hay không 
-    if(grid[row][column]==0) return true;
-    return false;
+bool Grid::IsCellEmpty(int row, int col)
+{
+    if (row < 0) return true;      // phía trên lưới: luôn trống, không đụng đến mảng
+    return grid[row][col] == 0;
 }
 
 int Grid::ClearFullRows(){

@@ -4,6 +4,7 @@
 #include "position.h"
 #include "colors.h"
 
+
 using namespace std;
 class Block
 {

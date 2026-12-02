@@ -37,7 +37,7 @@ void Game::Draw()
 
 void Game::HandleInput(){
     int keyPressed = GetKeyPressed();
-    if (gameOver && keyPressed != 0)
+    if (gameOver && IsKeyPressed(KEY_ENTER))
     {
         gameOver = false;
         Reset();
@@ -100,19 +100,20 @@ void Game::RotateBlock(){
 }
 
 void Game::LockBlock(){
-    vector<Position> tiles = currentBlock.GetCellPosition(); // vi tri hien tai cua tat cac o trong khoi
-    for (Position item:tiles){
+    vector<Position> tiles = currentBlock.GetCellPosition();
+    for (Position item : tiles){
         grid.grid[item.row][item.col] = currentBlock.id;
     }
     grid.ClearFullRows();
     currentBlock = nextBlock;
-    if(BlockFits()==false){
+    if(BlockFits() == false){
         gameOver = true;
-
+        while(BlockFits() == false)       // đẩy khối lên cho đến khi hết đè
+            currentBlock.Move(-1, 0);
+        return;
     }
     nextBlock = GetRandomBlock();
- 
-} 
+}
 
 bool Game::BlockFits(){
     vector<Position> tiles  = currentBlock.GetCellPosition();
