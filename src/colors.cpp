@@ -12,5 +12,5 @@ using namespace std;
     const Color darkGrey = {26,31,40,225}; // màu cho ô trống 
 
 vector<Color> GetCellColors(){
-    return {darkGrey,orange,yellow,magenta,green,red,blue,orange};
+    return {darkGrey,orange,blue,cyan,yellow,green,magenta,red};
 }

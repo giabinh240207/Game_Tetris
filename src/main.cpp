@@ -1,6 +1,5 @@
 #include <raylib.h>
-#include "Grid.h"
-#include "Blocks.cpp"
+#include "Game.h"
 
 int main()
 {
@@ -8,19 +7,14 @@ int main()
     InitWindow(300, 600, "raylib Tetris");
     SetTargetFPS(60); //số khung hình trên giây
 
-    Grid grid = Grid();
-    grid.Print();
-
-    LBlock block = LBlock();
-   
-
+    Game game = Game();
 
     while(WindowShouldClose()==false)
     {
+        game.HandleInput();
         BeginDrawing();
         ClearBackground(darkBlue);
-        grid.Draw();
-        block.Draw();
+        game.Draw();
         EndDrawing();
     }
 

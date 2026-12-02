@@ -10,10 +10,14 @@ class Block
     public:
         Block();
         void Draw();
-        int id; // ma dinh danh phan biet cac khoi khac nhau 
+        void Move(int row, int col);
+        vector<Position> GetCellPosition();
+        int id; // ma dinh danh phan biet cac khoi khac nhau
         map<int, vector<Position>> cells;
     private:
         int cellSize;
         int rotationState;
         vector<Color> colors;
+        int rowOffset;
+        int colOffset;
 };

@@ -1,0 +1,48 @@
+#include "Game.h"
+#include<random>
+
+Game::Game()
+{
+    grid = Grid();
+    blocks = GetAllBlocks();
+    currentBlock = GetRandomBlock(); 
+    nextBlock = GetRandomBlock();
+}
+Block Game::GetRandomBlock(){
+    if(blocks.empty()){
+        blocks = GetAllBlocks();
+    }
+    int randomIndex = rand() % blocks.size();
+    Block block = blocks[randomIndex];
+    blocks.erase(blocks.begin()+randomIndex);
+    return block;
+}
+
+vector<Block> Game::GetAllBlocks(){
+    return  {IBlock(), JBlock(), LBlock(), OBlock(), SBlock(), TBlock(), ZBlock()};
+}
+
+void Game::Draw()
+{
+    grid.Draw();
+    currentBlock.Draw();
+}
+
+void Game::HandleInput(){
+    if (IsKeyPressed(KEY_LEFT)||IsKeyPressed(KEY_A))  MoveBlockLeft();   // sang trái: cột -1
+    if (IsKeyPressed(KEY_RIGHT)||IsKeyPressed(KEY_D)) MoveBlockRight();    // sang phải: cột +1
+    if (IsKeyPressed(KEY_DOWN)||IsKeyPressed(KEY_S))  MoveBlockDown();    // xuống: hàng +1
+}
+
+void Game::MoveBlockLeft()
+{
+    currentBlock.Move(0, -1);    
+}
+void Game::MoveBlockRight()
+{
+    currentBlock.Move(0,1);
+}
+void Game::MoveBlockDown()
+{
+    currentBlock.Move(1,0);
+}

@@ -10,7 +10,6 @@ Grid::Grid()
     cellSize = 30;
     Initialize();
     colors = GetCellColors();
-    Print();
 }
 
 void Grid::Initialize()
@@ -21,17 +20,6 @@ void Grid::Initialize()
         }
     }
 }
-
-void Grid::Print()
-{
-    for(int row =0; row<numRows;row++){
-        for(int col = 0; col<numColumns ; col++){
-            cout<<grid[row][col] << " ";
-        }
-        cout << '\n';
-    }
-}
-
 
 void Grid::Draw()
 {
