@@ -2,7 +2,6 @@
 #include "Game.h"
 
 
-
 double lastUpdateTime = 0; //Bien theo doi thoi gian cap nhat cuoi cung cua tro choi
 bool EventTriggered(double interval) // ham kiem tra xem mot khoan thoi gian nao do da troi qua hay chua 
 {
@@ -24,7 +23,7 @@ int main()
     {
 
         game.HandleInput();
-        if(EventTriggered(0.5))   game.MoveBlockDown();
+        if(EventTriggered(0.4))   game.MoveBlockDown(); // xoay mot khoang thoi gian thi khoi se roi xuong 
         BeginDrawing();
         ClearBackground(darkBlue);
         game.Draw();

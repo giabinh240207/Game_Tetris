@@ -1,9 +1,15 @@
 #include "Game.h"
-#include<random>
- 
+#include <cstdlib>
+#include <ctime>
+#include <random>
+
 using namespace std;
+
+static mt19937 rng(random_device{}());
+
 Game::Game()
 {
+    srand(time(0)); // Khởi tạo seed theo thời gian thực trước khi lấy khối
     grid = Grid();
     blocks = GetAllBlocks();
     currentBlock = GetRandomBlock(); 
@@ -13,9 +19,10 @@ Block Game::GetRandomBlock(){
     if(blocks.empty()){
         blocks = GetAllBlocks();
     }
-    int randomIndex = rand() % blocks.size();
+    uniform_int_distribution<int> dist(0, blocks.size() - 1);
+    int randomIndex = dist(rng);
     Block block = blocks[randomIndex];
-    blocks.erase(blocks.begin()+randomIndex);
+    blocks.erase(blocks.begin() + randomIndex);
     return block;
 }
 
