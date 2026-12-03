@@ -162,6 +162,7 @@ void Game::Reset()
     currentBlock = GetRandomBlock();
     nextBlock = GetRandomBlock();
     UpdateScore(0,0);
+    score=0;
 }
 
 void Game::UpdateScore(int LineClear, int moveBlockDown){
