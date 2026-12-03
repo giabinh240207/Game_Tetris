@@ -101,7 +101,7 @@ classDiagram
 ## 1. Setup Game Loop (`src/main.cpp`)
 
 ### Khởi tạo & Định nghĩa (`Definitions`)
-- Khởi tạo cửa sổ game với kích thước `500 × 620` px và tốc độ khung hình mục tiêu `SetTargetFPS(60)`.
+- Khởi tạo cửa sổ game với kích thước `700 × 620` px và tốc độ khung hình mục tiêu `SetTargetFPS(60)`.
 - Nạp font chữ pixel `Font/monogram.ttf` qua `LoadFontEx("Font/monogram.ttf", 64, 0, 0)`.
 - Khởi tạo đối tượng điều phối chính `Game game = Game();`.
 - Hiển thị sảnh chờ bằng `DrawStartMenu(font)`; `Enter` bắt đầu ván và tiếp tục nhạc nền, `Esc` thoát. Nhịp rơi chưa chạy khi ở sảnh chờ.
@@ -199,7 +199,7 @@ Khi một khối chạm đáy trong `Game::LockBlock()`:
 
 ## 9. Create User Interface (`src/main.cpp`, `src/Game.cpp`, `src/colors.cpp`)
 
-- **Cửa sổ & Tông màu:** Kích thước `500 × 620` px, nền `darkBlue` (`{44, 44, 127, 255}`), các khung bảng phụ tô màu `lightBlue` (`{59, 85, 162, 255}`) bằng `DrawRectangleRounded(..., 0.3, 6, lightBlue)`.
+- **Cửa sổ & Tông màu:** Kích thước `700 × 620` px, nền `darkBlue` (`{44, 44, 127, 255}`), các khung bảng phụ tô màu `lightBlue` (`{59, 85, 162, 255}`) bằng `DrawRectangleRounded(..., 0.3, 6, lightBlue)`.
 - **Sảnh chờ:** `DrawStartMenu()` hiển thị tên game và hướng dẫn phím; game chỉ bắt đầu khi nhấn `Enter`.
 - **Bố cục màn hình:**
   - **Bên trái (`11, 11`, rộng `300 × 600`):** Khu vực lưới chơi `20 × 10` và khối đang rơi, bảo vệ viền bằng `BeginScissorMode`.
@@ -256,3 +256,10 @@ Khi một khối chạm đáy trong `Game::LockBlock()`:
 - **Tính trừu tượng & Module hóa (Abstraction & Modularity):** Tách rõ trách nhiệm từng lớp (`Position` cho tọa độ, `Grid` cho bàn cờ, `Block` cho mảnh ghép, `Game` cho luật chơi & âm thanh, `main.cpp` cho vòng lặp cửa sổ), thuận lợi để nhân bản hoặc nâng cấp thành chế độ 2 người chơi / đấu với AI.
 - **Quản lý tài nguyên (RAII):** Khởi tạo và thu hồi tài nguyên âm thanh Raylib gắn trực tiếp với constructor `Game()` và destructor `~Game()`.
 
+
+## Bổ sung gameplay trên nhánh `codex/ghost-hold-wall-kick-repeat`
+
+- Ghost Piece dùng bản sao của khối hiện tại và kiểm tra va chạm như Hard Drop; chỉ vẽ viền mờ, không thay đổi trạng thái bàn.
+- Hold (`C` hoặc `Shift`) lưu khối theo loại và tạo lại tại vị trí sinh; chỉ đổi một lần trước khi khối được khóa.
+- Xoay thử các vị trí dịch ngang/lên khi vị trí ban đầu không hợp lệ; đây là wall kick đơn giản, chưa phải SRS chuẩn.
+- Giữ trái/phải: di chuyển ngay, trễ ban đầu 0.17 giây, lặp mỗi 0.045 giây. Giữ xuống: lặp mỗi 0.045 giây và cộng điểm chỉ khi rơi thật.

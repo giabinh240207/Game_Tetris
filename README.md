@@ -20,7 +20,7 @@
 **Tetris** là tựa game giải đố kinh điển, nơi người chơi điều khiển 7 loại khối **Tetromino** rơi từ trên xuống, di chuyển và xoay sao cho lấp đầy các hàng ngang trên lưới `20 × 10` để ghi điểm và giữ ván chơi lâu nhất có thể.
 
 ### Tính năng đã cài đặt trong mã nguồn hiện tại
-- **Lưới chơi `20 × 10` (`30 × 30` px/ô)** với giao diện đồ họa `500 × 620` px chạy mượt ở `60 FPS`, sử dụng font pixel `Font/monogram.ttf`.
+- **Lưới chơi `20 × 10` (`30 × 30` px/ô)** với giao diện đồ họa `700 × 620` px chạy mượt ở `60 FPS`, sử dụng font pixel `Font/monogram.ttf`.
 - **7 loại khối Tetromino chuẩn** (`I`, `J`, `L`, `O`, `S`, `Z`, `T`) với bảng màu riêng biệt và **cơ chế sinh khối ngẫu nhiên 7-Bag** (đảm bảo đủ 7 khối mới lặp vòng).
 - **Xoay khối & kiểm tra va chạm** theo biên lưới và các ô đã khóa (tự động hoàn tác nếu xoay bị vướng).
 - **Xem trước khối tiếp theo (`Next`)** được căn giữa tự động trong khung riêng.
@@ -28,10 +28,11 @@
 - **Âm thanh cơ bản** gồm nhạc nền lặp (`Sounds/music.mp3`) và hiệu ứng xoay khối (`Sounds/rotate.mp3`), xóa hàng (`Sounds/clear.mp3`).
 - **Màn hình Game Over & Chơi lại nhanh** bằng phím `Enter`; **Hard Drop** bằng `Space` và **Pause/Resume** bằng `P` hoặc `F1`.
 - **Sảnh chờ:** mở game vào màn hình hướng dẫn phím, nhấn `Enter` để bắt đầu; nhạc nền chỉ chạy khi vào ván.
+- **Gameplay mở rộng:** Ghost Piece báo vị trí đáp, Hold bằng `C` hoặc `Shift` (một lần mỗi khối), xoay sát tường bằng wall kick, giữ phím để di chuyển/rơi liên tục.
 - **Phản hồi xóa hàng:** hàng vừa xóa chớp sáng ngắn và hiện số điểm nhận được.
 
 ### Định hướng mở rộng tiếp theo
-- Việc cần làm tiếp: **Ghost Piece**, **Hold (`C`)**, **3 mức độ khó / Level**, **High Score / Bảng xếp hạng**, **Chơi với AI (2 màn hình)**, **đổi màu khối theo mốc điểm / Theme / Particle** và **Multiplayer**.
+- Việc cần làm tiếp: **3 mức độ khó / Level**, **High Score / Bảng xếp hạng**, **Chơi với AI (2 màn hình)**, **đổi màu khối theo mốc điểm / Theme / Particle** và **Multiplayer**.
 - Chi tiết đối chiếu tiến độ và lộ trình xem tại [doc/Feature.md](doc/Feature.md).
 
 ---
@@ -221,16 +222,17 @@ cd Game_Tetris
 
 | Phím điều khiển | Chức năng |
 |:---:|---|
-| `←` hoặc `A` | Di chuyển khối sang trái 1 cột |
-| `→` hoặc `D` | Di chuyển khối sang phải 1 cột |
-| `↓` hoặc `S` | Rơi nhanh xuống 1 hàng (**Soft Drop**, `+1` điểm/ô) |
+| `←` hoặc `A` | Sang trái; giữ phím để trượt liên tục |
+| `→` hoặc `D` | Sang phải; giữ phím để trượt liên tục |
+| `↓` hoặc `S` | Soft Drop; giữ phím để rơi liên tục (`+1` điểm/ô di chuyển thật) |
 | `↑` hoặc `W` | Xoay khối theo chiều kim đồng hồ |
+| `C` hoặc `Shift` | Cất/đổi khối trong ô Hold, tối đa một lần trước khi khối hiện tại khóa |
 | `Space` | Thả khối xuống ngay (**Hard Drop**, `+2` điểm mỗi hàng rơi) |
 | `P` hoặc `F1` | Tạm dừng / tiếp tục; `F1` tiện dùng khi đang bật gõ tiếng Việt |
 | `Enter` | Bắt đầu từ sảnh chờ hoặc chơi lại khi **GAME OVER** |
 | `ESC` | Thoát trò chơi |
 
-Khi UniKey/EVKey ở chế độ **V**, hãy ưu tiên phím mũi tên, `Space`, `F1`, `Enter` và `Esc`. Các phím chữ `W/A/S/D/P` vẫn dùng được khi bộ gõ không chặn phím; có thể chuyển sang **E** nếu muốn dùng chúng. Chưa có chức năng giữ khối bằng `C`.
+Khi UniKey/EVKey ở chế độ **V**, hãy ưu tiên phím mũi tên, `Space`, `F1`, `Enter` và `Esc`. Các phím chữ `W/A/S/D/P` vẫn dùng được khi bộ gõ không chặn phím; có thể chuyển sang **E** nếu muốn dùng chúng. Có thể dùng `Shift` để Hold khi bộ gõ chặn phím `C`. Viền trắng mờ trên bảng là vị trí Ghost Piece.
 
 ### 5.4. Cách tính điểm (`Game::UpdateScore()`)
 
