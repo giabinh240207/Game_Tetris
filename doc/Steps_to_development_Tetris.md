@@ -104,12 +104,12 @@ classDiagram
 - Khởi tạo cửa sổ game với kích thước `500 × 620` px và tốc độ khung hình mục tiêu `SetTargetFPS(60)`.
 - Nạp font chữ pixel `Font/monogram.ttf` qua `LoadFontEx("Font/monogram.ttf", 64, 0, 0)`.
 - Khởi tạo đối tượng điều phối chính `Game game = Game();`.
-- Định nghĩa hàm `EventTriggered(double interval)` sử dụng `GetTime()` và biến `lastUpdateTime` để kích hoạt rơi khối tự động theo chu kỳ `interval = 0.1` giây mà không làm đóng băng vòng lặp vẽ 60 FPS.
+- Định nghĩa hàm `EventTriggered(double interval)` sử dụng `GetTime()` và biến `lastUpdateTime` để kích hoạt rơi khối tự động theo chu kỳ `interval = 0.3` giây mà không làm đóng băng vòng lặp vẽ 60 FPS.
 
 ### Vòng lặp chính (`Game loop`)
 Trong `while (WindowShouldClose() == false)` thực hiện tuần tự 3 pha mỗi frame:
 1. **Cập nhật âm thanh & nhận phím:** `UpdateMusicStream(game.music)` và `game.HandleInput()`.
-2. **Cập nhật trạng thái theo thời gian:** Nếu `EventTriggered(0.1)` trả về `true` → gọi `game.MoveBlockDown()`.
+2. **Cập nhật trạng thái theo thời gian:** Nếu `EventTriggered(INITIAL_DROP_INTERVAL)` trả về `true` và game không tạm dừng → gọi `game.MoveBlockDown()`.
 3. **Vẽ khung hình:** `BeginDrawing()` → tô nền `ClearBackground(darkBlue)` → vẽ giao diện `Score`, `Next`, `GAME OVER` → gọi `game.Draw()` → `EndDrawing()`.
 - Khi thoát vòng lặp: gọi `CloseWindow()` (và destructor `~Game()` tự động giải phóng tài nguyên âm thanh).
 
