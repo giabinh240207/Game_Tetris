@@ -55,10 +55,11 @@ int main()
         
         if(game.gameOver){
             DrawTextEx(font,"GAME OVER",{320,450},38,2,WHITE);
+            DrawTextEx(font,"Enter to retry",{320,490},23,2,WHITE);
        }
         else if(game.paused){
             DrawTextEx(font,"PAUSED",{345,450},38,2,WHITE);
-            DrawTextEx(font,"P to resume",{320,490},25,2,WHITE);
+            DrawTextEx(font,"F1 / P: resume",{320,490},23,2,WHITE);
         }
         game.Draw();
         EndDrawing();
