@@ -22,18 +22,19 @@
 ### Tính năng đã cài đặt trong mã nguồn hiện tại
 - **Lưới chơi `20 × 10` (`30 × 30` px/ô)** với giao diện đồ họa `700 × 620` px chạy mượt ở `60 FPS`, sử dụng font pixel `Font/monogram.ttf`.
 - **7 loại khối Tetromino chuẩn** (`I`, `J`, `L`, `O`, `S`, `Z`, `T`) với bảng màu riêng biệt và **cơ chế sinh khối ngẫu nhiên 7-Bag** (đảm bảo đủ 7 khối mới lặp vòng).
-- **Xoay khối & kiểm tra va chạm** theo biên lưới và các ô đã khóa (tự động hoàn tác nếu xoay bị vướng).
+- **Xoay theo SRS chiều kim đồng hồ** với 5 vị trí thử riêng cho khối I và nhóm J/L/S/T/Z; O không xoay. Sau khi chạm đáy có 0,5 giây để chỉnh vị trí (tối đa 15 lần đặt lại thời gian); Hard Drop vẫn khóa ngay.
 - **Xem trước khối tiếp theo (`Next`)** được căn giữa tự động trong khung riêng.
 - **Xóa hàng đầy & dồn hàng trên xuống** trong một lần quét, kèm **tính điểm liên tục** (xóa 1/2/3/4 hàng, Soft Drop và Hard Drop).
-- **Âm thanh cơ bản** gồm nhạc nền lặp (`Sounds/music.mp3`) và hiệu ứng xoay khối (`Sounds/rotate.mp3`), xóa hàng (`Sounds/clear.mp3`).
-- **Màn hình Game Over & Chơi lại nhanh** bằng phím `Enter`; **Hard Drop** bằng `Space` và **Pause/Resume** bằng `P` hoặc `F1`.
-- **Sảnh chờ:** mở game vào màn hình hướng dẫn phím, nhấn `Enter` để bắt đầu; nhạc nền chỉ chạy khi vào ván.
-- **Gameplay mở rộng:** Ghost Piece báo vị trí đáp, Hold bằng `C` hoặc `Shift` (một lần mỗi khối), xoay sát tường bằng wall kick, giữ phím để di chuyển/rơi liên tục.
-- **Phản hồi Hard Drop và xóa hàng:** Space tạo tia sét từ asset theo màu khối lao xuống Ghost Piece, lóe ở điểm đáp và rung hình; hàng vừa xóa chớp sáng ngắn và hiện điểm nhận được. Bấm ô `FX` hoặc `F4` để thử màu sét theo khối / trắng / xám.
+- **Âm thanh cơ bản** gồm hai nhạc nền chiptune CC0 (`Sounds/*.ogg`) và hiệu ứng xoay khối (`Sounds/rotate.mp3`), xóa hàng (`Sounds/clear.mp3`).
+- **Màn hình Game Over** tự lưu điểm cho profile đang chọn; chơi lại bằng phím `Enter`; **Hard Drop** bằng `Space` và **Pause/Resume** bằng `P` hoặc `F1`.
+- **Sảnh chờ:** nhập và lưu tên trước khi chơi; ô tên có ví dụ `EX: BINH`, con trỏ khi bấm vào. Mỗi tên là một profile điểm cao riêng. Nhấn `Enter` để bắt đầu sau khi lưu tên; nhạc nền chỉ chạy khi vào ván.
+- **Gameplay mở rộng:** Ghost Piece báo vị trí đáp, Hold bằng phím mặc định `C` (một lần mỗi khối), xoay sát tường bằng wall kick, giữ phím để di chuyển/rơi liên tục.
+- **Phản hồi khi khối đáp và xóa hàng:** Hard Drop tạo tia sét từ asset theo màu khối lao xuống Ghost Piece; lóe và rung theo màu khối khi khối đáp, kể cả khi chạm đáy tự nhiên. Hàng vừa xóa chớp sáng ngắn và hiện điểm nhận được. Bấm ô `FX` hoặc `F4` để thử màu sét theo khối / trắng / xám.
 - **FX TEST:** nút riêng ở sảnh chờ để thử Hard Drop liên tục. Giữ `Space` hoặc bật nút `AUTO DROP` để lặp tự động; có thể bấm `DROP` từng lần. Khối biến mất sau khi thả, khối kế tiếp xuất hiện theo thứ tự L/J/I/O/S/T/Z. Không có trọng lực, khóa khối, điểm hay lưu High Score trong chế độ này.
 - **Độ khó và Level:** bấm chuột chọn `EASY / NORMAL / HARD` ở sảnh chờ hoặc dùng phím; mỗi 10 hàng xóa tăng một Level và tăng tốc rơi.
-- **Điểm cao:** tự lưu 10 ván điểm cao nhất vào `data/highscores.txt` khi Game Over. Trong ván chỉ hiện biểu tượng vương miện và điểm cao; chọn `HIGHSCORES` ở menu để xem Top 10.
-- **Âm thanh:** bấm nút `SOUND` hoặc nhấn `M`/`F3` để bật/tắt toàn bộ nhạc và hiệu ứng âm thanh.
+- **Điểm cao:** chọn profile tên tối đa 12 ký tự trước khi vào ván; Game Over tự lưu điểm theo profile đó. `HIGHSCORES` trong menu có Top 10 chung hoặc theo Easy/Normal/Hard; dữ liệu 4 cột cũ vẫn đọc được với tên `ANON`. Trong ván chỉ có vương miện và điểm cao của profile đang chơi.
+- **Settings (bánh răng):** đổi 7 phím gameplay bằng chuột và phím mới, lưu vào `data/settings.txt`; bật/tắt riêng nhạc, SFX và rung; chuyển giữa hai bản nhạc chiptune CC0. Nút trong Pause vẫn bật/tắt âm thanh và rung. Menu có tiếng click tự tạo cho nút bấm.
+- **SFX mới:** mở menu phát tiếng pop, Hard Drop phát tiếng sét ngắn kèm va chạm, còn khối tự khóa phát tiếng va chạm. Tất cả theo công tắc SFX trong Settings.
 
 ### Định hướng mở rộng tiếp theo
 - Việc cần làm tiếp: **Chơi với AI (2 màn hình)**, **đổi màu khối theo mốc điểm / Theme / Particle** và **Multiplayer**.
@@ -51,7 +52,7 @@
 | Thư viện đồ họa & âm thanh | **Raylib** (OpenGL + GLFW + AudioDevice; đã kiểm thử với Raylib `6.2`) |
 | Build system | **GNU Make** ([Makefile](Makefile) tự nhận diện macOS Intel `/usr/local` & Apple Silicon `/opt/homebrew`) |
 | Môi trường IDE | **Visual Studio Code** (IntelliSense, Build Tasks, LLDB Debug cấu hình sẵn trong `.vscode/`) |
-| Tài nguyên | Font TTF (`Font/monogram.ttf`), âm thanh MP3 (`Sounds/*.mp3`) |
+| Tài nguyên | Font TTF (`Font/monogram.ttf`), âm thanh MP3 (`Sounds/`) |
 
 ### Thiết kế hướng đối tượng (OOP)
 
@@ -62,7 +63,8 @@
 | `LBlock`..`ZBlock` | `src/Blocks.cpp` | 7 lớp con **kế thừa** từ `Block`, định nghĩa tọa độ 4 trạng thái xoay (`OBlock` 1 trạng thái) và vị trí spawn riêng cho từng khối. |
 | `Grid` | `src/Grid.h`, `src/Grid.cpp` | Quản lý bảng chơi `20 × 10`: khởi tạo lưới, vẽ ô, kiểm tra biên (`IsCellOutside`), kiểm tra ô trống (`IsCellEmpty`), xóa hàng đầy và dồn hàng (`ClearFullRows`). |
 | `Game` | `src/Game.h`, `src/Game.cpp` | Bộ điều phối trung tâm (**Composition** sở hữu `Grid` và `Block`): sinh khối 7-Bag, xử lý bàn phím, kiểm tra va chạm, khóa khối, tính điểm, reset ván chơi và quản lý vòng đời âm thanh (**RAII**). |
-| `ScoreStore` | `src/ScoreStore.h`, `src/ScoreStore.cpp` | Đọc và lưu Top 10 điểm vào file cục bộ; bỏ qua hàng dữ liệu không hợp lệ. |
+| `ScoreStore` | `src/ScoreStore.h`, `src/ScoreStore.cpp` | Đọc và lưu điểm theo profile/độ khó; hiển thị Top 10 chung hoặc theo độ khó. |
+| `PlayerProfile` | `src/PlayerProfile.h`, `src/PlayerProfile.cpp` | Chuẩn hóa và lưu tên profile đang chọn. |
 | `colors` | `src/colors.h`, `src/colors.cpp` | Bảng màu RGBA chuẩn hóa và hàm `GetCellColors()` ánh xạ theo chỉ số `0..7`. |
 
 ### Kỹ thuật lập trình nổi bật trong mã nguồn
@@ -88,7 +90,13 @@ Game_Tetris/
 │   └── monogram.ttf             # Font pixel hiển thị Score, Next, GAME OVER
 ├── Sounds/
 │   ├── clear.mp3                # Hiệu ứng âm thanh khi xóa hàng
-│   ├── music.mp3                # Nhạc nền trong game
+│   ├── crazy_chiptune.ogg       # Nhạc nền CC0, lựa chọn 1
+│   ├── overworld_chiptune.ogg   # Nhạc nền CC0, lựa chọn 2
+│   ├── menu_click.wav           # Tiếng click do dự án tự tổng hợp
+│   ├── menu_popup.ogg           # Mở menu/pause (CC0)
+│   ├── hard_drop_lightning.wav  # Sét khi Hard Drop (CC0, đã cắt ngắn)
+│   ├── block_land.wav           # Va chạm khi khóa khối (CC0)
+│   ├── ASSET_SOURCES.md         # Nguồn và giấy phép âm thanh
 │   └── rotate.mp3               # Hiệu ứng âm thanh khi xoay khối
 ├── doc/
 │   ├── Feature.md               # Đặc tả tính năng Core/Extended & đối chiếu code
@@ -97,6 +105,8 @@ Game_Tetris/
 │   ├── main.cpp                 # Điểm vào chương trình, Game Loop & vẽ UI khung phụ
 │   ├── Game.h / Game.cpp        # Lớp điều phối chính (logic, input, điểm, âm thanh)
 │   ├── ScoreStore.h / ScoreStore.cpp # Lưu bảng điểm cao cục bộ
+│   ├── Settings.h / Settings.cpp # Lưu phím và tùy chọn âm thanh/rung
+│   ├── PlayerProfile.h / PlayerProfile.cpp # Lưu profile đang chọn
 │   ├── Grid.h / Grid.cpp        # Lớp lưới chơi 20x10 & xử lý xóa hàng
 │   ├── Block.h / Block.cpp      # Lớp cơ sở cho khối Tetromino
 │   ├── Blocks.cpp               # 7 lớp khối kế thừa (L, J, I, O, S, T, Z)
@@ -122,7 +132,7 @@ git clone https://github.com/giabinh240207/Game_Tetris.git
 cd Game_Tetris
 ```
 
-> ⚠️ **Lưu ý quan trọng khi chạy:** Luôn chạy file thực thi từ **thư mục gốc của dự án** (`Game_Tetris/`) để game nạp đúng đường dẫn tương đối `Font/monogram.ttf` và `Sounds/*.mp3`.
+> ⚠️ **Lưu ý quan trọng khi chạy:** Luôn chạy file thực thi từ **thư mục gốc của dự án** (`Game_Tetris/`) để game nạp đúng đường dẫn tương đối `Font/monogram.ttf` và `Sounds/`.
 
 ---
 
@@ -171,10 +181,12 @@ cd Game_Tetris
 2. Mở terminal tại thư mục gốc `Game_Tetris/` và biên dịch (liệt kê các file `.cpp` trừ `Blocks.cpp` vì `Game.h` đang `#include "Blocks.cpp"`). Trên PowerShell, chạy `./scripts/build-windows.ps1`; script đóng bản game cũ, build vào **một tên cố định** `build/tetris.exe` và chép DLL cần thiết. Hoặc dùng lệnh thủ công trong MSYS2 UCRT64:
    ```bash
    mkdir -p build
-   g++ -std=c++17 src/main.cpp src/Game.cpp src/Grid.cpp src/Block.cpp src/ScoreStore.cpp src/colors.cpp src/position.cpp -Isrc -o build/tetris.exe -lraylib -lopengl32 -lgdi32 -lwinmm
+   g++ -std=c++17 src/main.cpp src/Game.cpp src/Grid.cpp src/Block.cpp src/ScoreStore.cpp src/Settings.cpp src/PlayerProfile.cpp src/colors.cpp src/position.cpp -Isrc -o build/tetris.exe -lraylib -lopengl32 -lgdi32 -lwinmm
    ./build/tetris.exe
    ```
    *(Hoặc dùng bộ cài Raylib chính thức từ raylib.com cho Notepad++ / MinGW nếu không dùng MSYS2.)*
+
+3. Để tạo bản chơi trên máy Windows khác, chạy `./scripts/package-windows.ps1`. File `build/Tetris-Windows-Portable.zip` chứa `tetris.exe`, DLL, font, hình và âm thanh. Giải nén **toàn bộ ZIP** rồi mở `Start-Game.bat` hoặc `tetris.exe` trong thư mục vừa giải nén; không chạy riêng file EXE.
 
 ---
 
@@ -197,7 +209,7 @@ cd Game_Tetris
 2. Biên dịch và chạy từ thư mục gốc `Game_Tetris/`:
    ```bash
    mkdir -p build
-   g++ -std=c++17 src/main.cpp src/Game.cpp src/Grid.cpp src/Block.cpp src/ScoreStore.cpp src/colors.cpp src/position.cpp -Isrc -o build/tetris -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+   g++ -std=c++17 src/main.cpp src/Game.cpp src/Grid.cpp src/Block.cpp src/ScoreStore.cpp src/Settings.cpp src/PlayerProfile.cpp src/colors.cpp src/position.cpp -Isrc -o build/tetris -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
    ./build/tetris
    ```
 
@@ -224,27 +236,22 @@ cd Game_Tetris
 | `6` | **T** | Tím (`magenta`) | 4 hướng xoay, rất linh hoạt để lấp khoảng trống chữ T. |
 | `7` | **Z** | Đỏ (`red`) | 4 hướng xoay, đối xứng với khối S. |
 
-### 5.3. Bảng phím điều khiển (`Game::HandleInput()`)
+### 5.3. Điều khiển và Settings
 
-| Phím điều khiển | Chức năng |
-|:---:|---|
-| `←` hoặc `A` | Sang trái; giữ phím để trượt liên tục |
-| `→` hoặc `D` | Sang phải; giữ phím để trượt liên tục |
-| `↓` hoặc `S` | Soft Drop; giữ phím để rơi liên tục (`+1` điểm/ô di chuyển thật) |
-| `↑` hoặc `W` | Xoay khối theo chiều kim đồng hồ |
-| `C` hoặc `Shift` | Cất/đổi khối trong ô Hold, tối đa một lần trước khi khối hiện tại khóa |
-| `Space` | Thả khối xuống ngay (**Hard Drop**, `+2` điểm mỗi hàng rơi) |
-| `Esc`, `P` hoặc `F1` | Mở/đóng menu tạm dừng khi đang chơi; `F1` tiện dùng khi đang bật gõ tiếng Việt |
-| `M` hoặc `F3` | Bật/tắt toàn bộ âm thanh, kể cả ở sảnh chờ và khi tạm dừng; `F3` dùng được khi bộ gõ chặn phím chữ |
-| `F4` hoặc bấm ô `FX` | Đổi màu tia sét Hard Drop: theo màu khối → trắng → xám |
-| `FX TEST` ở sảnh chờ | Vào chế độ thử hiệu ứng; giữ `Space` hoặc bật `AUTO DROP` để thả liên tục, bấm `DROP` để thả từng khối, `FX COLOR`/`F4` đổi màu, `Esc` hoặc `BACK TO MENU` để thoát |
-| `F2` | Trở về sảnh chờ để chọn lại độ khó; ván đang chơi sẽ kết thúc mà không lưu điểm |
-| `Enter` | Bắt đầu từ sảnh chờ hoặc chơi lại khi **GAME OVER** |
-| `Esc` | Trong ván: mở/đóng menu Pause; ở bảng điểm: về sảnh chờ; tại sảnh chờ: thoát game |
+| Mặc định | Chức năng |
+|---|---|
+| `←` / `→` | Di chuyển trái / phải, giữ để lặp |
+| `↓` | Soft Drop, chỉ cộng điểm khi rơi thật |
+| `↑` | Xoay thuận chiều kim đồng hồ theo SRS |
+| `Space` | Hard Drop, khóa ngay |
+| `C` | Hold, mỗi khối một lần |
+| `P` | Pause / Resume; `Esc` và `F1` luôn dùng được |
+| `F4` hoặc ô `FX` | Đổi màu tia sét |
+| `F2` | Về menu chính, kết thúc ván hiện tại |
 
-Khi UniKey/EVKey ở chế độ **V**, hãy ưu tiên phím mũi tên, `Space`, `F1`, `Enter` và `Esc`. Các phím chữ `W/A/S/D/P` vẫn dùng được khi bộ gõ không chặn phím; có thể chuyển sang **E** nếu muốn dùng chúng. Có thể dùng `Shift` để Hold khi bộ gõ chặn phím `C`. Ô Hold bên phải ban đầu hiện `EMPTY`; bấm `C`/`Shift` để cất khối đang rơi, khối trong ô `Next` sẽ vào bàn. Sau đó ô Hold hiện `USED - DROP FIRST`; thả khối hiện tại bằng `Space` hoặc để nó chạm đáy thì Hold mới hiện `READY` và dùng tiếp được. Viền trắng mờ trên bảng là vị trí Ghost Piece.
+Ở sảnh chờ bấm bánh răng **SETTINGS** để đổi từng phím bằng chuột, bật/tắt MUSIC, SFX, SHAKE, chọn một trong hai bản nhạc, hoặc khôi phục phím mặc định. Các phím chức năng `Esc`, `Enter`, `F1`–`F4` dành cho menu nên không gán được. Với UniKey/EVKey bật, có thể gán các phím không phải chữ như mũi tên, Shift và F5–F12. Nhấn `Esc` khi đang chờ gán phím để hủy.
 
-Ở sảnh chờ, bấm chuột vào ô Easy/Normal/Hard rồi bấm `START`; có thể dùng `←`/`→` hoặc số `1`/`2`/`3` và `Enter`. Bấm `HIGHSCORES` để xem Top 10, rồi `BACK TO MENU` (hoặc `F2`/`Backspace`) để quay lại. Trong lúc chơi không có nút Retry/Sound. Bấm `Esc`/`P`/`F1` để mở menu Pause với năm icon: Play tiếp tục, mũi tên tròn chơi lại cùng độ khó, loa bật/tắt tiếng (gạch chéo khi tắt), màn hình bật/tắt rung hình khi Hard Drop hoặc xóa hàng (gạch chéo khi tắt), và ba gạch về sảnh chờ. Hard Drop vẽ tia sét từ `Effects/block_lightning_sprite_sheet.png` theo màu khối trong 0,20 giây; bấm ô `FX` hoặc `F4` để đổi sang trắng hoặc xám. Các ô tại vị trí Ghost Piece chớp trắng, xanh, cam trong 0,24 giây; xóa hàng cũng chớp trên hàng bị xóa. Khi Game Over, menu này hiện lại để chơi lại hoặc về sảnh. `M`/`F3` vẫn bật/tắt tiếng bằng bàn phím. Điểm của ván chỉ được ghi khi Game Over và lớn hơn 0; bảng lưu Top 10 theo điểm, gồm điểm, số hàng, độ khó và thời điểm. Cần chạy game từ thư mục gốc dự án để đọc font/âm thanh, asset và lưu tại `data/highscores.txt`.
+Trong ván, `Esc`/phím Pause/`F1` mở menu Pause có icon tiếp tục, chơi lại, âm thanh, rung và về menu. `HIGHSCORES` trên menu chính có tab ALL/EASY/NORMAL/HARD. Trước khi chơi phải bấm ô tên ở sảnh chờ, nhập tên rồi SAVE. Game Over tự lưu điểm cho profile đã chọn và cho Retry. FX TEST vẫn hỗ trợ nút DROP/AUTO DROP và phím Hard Drop hiện được gán.
 
 ### 5.4. Cách tính điểm (`Game::UpdateScore()`)
 
@@ -270,3 +277,15 @@ Khi UniKey/EVKey ở chế độ **V**, hãy ưu tiên phím mũi tên, `Space`,
 - **[doc/Steps_to_development_Tetris.md](doc/Steps_to_development_Tetris.md):** Sơ đồ lớp OOP (Mermaid) và phân tích kỹ thuật từng bước từ 1 đến 12.
 - **Giấy phép:** Dự án được phát hành theo giấy phép **MIT** — xem chi tiết tại [LICENSE](LICENSE).
 
+
+### Tính năng trên nhánh `codex/player-settings-srs-audio`
+
+Nhánh này dựa trên `main` sau khi [PR #12](https://github.com/giabinh240207/Game_Tetris/pull/12) đã merge; các tính năng mới trong nhánh này chưa có trên `main`. Menu bánh răng mở Settings. Bấm ô phím rồi nhấn phím mới; `Esc` hủy, phím trùng hoặc phím dành cho menu bị từ chối. `RESET KEYS` trả về mũi tên, `Space`, `C`, `P`. Với UniKey/EVKey đang bật, nên gán các phím mũi tên, Shift hoặc F5–F12 để tránh phím chữ bị bộ gõ xử lý. Pause cũng mở bằng `Esc`/`F1` cố định.
+
+Ở sảnh chờ, bấm ô tên để thấy con trỏ và nhập tên ASCII (chữ, số, `_`, `-`); `EX: BINH` chỉ là gợi ý. Bấm `SAVE`/`Enter` để lưu trước khi START. Mỗi tên, không phân biệt chữ hoa/thường, là một profile với điểm cao riêng. Game Over tự lưu vào profile đang chọn. Bảng điểm giữ tối đa 10 bản ghi cho mỗi profile và độ khó; tab `ALL` hiển thị 10 điểm cao nhất toàn bộ. `data/player.txt`, điểm số và cài đặt đều ở máy cục bộ, không commit.
+
+Nhạc mới: [Crazy / MatiasVME](https://opengameart.org/content/chiptune-loop-crazy) và [Overworld Theme / Louswan](https://opengameart.org/content/overworld-theme-0), đều công bố CC0 trên trang nguồn; file `.ogg` được đưa vào `Sounds/`. Tiếng click `.wav` tự tổng hợp trong dự án. Hai tệp âm thanh cũ `rotate.mp3` và `clear.mp3` vẫn dùng cho gameplay; nguồn cấp phép của chúng chưa được xác minh ở đây.
+
+Tiếng pop menu, sét Hard Drop và tiếng khối đáp là các asset CC0; xem tên file gốc, tác giả và link tại [Sounds/ASSET_SOURCES.md](Sounds/ASSET_SOURCES.md). Tiếng sét được cắt còn 0,55 giây để khớp hiệu ứng hình và tránh chồng âm khi thả nhiều khối.
+
+Gameplay dùng bảng SRS xoay thuận chiều kim đồng hồ và lock delay 0,5 giây, tối đa 15 lần reset khi khối đã chạm mặt đất. Chớp sáng và rung lúc đáp đất lấy màu của khối vừa rơi, gồm cả Hard Drop và khóa tự nhiên. Cần playtest cảm giác ở cả ba độ khó trước khi merge.

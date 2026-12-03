@@ -2,19 +2,28 @@
 #include "Game.h"
 #include "colors.h"
 #include "ScoreStore.h"
+#include "PlayerProfile.h"
 #include<iostream>
 #include<string>
 #include <algorithm>
 #include <ctime>
+#include <cmath>
 
 
 using namespace std;
 
-constexpr Rectangle MENU_START = {205, 350, 290, 55};
-constexpr Rectangle MENU_SOUND = {75, 414, 230, 48};
-constexpr Rectangle MENU_SCORES = {350, 414, 270, 48};
-constexpr Rectangle MENU_FX_TEST = {205, 475, 290, 48};
-constexpr Rectangle SCORES_BACK = {205, 500, 290, 52};
+constexpr Rectangle MENU_START = {205, 344, 290, 50};
+constexpr Rectangle MENU_SETTINGS = {75, 407, 230, 45};
+constexpr Rectangle MENU_SCORES = {350, 407, 270, 45};
+constexpr Rectangle MENU_FX_TEST = {205, 466, 290, 45};
+constexpr Rectangle MENU_NAME = {75, 160, 400, 48};
+constexpr Rectangle MENU_NAME_SAVE = {490, 160, 130, 48};
+constexpr Rectangle SCORES_BACK = {205, 540, 290, 48};
+constexpr Rectangle SETTINGS_BACK = {205, 574, 290, 40};
+
+Rectangle SettingsKeyButton(int index) { return {355, float(142 + index * 43), 255, 38}; }
+Rectangle SettingsOptionButton(int index) { return {float(75 + index * 190), 467, 170, 45}; }
+Rectangle ScoreFilterButton(int index) { return {float(65 + index * 145), 174, 135, 38}; }
 constexpr Rectangle OVERLAY_RESUME = {60, 260, 90, 90};
 constexpr Rectangle OVERLAY_RESTART = {175, 260, 90, 90};
 constexpr Rectangle OVERLAY_SOUND = {290, 260, 90, 90};
@@ -40,7 +49,7 @@ OverlayAction OverlayActionAt(Vector2 point)
 
 Rectangle DifficultyButton(int index)
 {
-    return {float(77 + index * 185), 265, 170, 68};
+    return {float(77 + index * 185), 274, 170, 56};
 }
 
 Difficulty DifficultyFromClick(Vector2 point, Difficulty current)
@@ -161,39 +170,72 @@ const char* DifficultyName(Difficulty difficulty)
     return names[static_cast<int>(difficulty)];
 }
 
-void DrawHighScoresPage(Font font, const ScoreStore& scores)
+void DrawHighScoresPage(Font font, const ScoreStore& scores, int filter)
 {
     ClearBackground(darkBlue);
     DrawRectangleRounded({40, 45, 620, 530}, 0.12f, 8, lightBlue);
     DrawRectangleRounded({55, 60, 590, 98}, 0.18f, 8, darkBlue);
     DrawFittedText(font, "HIGHSCORES", {55, 60, 590, 98}, 56, WHITE);
-    const Rectangle columns[] = {{72, 174, 47, 33}, {131, 174, 154, 33},
-                                 {302, 174, 121, 33}, {433, 174, 106, 33},
-                                 {550, 174, 82, 33}};
-    const char* headings[] = {"#", "SCORE", "MODE", "LINES", "DATE"};
-    for (int col = 0; col < 5; ++col)
+    const char* filters[] = {"ALL", "EASY", "NORMAL", "HARD"};
+    for (int index = 0; index < 4; ++index) {
+        DrawButton(ScoreFilterButton(index), index == filter + 1 ? darkBlue : Fade(darkBlue, 0.5f));
+        DrawFittedText(font, filters[index], ScoreFilterButton(index), 22, WHITE);
+    }
+    const Rectangle columns[] = {{68, 219, 37, 30}, {110, 219, 145, 30},
+                                 {263, 219, 108, 30}, {379, 219, 91, 30},
+                                 {480, 219, 75, 30}, {561, 219, 76, 30}};
+    const char* headings[] = {"#", "NAME", "SCORE", "MODE", "LINES", "DATE"};
+    for (int col = 0; col < 6; ++col)
         DrawFittedText(font, headings[col], columns[col], 25, WHITE);
-    const auto& entries = scores.Entries();
+    const auto entries = scores.Top(filter);
     if (entries.empty())
         DrawFittedText(font, "NO SCORES YET", {55, 270, 590, 65}, 28, LIGHTGRAY);
     for (std::size_t i = 0; i < entries.size() && i < 10; ++i)
     {
-        float y = 215.0f + float(i) * 26.0f;
+        float y = 256.0f + float(i) * 26.0f;
         Color color = i == 0 ? GOLD : WHITE;
-        DrawFittedText(font, to_string(i + 1).c_str(), {72, y, 47, 25}, 23, color);
-        DrawFittedText(font, to_string(entries[i].score).c_str(), {131, y, 154, 25}, 23, color);
+        DrawFittedText(font, to_string(i + 1).c_str(), {68, y, 37, 25}, 23, color);
+        DrawFittedText(font, entries[i].name.c_str(), {110, y, 145, 25}, 22, color);
+        DrawFittedText(font, to_string(entries[i].score).c_str(), {263, y, 108, 25}, 23, color);
         DrawFittedText(font, DifficultyName(static_cast<Difficulty>(entries[i].difficulty)),
-                       {302, y, 121, 25}, 23, color);
-        DrawFittedText(font, to_string(entries[i].lines).c_str(), {433, y, 106, 25}, 23, color);
+                       {379, y, 91, 25}, 20, color);
+        DrawFittedText(font, to_string(entries[i].lines).c_str(), {480, y, 75, 25}, 23, color);
         std::time_t time = static_cast<std::time_t>(entries[i].timestamp);
         std::tm* date = std::localtime(&time);
         char dateText[16] = "--/--";
         if (date) std::strftime(dateText, sizeof(dateText), "%d/%m", date);
-        DrawFittedText(font, dateText, {550, y, 82, 25}, 23, color);
+        DrawFittedText(font, dateText, {561, y, 76, 25}, 21, color);
     }
     DrawButton(SCORES_BACK, darkBlue);
-    DrawFittedText(font, "BACK TO MENU", {205, 503, 290, 28}, 26, WHITE);
-    DrawFittedText(font, "F2 / BACKSPACE", {205, 531, 290, 18}, 16, LIGHTGRAY);
+    DrawFittedText(font, "BACK TO MENU", SCORES_BACK, 25, WHITE);
+}
+
+void DrawSettingsPage(Font font, const Settings& settings, int capturing, const string& message)
+{
+    ClearBackground(darkBlue);
+    DrawRectangleRounded({40, 25, 620, 590}, 0.09f, 8, lightBlue);
+    DrawFittedText(font, "SETTINGS", {55, 35, 590, 63}, 48, WHITE);
+    DrawFittedText(font, "CLICK A KEY, THEN PRESS A NEW KEY", {65, 96, 570, 38}, 21, WHITE);
+    for (int i = 0; i < static_cast<int>(Action::Count); ++i) {
+        Rectangle row = SettingsKeyButton(i);
+        DrawFittedText(font, Settings::ActionName(static_cast<Action>(i)), {85, row.y, 260, row.height}, 24, WHITE);
+        DrawButton(row, capturing == i ? GREEN : darkBlue);
+        DrawFittedText(font, capturing == i ? "PRESS KEY..." : Settings::KeyName(settings.keys[i]).c_str(), row, 23, WHITE);
+    }
+    const char* names[] = {"MUSIC", "SFX", "SHAKE"};
+    bool values[] = {settings.music, settings.effects, settings.shake};
+    for (int i = 0; i < 3; ++i) {
+        auto rect = SettingsOptionButton(i);
+        DrawButton(rect, darkBlue);
+        DrawFittedText(font, (string(names[i]) + (values[i] ? " ON" : " OFF")).c_str(), rect, 22, values[i] ? WHITE : LIGHTGRAY);
+    }
+    DrawButton({170, 518, 175, 35}, darkBlue);
+    DrawFittedText(font, (string("TRACK ") + (settings.track == 0 ? "CRAZY" : "OVERWORLD")).c_str(), {170, 518, 175, 35}, 20, WHITE);
+    DrawButton({355, 518, 175, 35}, darkBlue);
+    DrawFittedText(font, "RESET KEYS", {355, 518, 175, 35}, 20, WHITE);
+    DrawFittedText(font, message.c_str(), {75, 551, 550, 22}, 17, WHITE);
+    DrawButton(SETTINGS_BACK, darkBlue);
+    DrawFittedText(font, "BACK / ESC", SETTINGS_BACK, 23, WHITE);
 }
 
 void DrawHighScoreBadge(Font font, int best)
@@ -209,14 +251,33 @@ void DrawHighScoreBadge(Font font, int best)
     DrawFittedText(font, to_string(best).c_str(), {377, 128, 109, 39}, 27, WHITE);
 }
 
-void DrawStartMenu(Font font, Difficulty selected, bool muted)
+void DrawStartMenu(Font font, Difficulty selected, const string& profileName,
+                   const string& draftName, bool editingName, const string& nameMessage)
 {
     ClearBackground(darkBlue);
-    DrawRectangleRounded({40, 45, 620, 530}, 0.12f, 8, lightBlue);
-    DrawRectangleRounded({55, 60, 590, 110}, 0.18f, 8, darkBlue);
-    DrawFittedText(font, "TETRIS", {55, 60, 590, 110}, 68, WHITE);
-    DrawFittedText(font, "SELECT DIFFICULTY", {70, 179, 560, 39}, 29, WHITE);
-    DrawFittedText(font, "LEFT / RIGHT OR 1-3", {70, 213, 560, 34}, 23, WHITE);
+    DrawRectangleRounded({40, 20, 620, 555}, 0.12f, 8, lightBlue);
+    DrawRectangleRounded({55, 30, 590, 94}, 0.18f, 8, darkBlue);
+    DrawFittedText(font, "TETRIS", {55, 30, 590, 94}, 60, WHITE);
+    DrawFittedText(font, "PLAYER NAME - CLICK TO EDIT", {75, 127, 545, 30}, 22, WHITE);
+    DrawButton(MENU_NAME, darkBlue);
+    const string shown = editingName ? draftName : profileName;
+    if (shown.empty())
+        DrawFittedText(font, "EX: BINH", MENU_NAME, 25, LIGHTGRAY);
+    else
+        DrawFittedText(font, shown.c_str(), MENU_NAME, 29, WHITE);
+    if (editingName && int(GetTime() * 2) % 2 == 0)
+    {
+        float textWidth = shown.empty() ? 0 : MeasureTextEx(font, shown.c_str(), 29, 2).x;
+        float caretX = shown.empty() ? MENU_NAME.x + 20 :
+                       MENU_NAME.x + (MENU_NAME.width - textWidth) / 2 + textWidth + 3;
+        DrawRectangle(int(std::min(caretX, MENU_NAME.x + MENU_NAME.width - 18)), 169, 3, 29, WHITE);
+    }
+    DrawButton(MENU_NAME_SAVE, darkBlue);
+    DrawFittedText(font, "SAVE", MENU_NAME_SAVE, 25, WHITE);
+    DrawFittedText(font, nameMessage.empty() ? (profileName.empty() ? "SET NAME BEFORE PLAY" :
+                    ("PROFILE: " + profileName).c_str()) : nameMessage.c_str(),
+                   {75, 210, 545, 28}, 18, WHITE);
+    DrawFittedText(font, "SELECT DIFFICULTY", {70, 235, 560, 34}, 27, WHITE);
     const char* names[] = {"EASY", "NORMAL", "HARD"};
     for (int i = 0; i < 3; ++i)
     {
@@ -225,17 +286,23 @@ void DrawStartMenu(Font font, Difficulty selected, bool muted)
         DrawFittedText(font, names[i], DifficultyButton(i), 32,
                        active ? WHITE : LIGHTGRAY);
     }
-    DrawButton(MENU_START, darkBlue);
-    DrawFittedText(font, "START / ENTER", MENU_START, 32, WHITE);
-    DrawButton(MENU_SOUND, darkBlue);
-    DrawFittedText(font, "SOUND", {83, 414, 125, 48}, 25, WHITE);
-    DrawFittedText(font, muted ? "OFF" : "ON", {208, 414, 89, 48}, 25,
-                   muted ? LIGHTGRAY : GREEN);
+    DrawButton(MENU_START, profileName.empty() || editingName ? Fade(darkBlue, 0.45f) : darkBlue);
+    DrawFittedText(font, profileName.empty() || editingName ? "SAVE NAME FIRST" : "START / ENTER",
+                   MENU_START, 29, WHITE);
+    DrawButton(MENU_SETTINGS, darkBlue);
+    DrawCircleLines(112, 430, 15, WHITE);
+    DrawCircleLines(112, 430, 6, WHITE);
+    for (int i = 0; i < 8; ++i) {
+        float angle = float(i) * 0.785398f;
+        DrawLineEx({112 + 18 * cosf(angle), 430 + 18 * sinf(angle)},
+                   {112 + 23 * cosf(angle), 430 + 23 * sinf(angle)}, 3, WHITE);
+    }
+    DrawFittedText(font, "SETTINGS", {142, 407, 155, 45}, 25, WHITE);
     DrawButton(MENU_SCORES, darkBlue);
     DrawFittedText(font, "HIGHSCORES", MENU_SCORES, 26, WHITE);
     DrawButton(MENU_FX_TEST, darkBlue);
     DrawFittedText(font, "FX TEST", MENU_FX_TEST, 28, WHITE);
-    DrawFittedText(font, "ESC - EXIT", {205, 531, 290, 30}, 20, WHITE);
+    DrawFittedText(font, "ESC - EXIT", {205, 523, 290, 30}, 20, WHITE);
 }
 
 void DrawFxPreviewScreen(Font font, Game& game, bool shakeEnabled, bool autoDrop)
@@ -257,7 +324,8 @@ void DrawFxPreviewScreen(Font font, Game& game, bool shakeEnabled, bool autoDrop
     DrawFittedText(font, game.PreviewBlockHidden() ? "NEXT BLOCK SOON" : "ONE BLOCK AT A TIME",
                    {340, 163, 325, 32}, 23, WHITE);
     DrawButton(PREVIEW_DROP, lightBlue);
-    DrawFittedText(font, game.PreviewBlockHidden() ? "DROPPING..." : "DROP / SPACE",
+    DrawFittedText(font, game.PreviewBlockHidden() ? "DROPPING..." :
+                   (string("DROP / ") + Settings::KeyName(game.settings.keys[static_cast<int>(Action::Drop)])).c_str(),
                    PREVIEW_DROP, 29, game.PreviewBlockHidden() ? LIGHTGRAY : WHITE);
     DrawButton(PREVIEW_AUTO, autoDrop ? GREEN : lightBlue);
     DrawFittedText(font, autoDrop ? "AUTO DROP: ON" : "AUTO DROP: OFF",
@@ -269,13 +337,14 @@ void DrawFxPreviewScreen(Font font, Game& game, bool shakeEnabled, bool autoDrop
                    PREVIEW_COLOR, 27, WHITE);
     DrawButton(PREVIEW_MENU, lightBlue);
     DrawFittedText(font, "BACK TO MENU", PREVIEW_MENU, 27, WHITE);
-    DrawFittedText(font, "HOLD SPACE FOR REPEATED DROPS", {325, 508, 355, 37}, 19, WHITE);
+    DrawFittedText(font, (string("HOLD ") + Settings::KeyName(game.settings.keys[static_cast<int>(Action::Drop)]) +
+                          " FOR REPEATED DROPS").c_str(), {325, 508, 355, 37}, 19, WHITE);
     DrawFittedText(font, "F4: COLOR     ESC: MENU", {325, 543, 355, 37}, 19, LIGHTGRAY);
 }
 
 int main()
 {
-    InitWindow(700, 620, "Tetris - Difficulty and High Scores (clickable)");
+    InitWindow(700, 620, "Tetris - Player Settings");
     SetExitKey(KEY_NULL);
     SetTargetFPS(60); //số khung hình trên giây
     Font font = LoadFontEx("Font/monogram.ttf",64,0,0);
@@ -287,45 +356,141 @@ int main()
     double previewNextAt = -1.0;
     double previewAutoAt = 0.0;
     bool previewAutoDrop = false;
-    bool muted = false;
-    bool shakeEnabled = true;
+    Settings settings = Settings::Load();
+    game.SetSettings(settings);
+    game.SetMusicTrack(settings.track);
+    bool showSettings = false;
+    int capturing = -1;
+    string settingsMessage;
+    int scoreFilter = -1;
+    string profileName = PlayerProfile::Load();
+    string nameDraft;
+    string nameMessage;
+    bool editingName = false;
     bool saveFailed = false;
     Difficulty selected = Difficulty::Easy;
     PauseMusicStream(game.music);
+    game.OpenMenu();
 
     while(WindowShouldClose()==false)
     {
         UpdateMusicStream(game.music);
         bool clicked = IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
         Vector2 mouse = GetMousePosition();
-        bool soundKey = IsKeyPressed(KEY_M) || IsKeyPressed(KEY_F3);
-        bool menuSoundClick = inMenu && !showScores && clicked &&
-                              CheckCollisionPointRec(mouse, MENU_SOUND);
-        if (soundKey || menuSoundClick)
-        {
-            muted = !muted;
-            SetMasterVolume(muted ? 0.0f : 1.0f);
-        }
+        if (clicked) game.Click();
         if (inMenu)
         {
+            if (showSettings)
+            {
+                if (capturing >= 0) {
+                    int key = GetKeyPressed();
+                    if (key == KEY_ESCAPE) capturing = -1;
+                    else if (key != 0) {
+                        if (settings.Bind(static_cast<Action>(capturing), key)) {
+                            game.SetSettings(settings); settings.Save(); settingsMessage = "KEY SAVED";
+                        } else settingsMessage = "KEY RESERVED OR ALREADY USED";
+                        capturing = -1;
+                    }
+                } else {
+                    if (IsKeyPressed(KEY_ESCAPE) || (clicked && CheckCollisionPointRec(mouse, SETTINGS_BACK)))
+                    { showSettings = false; game.OpenMenu(); }
+                    else if (clicked) {
+                        for (int i = 0; i < static_cast<int>(Action::Count); ++i)
+                            if (CheckCollisionPointRec(mouse, SettingsKeyButton(i))) { capturing = i; settingsMessage.clear(); }
+                        for (int i = 0; i < 3; ++i)
+                            if (CheckCollisionPointRec(mouse, SettingsOptionButton(i))) {
+                                if (i == 0) settings.music = !settings.music;
+                                if (i == 1) settings.effects = !settings.effects;
+                                if (i == 2) settings.shake = !settings.shake;
+                                game.SetSettings(settings); settings.Save();
+                            }
+                        if (CheckCollisionPointRec(mouse, {170, 518, 175, 35})) {
+                            settings.track = 1 - settings.track; game.SetMusicTrack(settings.track); settings.Save();
+                        }
+                        if (CheckCollisionPointRec(mouse, {355, 518, 175, 35})) {
+                            auto defaults = Settings{}; settings.keys = defaults.keys;
+                            game.SetSettings(settings); settings.Save(); settingsMessage = "DEFAULT KEYS RESTORED";
+                        }
+                    }
+                }
+                BeginDrawing(); DrawSettingsPage(font, settings, capturing, settingsMessage); EndDrawing();
+                continue;
+            }
             if (showScores)
             {
+                for (int i = 0; i < 4; ++i)
+                    if (clicked && CheckCollisionPointRec(mouse, ScoreFilterButton(i))) scoreFilter = i - 1;
+                if (IsKeyPressed(KEY_ONE)) scoreFilter = 0;
+                if (IsKeyPressed(KEY_TWO)) scoreFilter = 1;
+                if (IsKeyPressed(KEY_THREE)) scoreFilter = 2;
                 if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_F2) ||
                     IsKeyPressed(KEY_BACKSPACE) ||
                     (clicked && CheckCollisionPointRec(mouse, SCORES_BACK)))
-                    showScores = false;
+                { showScores = false; game.OpenMenu(); }
                 BeginDrawing();
-                if (showScores) DrawHighScoresPage(font, scores);
-                else DrawStartMenu(font, selected, muted);
+                if (showScores) DrawHighScoresPage(font, scores, scoreFilter);
+                else DrawStartMenu(font, selected, profileName, nameDraft, editingName, nameMessage);
                 EndDrawing();
                 continue;
             }
+            if (clicked && CheckCollisionPointRec(mouse, MENU_NAME))
+            {
+                editingName = true;
+                nameDraft.clear();
+                nameMessage.clear();
+            }
+            if (editingName)
+            {
+                int character = GetCharPressed();
+                while (character != 0)
+                {
+                    if (nameDraft.size() < 12 && ((character >= 'A' && character <= 'Z') ||
+                        (character >= 'a' && character <= 'z') ||
+                        (character >= '0' && character <= '9') ||
+                        character == '_' || character == '-'))
+                        nameDraft += char(character);
+                    character = GetCharPressed();
+                }
+                if (IsKeyPressed(KEY_BACKSPACE) && !nameDraft.empty()) nameDraft.pop_back();
+                if (IsKeyPressed(KEY_ESCAPE))
+                {
+                    editingName = false;
+                    nameDraft.clear();
+                }
+            }
+            if ((IsKeyPressed(KEY_ENTER) && editingName) ||
+                (clicked && CheckCollisionPointRec(mouse, MENU_NAME_SAVE)))
+            {
+                if (editingName && !nameDraft.empty() && PlayerProfile::Save(nameDraft))
+                {
+                    profileName = PlayerProfile::Normalize(nameDraft);
+                    editingName = false;
+                    nameDraft.clear();
+                    nameMessage = "PROFILE SAVED: " + profileName;
+                }
+                else if (editingName) nameMessage = nameDraft.empty() ? "ENTER A NAME FIRST" : "CANNOT SAVE NAME";
+                else nameMessage = profileName.empty() ? "CLICK THE NAME FIELD" : "PROFILE: " + profileName;
+                BeginDrawing(); DrawStartMenu(font, selected, profileName, nameDraft, editingName, nameMessage); EndDrawing();
+                continue;
+            }
+            if (editingName)
+            {
+                BeginDrawing(); DrawStartMenu(font, selected, profileName, nameDraft, editingName, nameMessage); EndDrawing();
+                continue;
+            }
             if (IsKeyPressed(KEY_ESCAPE)) break;
+            if (clicked && CheckCollisionPointRec(mouse, MENU_SETTINGS)) {
+                showSettings = true;
+                game.OpenMenu();
+                BeginDrawing(); DrawSettingsPage(font, settings, capturing, settingsMessage); EndDrawing();
+                continue;
+            }
             if (clicked && CheckCollisionPointRec(mouse, MENU_SCORES))
             {
                 showScores = true;
+                game.OpenMenu();
                 BeginDrawing();
-                DrawHighScoresPage(font, scores);
+                DrawHighScoresPage(font, scores, scoreFilter);
                 EndDrawing();
                 continue;
             }
@@ -339,7 +504,7 @@ int main()
                 previewAutoDrop = false;
                 PauseMusicStream(game.music);
                 BeginDrawing();
-                DrawFxPreviewScreen(font, game, shakeEnabled, previewAutoDrop);
+                DrawFxPreviewScreen(font, game, settings.shake, previewAutoDrop);
                 EndDrawing();
                 continue;
             }
@@ -354,14 +519,18 @@ int main()
             if (IsKeyPressed(KEY_ENTER) ||
                 (clicked && CheckCollisionPointRec(mouse, MENU_START)))
             {
-                game.StartNewGame(selected);
-                inMenu = false;
-                saveFailed = false;
-                ResumeMusicStream(game.music);
-                lastUpdateTime = GetTime();
+                if (profileName.empty()) nameMessage = "SAVE A NAME BEFORE PLAY";
+                else
+                {
+                    game.StartNewGame(selected);
+                    inMenu = false;
+                    saveFailed = false;
+                    if (settings.music) ResumeMusicStream(game.music);
+                    lastUpdateTime = GetTime();
+                }
             }
             BeginDrawing();
-            DrawStartMenu(font, selected, muted);
+            DrawStartMenu(font, selected, profileName, nameDraft, editingName, nameMessage);
             EndDrawing();
             continue;
         }
@@ -372,6 +541,7 @@ int main()
             {
                 fxPreview = false;
                 inMenu = true;
+                game.OpenMenu();
                 continue;
             }
             if (IsKeyPressed(KEY_F4) || (clicked && CheckCollisionPointRec(mouse, PREVIEW_COLOR)))
@@ -387,9 +557,9 @@ int main()
                 game.AdvancePreviewBlock();
                 previewAutoAt = now + 0.28;
             }
-            bool manualDrop = IsKeyPressed(KEY_SPACE) ||
+            bool manualDrop = IsKeyPressed(settings.keys[static_cast<int>(Action::Drop)]) ||
                               (clicked && CheckCollisionPointRec(mouse, PREVIEW_DROP));
-            bool repeatedDrop = (previewAutoDrop || IsKeyDown(KEY_SPACE)) && now >= previewAutoAt;
+            bool repeatedDrop = (previewAutoDrop || IsKeyDown(settings.keys[static_cast<int>(Action::Drop)])) && now >= previewAutoAt;
             if (!game.PreviewBlockHidden() && (manualDrop || repeatedDrop))
             {
                 game.HardDrop();
@@ -397,7 +567,7 @@ int main()
                 previewAutoAt = previewNextAt + 0.28;
             }
             BeginDrawing();
-            DrawFxPreviewScreen(font, game, shakeEnabled, previewAutoDrop);
+            DrawFxPreviewScreen(font, game, settings.shake, previewAutoDrop);
             EndDrawing();
             continue;
         }
@@ -409,34 +579,44 @@ int main()
         if (game.gameOver && IsKeyPressed(KEY_ESCAPE))
         {
             inMenu = true;
+            game.OpenMenu();
             PauseMusicStream(game.music);
             continue;
         }
-        if (!game.gameOver && (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_P) ||
+        if (!game.gameOver && (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(settings.keys[static_cast<int>(Action::Pause)]) ||
                                IsKeyPressed(KEY_F1)))
+        {
             game.TogglePause();
+            if (game.paused) game.OpenMenu();
+        }
         OverlayAction action = clicked && (game.paused || game.gameOver)
                                    ? OverlayActionAt(mouse) : OverlayAction::None;
         if (action == OverlayAction::Sound)
         {
-            muted = !muted;
-            SetMasterVolume(muted ? 0.0f : 1.0f);
+            settings.effects = !settings.effects; settings.music = settings.effects;
+            game.SetSettings(settings); settings.Save();
         }
-        else if (action == OverlayAction::Shake) shakeEnabled = !shakeEnabled;
+        else if (action == OverlayAction::Shake) { settings.shake = !settings.shake; settings.Save(); }
         else if (action == OverlayAction::Home || IsKeyPressed(KEY_F2))
         {
             inMenu = true;
+            game.OpenMenu();
             PauseMusicStream(game.music);
             continue;
         }
         else if (action == OverlayAction::Restart)
         {
             game.StartNewGame(game.GetDifficulty());
-            ResumeMusicStream(game.music);
+            if (settings.music) ResumeMusicStream(game.music);
             saveFailed = false;
         }
         else if (action == OverlayAction::Resume && game.paused) game.TogglePause();
-        bool hardDropPressed = !game.paused && !game.gameOver && IsKeyPressed(KEY_SPACE);
+        if (game.gameOver && IsKeyPressed(KEY_ENTER)) {
+            game.StartNewGame(game.GetDifficulty());
+            if (settings.music) ResumeMusicStream(game.music);
+            saveFailed = false;
+        }
+        bool hardDropPressed = !game.paused && !game.gameOver && IsKeyPressed(settings.keys[static_cast<int>(Action::Drop)]);
         game.HandleInput();
         // Restart the fall interval after pause, resume, or hard drop.
         if(game.paused || game.gameOver || wasPaused != game.paused ||
@@ -445,12 +625,18 @@ int main()
             lastUpdateTime = GetTime();
         else if(EventTriggered(game.GetDropInterval()))
             game.MoveBlockDown();
+        game.UpdateLockDelay();
         if (!wasGameOver && game.gameOver && game.score > 0)
+        {
             saveFailed = !scores.Add(game.score, game.GetLinesCleared(),
-                                     static_cast<int>(game.GetDifficulty()));
+                                     static_cast<int>(game.GetDifficulty()), profileName);
+            PauseMusicStream(game.music);
+            game.OpenMenu();
+        }
+        else if (!wasGameOver && game.gameOver) game.OpenMenu();
         BeginDrawing();
         ClearBackground(darkBlue);
-        Vector2 shake = shakeEnabled && !game.paused && !game.gameOver
+        Vector2 shake = settings.shake && !game.paused && !game.gameOver
                             ? game.GetShakeOffset() : Vector2{0, 0};
         Camera2D camera = {shake, {0, 0}, 0, 1};
         BeginMode2D(camera);
@@ -465,7 +651,8 @@ int main()
         DrawFittedText(font,"Hold",{510,10,180,45},38,WHITE);
         if (!game.HasHeldBlock())
             DrawFittedText(font,"EMPTY",{510,85,180,95},30,WHITE);
-        DrawFittedText(font,"C / SHIFT",{510,219,180,32},25,WHITE);
+        DrawFittedText(font, Settings::KeyName(settings.keys[static_cast<int>(Action::Hold)]).c_str(),
+                       {510,219,180,32},25,WHITE);
         DrawFittedText(font,"STORE / SWAP",{510,250,180,32},23,WHITE);
         DrawFittedText(font, game.CanHoldBlock() ? "READY" : "USED - DROP FIRST",
                        {510,284,180,35}, game.CanHoldBlock() ? 28 : 19,
@@ -481,7 +668,8 @@ int main()
         // ve diem len o vuong 
         string scoreText = to_string(game.score);
         DrawFittedText(font, scoreText.c_str(),{320,55,170,60},38,WHITE);
-        DrawHighScoreBadge(font, std::max(scores.Best(), game.score));
+        DrawHighScoreBadge(font, std::max(scores.BestFor(profileName), game.score));
+        DrawFittedText(font, ("PROFILE " + profileName).c_str(), {510, 390, 180, 34}, 21, WHITE);
         DrawFittedText(font, (string(DifficultyName(game.GetDifficulty())) + "  LV " +
                        to_string(game.GetLevel())).c_str(), {320,400,170,38}, 27, WHITE);
         if (!saveFailed)
@@ -491,7 +679,7 @@ int main()
         game.Draw();
         EndMode2D();
         if (game.paused || game.gameOver)
-            DrawPauseOverlay(font, game.gameOver, muted, shakeEnabled, saveFailed);
+            DrawPauseOverlay(font, game.gameOver, !(settings.music && settings.effects), settings.shake, saveFailed);
         EndDrawing();
     }
 

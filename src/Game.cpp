@@ -14,6 +14,7 @@ constexpr double DAS_SECONDS = 0.17;
 constexpr double ARR_SECONDS = 0.045;
 constexpr double SOFT_DROP_SECONDS = 0.045;
 constexpr double LIGHTNING_SECONDS = 0.20;
+constexpr double LOCK_DELAY_SECONDS = 0.5;
 
 using namespace std;
 
@@ -28,10 +29,14 @@ Game::Game()
     score =0;
     gameOver =false;
     InitAudioDevice();
-    music = LoadMusicStream("Sounds/music.mp3");
+    music = LoadMusicStream("Sounds/crazy_chiptune.ogg");
     PlayMusicStream(music);
     rotateSound = LoadSound("Sounds/rotate.mp3");
     clearSound = LoadSound("Sounds/clear.mp3");
+    clickSound = LoadSound("Sounds/menu_click.wav");
+    popupSound = LoadSound("Sounds/menu_popup.ogg");
+    lightningSound = LoadSound("Sounds/hard_drop_lightning.wav");
+    landSound = LoadSound("Sounds/block_land.wav");
     Image sheet = LoadImage("Effects/block_lightning_sprite_sheet.png");
     if (sheet.data)
     {
@@ -46,6 +51,10 @@ Game::~Game(){
     UnloadMusicStream(music);
     UnloadSound(rotateSound);
     UnloadSound(clearSound);
+    UnloadSound(clickSound);
+    UnloadSound(popupSound);
+    UnloadSound(lightningSound);
+    UnloadSound(landSound);
     if (lightningTexture.id != 0) UnloadTexture(lightningTexture);
     CloseAudioDevice();
 }
@@ -85,9 +94,33 @@ void Game::TogglePause()
 {
     if (gameOver) return;
     paused = !paused;
-    if (paused) PauseMusicStream(music);
-    else ResumeMusicStream(music);
+    if (paused) { pausedAt = GetTime(); PauseMusicStream(music); }
+    else { if (lockStartTime >= 0) lockStartTime += GetTime() - pausedAt; if (settings.music) ResumeMusicStream(music); }
 }
+
+void Game::SetSettings(const Settings& value)
+{
+    settings = value;
+    SetSoundVolume(rotateSound, settings.effects ? 1.0f : 0.0f);
+    SetSoundVolume(clearSound, settings.effects ? 1.0f : 0.0f);
+    SetSoundVolume(clickSound, settings.effects ? 0.65f : 0.0f);
+    SetSoundVolume(popupSound, settings.effects ? 0.55f : 0.0f);
+    SetSoundVolume(lightningSound, settings.effects ? 0.75f : 0.0f);
+    SetSoundVolume(landSound, settings.effects ? 0.7f : 0.0f);
+    SetMusicVolume(music, settings.music ? 0.55f : 0.0f);
+}
+
+void Game::SetMusicTrack(int track)
+{
+    bool playing = IsMusicStreamPlaying(music);
+    UnloadMusicStream(music);
+    music = LoadMusicStream(track == 0 ? "Sounds/crazy_chiptune.ogg" : "Sounds/overworld_chiptune.ogg");
+    SetMusicVolume(music, settings.music ? 0.55f : 0.0f);
+    if (playing) PlayMusicStream(music);
+}
+
+void Game::Click() { if (settings.effects) PlaySound(clickSound); }
+void Game::OpenMenu() { if (settings.effects) PlaySound(popupSound); }
 
 double Game::GetDropInterval() const
 {
@@ -187,7 +220,7 @@ void Game::Draw()
         if (elapsed >= 0.0 && elapsed < 0.24)
         {
             float fade = static_cast<float>(1.0 - elapsed / 0.24);
-            Color flash = elapsed < 0.08 ? WHITE : elapsed < 0.16 ? SKYBLUE : ORANGE;
+            Color flash = elapsed < 0.07 ? ColorBrightness(impactColor, 0.5f) : impactColor;
             for (Position tile : impactCells)
             {
                 if (tile.row < 0 || tile.row >= 20 || tile.col < 0 || tile.col >= 10) continue;
@@ -196,9 +229,9 @@ void Game::Draw()
                 float size = float(grid.getCellSize());
                 DrawRectangleRec({x, y, size - 1, size - 1}, Fade(flash, 0.48f * fade));
                 DrawRectangleLinesEx({x + 1, y + 1, size - 3, size - 3}, 3,
-                                     Fade(WHITE, fade));
+                                     Fade(impactColor, fade));
                 DrawLineEx({x + size * 0.15f, y - 5}, {x + size * 0.55f, y + size * 0.3f},
-                           3, Fade(WHITE, fade));
+                           3, Fade(impactColor, fade));
                 DrawLineEx({x + size * 0.55f, y + size * 0.3f},
                            {x + size * 0.4f, y + size + 5}, 3, Fade(flash, fade));
             }
@@ -239,29 +272,24 @@ void Game::Draw()
 
 void Game::HandleInput(){
     holdActivated = false;
-    if (gameOver && IsKeyPressed(KEY_ENTER))
-    {
-        gameOver = false;
-        Reset();
-    }
     if (paused || gameOver)
     {
         repeatDirection = 0;
         nextSoftDropRepeat = 0;
         return;
     }
-    if (IsKeyPressed(KEY_C) || IsKeyPressed(KEY_LEFT_SHIFT) || IsKeyPressed(KEY_RIGHT_SHIFT))
+    if (IsKeyPressed(settings.keys[static_cast<int>(Action::Hold)]))
     {
         if (HoldBlock()) return;
     }
-    if (IsKeyPressed(KEY_SPACE))
+    if (IsKeyPressed(settings.keys[static_cast<int>(Action::Drop)]))
     {
         HardDrop();
         return;
     }
     double now = GetTime();
-    bool left = IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A);
-    bool right = IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D);
+    bool left = IsKeyDown(settings.keys[static_cast<int>(Action::Left)]);
+    bool right = IsKeyDown(settings.keys[static_cast<int>(Action::Right)]);
     int direction = left == right ? 0 : left ? -1 : 1;
     if (direction != repeatDirection)
     {
@@ -276,8 +304,8 @@ void Game::HandleInput(){
         else MoveBlockRight();
         nextHorizontalRepeat = now + ARR_SECONDS;
     }
-    if (IsKeyPressed(KEY_UP)||IsKeyPressed(KEY_W)) RotateBlock(); //Gọi hàm xoay khối
-    bool down = IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S);
+    if (IsKeyPressed(settings.keys[static_cast<int>(Action::Rotate)])) RotateBlock();
+    bool down = IsKeyDown(settings.keys[static_cast<int>(Action::Down)]);
     if (!down) nextSoftDropRepeat = 0;
     else if (nextSoftDropRepeat == 0 || now >= nextSoftDropRepeat)
     {
@@ -307,6 +335,7 @@ bool Game::HoldBlock()
     repeatDirection = 0;
     nextSoftDropRepeat = 0;
     if (!BlockFits()) gameOver = true;
+    lockStartTime = -1.0; lockResets = 0;
     return true;
 }
 
@@ -319,6 +348,7 @@ void Game::MoveBlockLeft()
         {
             currentBlock.Move(0, 1);
         }
+        else OnSuccessfulMove();
     }
 }
 void Game::MoveBlockRight()
@@ -330,6 +360,7 @@ void Game::MoveBlockRight()
         {
             currentBlock.Move(0, -1);
         }
+        else OnSuccessfulMove();
     }
 }
 bool Game::MoveBlockDown()
@@ -340,10 +371,34 @@ bool Game::MoveBlockDown()
     if (IsBlockOutSide() || BlockFits() == false)
     {
         currentBlock.Move(-1, 0);
-        LockBlock();
+        if (lockStartTime < 0) lockStartTime = GetTime();
         return false;
     }
+    lockStartTime = -1.0;
+    lockResets = 0;
     return true;
+}
+
+bool Game::IsGrounded()
+{
+    currentBlock.Move(1, 0);
+    bool grounded = !BlockFits();
+    currentBlock.Move(-1, 0);
+    return grounded;
+}
+
+void Game::OnSuccessfulMove()
+{
+    if (!IsGrounded()) { lockStartTime = -1.0; return; }
+    if (lockStartTime >= 0 && lockResets < 15) { lockStartTime = GetTime(); ++lockResets; }
+}
+
+void Game::UpdateLockDelay()
+{
+    if (gameOver || paused || previewMode) return;
+    if (!IsGrounded()) { lockStartTime = -1.0; return; }
+    if (lockStartTime < 0) lockStartTime = GetTime();
+    if (GetTime() - lockStartTime >= LOCK_DELAY_SECONDS) LockBlock();
 }
 
 void Game::HardDrop()
@@ -379,8 +434,14 @@ void Game::HardDrop()
     impactStartTime = GetTime();
     impactStrength = 3.0f;
     impactCells = currentBlock.GetCellPosition();
+    impactColor = GetCellColors()[droppedBlockId];
+    if (settings.effects)
+    {
+        if (rowsDropped > 0) PlaySound(lightningSound);
+        PlaySound(landSound);
+    }
     if (previewMode) previewBlockHidden = true;
-    else LockBlock();
+    else LockBlock(true);
 }
 
 bool Game::IsBlockOutSide(){
@@ -395,22 +456,44 @@ bool Game::IsBlockOutSide(){
 void Game::RotateBlock(){
     if(!gameOver && !paused){
         if (currentBlock.id == 4) return;
+        int from = currentBlock.RotationState();
         currentBlock.Rotate();
-        // Try the original position, then horizontal and upward wall kicks.
-        const Position kicks[] = {{0, 0}, {0, -1}, {0, 1}, {0, -2}, {0, 2},
-                                  {-1, 0}, {-1, -1}, {-1, 1}, {-2, 0}};
-        for (Position kick : kicks)
+        // SRS clockwise kick offsets. Source coordinates use y-up; rows use y-down.
+        static const Position jlstz[4][5] = {
+            {{0,0},{0,-1},{-1,-1},{2,0},{2,-1}},
+            {{0,0},{0,1},{1,1},{-2,0},{-2,1}},
+            {{0,0},{0,1},{-1,1},{2,0},{2,1}},
+            {{0,0},{0,-1},{1,-1},{-2,0},{-2,-1}}
+        };
+        static const Position iKicks[4][5] = {
+            {{0,0},{0,-2},{0,1},{1,-2},{-2,1}},
+            {{0,0},{0,-1},{0,2},{-2,-1},{1,2}},
+            {{0,0},{0,2},{0,-1},{-1,2},{2,-1}},
+            {{0,0},{0,1},{0,-2},{2,1},{-1,-2}}
+        };
+        const Position* kicks = currentBlock.id == 3 ? iKicks[from] : jlstz[from];
+        for (int test = 0; test < 5; ++test)
         {
+            Position kick = kicks[test];
             currentBlock.Move(kick.row, kick.col);
-            if (BlockFits()) { PlaySound(rotateSound); return; }
+            if (BlockFits()) { if (settings.effects) PlaySound(rotateSound); OnSuccessfulMove(); return; }
             currentBlock.Move(-kick.row, -kick.col);
         }
         currentBlock.UndoRotation();
     }
 }
 
-void Game::LockBlock(){
+void Game::LockBlock(bool hardDropped){
+    lockStartTime = -1.0; lockResets = 0;
     vector<Position> tiles = currentBlock.GetCellPosition();
+    if (!hardDropped)
+    {
+        if (settings.effects) PlaySound(landSound);
+        impactStartTime = GetTime();
+        impactStrength = 1.5f;
+        impactCells = tiles;
+        impactColor = GetCellColors()[currentBlock.id];
+    }
     for (Position item : tiles)
         if (item.row < 0)
         {
@@ -425,6 +508,7 @@ void Game::LockBlock(){
     if(LineClear>0){
         impactStartTime = GetTime();
         impactStrength = static_cast<float>(4 + 2 * LineClear);
+        impactColor = GetCellColors()[currentBlock.id];
         impactCells.clear();
         for (int row : clearedRows)
             for (int col = 0; col < 10; ++col)
@@ -435,7 +519,7 @@ void Game::LockBlock(){
         clearEffectRows = clearedRows;
         clearEffectPoints = score - previousScore;
         clearEffectStartTime = GetTime();
-        PlaySound(clearSound);
+        if (settings.effects) PlaySound(clearSound);
     } 
     currentBlock = nextBlock;
     canHold = true;
@@ -469,6 +553,7 @@ void Game::Reset()
     linesCleared = 0;
     repeatDirection = 0;
     nextSoftDropRepeat = 0;
+    lockStartTime = -1.0; lockResets = 0;
     clearEffectRows.clear();
     clearEffectStartTime = -1.0;
     clearEffectPoints = 0;
