@@ -147,6 +147,8 @@ Trong `while (WindowShouldClose() == false)` thực hiện tuần tự 3 pha m�
   - `KEY_LEFT` / `KEY_A` → `MoveBlockLeft()` (`Move(0, -1)`)
   - `KEY_RIGHT` / `KEY_D` → `MoveBlockRight()` (`Move(0, 1)`)
   - `KEY_DOWN` / `KEY_S` → `MoveBlockDown()` (`Move(1, 0)`) và cộng điểm Soft Drop `UpdateScore(0, 1)`
+- `KEY_SPACE` → `HardDrop()`: đưa khối xuống vị trí thấp nhất hợp lệ, cộng `+2` điểm cho mỗi hàng rơi rồi khóa khối.
+- `KEY_P` / `KEY_F1` → tạm dừng hoặc tiếp tục; khi tạm dừng không xử lý các phím di chuyển/xoay/rơi.
 - **Mẫu di chuyển an toàn (Try-and-Rollback):** Mỗi hàm `MoveBlock*()` di chuyển thử 1 bước; nếu chạm biên hoặc đè ô đã có gạch (`IsBlockOutSide() || !BlockFits()`), lập tức dịch ngược lại để hủy bước đi không hợp lệ. Riêng `MoveBlockDown()` khi chạm đáy sẽ gọi `LockBlock()` để cố định khối xuống lưới.
 
 ---
@@ -155,7 +157,7 @@ Trong `while (WindowShouldClose() == false)` thực hiện tuần tự 3 pha m�
 
 - **`Block::Rotate()`:** Tăng `rotationState` thêm `1`; nếu `rotationState == (int)cells.size()` thì quay vòng về `0` (nhờ dùng `cells.size()`, `OBlock` với 1 trạng thái sẽ luôn giữ nguyên `0`, các khối còn lại xoay vòng 4 hướng).
 - **`Block::UndoRotation()`:** Giảm `rotationState` đi `1`; nếu âm (`-1`) thì quay về `cells.size() - 1`.
-- **`Game::RotateBlock()`:** Nếu chưa `gameOver`, gọi `currentBlock.Rotate()`. Nếu vị trí sau xoay bị tràn lưới hoặc đè lên ô đã có khối (`IsBlockOutSide() || !BlockFits()`), gọi `UndoRotation()` để hoàn tác; nếu hợp lệ thì phát hiệu ứng `PlaySound(rotateSound)`.
+- **`Game::RotateBlock()`:** Nếu chưa `gameOver` và chưa tạm dừng, gọi `currentBlock.Rotate()`. Nếu vị trí sau xoay bị tràn lưới hoặc đè lên ô đã có khối (`IsBlockOutSide() || !BlockFits()`), gọi `UndoRotation()` để hoàn tác; nếu hợp lệ thì phát hiệu ứng `PlaySound(rotateSound)`.
 
 ---
 
@@ -189,7 +191,7 @@ Khi một khối chạm đáy trong `Game::LockBlock()`:
   - Gán `gameOver = true`.
   - Đẩy `currentBlock` lên từng dòng (`while (BlockFits() == false) currentBlock.Move(-1, 0);`) để không vẽ đè lên khối đã khóa, đồng thời kết hợp `BeginScissorMode(GRID_X, GRID_Y, 10 * cellSize, 20 * cellSize)` trong `Game::Draw()` để phần khối nhô ra ngoài viền trên bị cắt gọn gàng.
 - **Hiển thị & Chơi lại:**
-  - `main.cpp` hiển thị chữ `"GAME OVER"` tại `{320, 450}` khi `game.gameOver == true`.
+  - `main.cpp` hiển thị chữ `"GAME OVER"` tại `{320, 450}` cùng gợi ý `Enter to retry` khi `game.gameOver == true`.
   - Trong `Game::HandleInput()`, khi `gameOver && IsKeyPressed(KEY_ENTER)` → đặt `gameOver = false` và gọi `Reset()` để khởi tạo lại bảng chơi, túi khối mới, `currentBlock` / `nextBlock` và đặt lại `score = 0`.
 
 ---
@@ -203,6 +205,7 @@ Khi một khối chạm đáy trong `Game::LockBlock()`:
     - Nhãn `"Score"` ở `{355, 15}` và khung điểm `{320, 55, 170, 60}`.
     - Nhãn `"Next"` ở `{370, 175}` và khung xem trước khối tiếp theo `{320, 215, 170, 180}`.
     - Thông báo `"GAME OVER"` ở `{320, 450}` khi thua.
+    - Thông báo `"PAUSED"` và gợi ý `F1 / P: resume` khi tạm dừng.
 - **Font chữ:** Dùng `Font/monogram.ttf` (`size = 38`, `spacing = 2`) giúp đồng bộ phong cách pixel retro.
 
 ---
@@ -214,6 +217,7 @@ Khi một khối chạm đáy trong `Game::LockBlock()`:
   - Xóa 2 hàng: `+300` điểm
   - Xóa 3 hàng: `+500` điểm
   - Nhấn xuống nhanh (`↓` / `S`): `+1` điểm mỗi bước (`UpdateScore(0, 1)`).
+  - Hard Drop (`Space`): `+2` điểm mỗi hàng rơi.
   - *(Ghi chú: cần bổ sung thêm `case 4:` cho trường hợp xóa 4 hàng cùng lúc.)*
 - **Căn giữa văn bản động:** Trong `main.cpp`, chuyển `game.score` sang `std::string`, dùng `MeasureTextEx(font, scoreText.c_str(), 38, 2)` để tính bề rộng chuỗi và căn giữa vào khung `Score` theo công thức `x = 320 + (170 - textSize.x) / 2`.
 

@@ -25,11 +25,12 @@
 - **Xoay khối & kiểm tra va chạm** theo biên lưới và các ô đã khóa (tự động hoàn tác nếu xoay bị vướng).
 - **Xem trước khối tiếp theo (`Next`)** được căn giữa tự động trong khung riêng.
 - **Xóa hàng đầy & dồn hàng trên xuống** trong một lần quét, kèm **tính điểm liên tục** (xóa 1/2/3 hàng và Soft Drop).
-- **Âm thanh đầy đủ** gồm nhạc nền lặp (`Sounds/music.mp3`) và hiệu ứng xoay khối (`Sounds/rotate.mp3`), xóa hàng (`Sounds/clear.mp3`).
+- **Âm thanh cơ bản** gồm nhạc nền lặp (`Sounds/music.mp3`) và hiệu ứng xoay khối (`Sounds/rotate.mp3`), xóa hàng (`Sounds/clear.mp3`).
 - **Màn hình Game Over & Chơi lại nhanh** bằng phím `Enter`; **Hard Drop** bằng `Space` và **Pause/Resume** bằng `P` hoặc `F1`.
 
 ### Định hướng mở rộng tiếp theo
-- Hoàn thiện tính điểm 4 hàng (Tetris), thêm **Ghost Piece**, **Hold (`C`)**, **Menu**, **3 mức độ khó**, **High Score / Bảng xếp hạng**, **Chơi với AI (2 màn hình)**, **Đổi khối kiểu Block Blast / Particle** và **Multiplayer**.
+- Việc cần làm trước: **tính điểm khi xóa 4 hàng (Tetris)** và rà lại điểm Soft Drop khi khối không còn rơi được.
+- Mở rộng tiếp: **Ghost Piece**, **Hold (`C`)**, **Menu**, **3 mức độ khó / Level**, **High Score / Bảng xếp hạng**, **Chơi với AI (2 màn hình)**, **đổi khối / Theme / Particle** và **Multiplayer**.
 - Chi tiết đối chiếu tiến độ và lộ trình xem tại [doc/Feature.md](doc/Feature.md).
 
 ---

@@ -20,12 +20,13 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 | **Core** | Xoay khối (`↑` / `W`) kèm kiểm tra va chạm | ✅ Đã hoàn thành | `Block::Rotate()`, `UndoRotation()`, `Game::RotateBlock()` |
 | **Core** | Hiển thị khối tiếp theo (`Next piece`) | ✅ Đã hoàn thành | `nextBlock` trong `Game::Draw()` |
 | **Core** | Xóa hàng đầy & dồn hàng phía trên xuống | ✅ Đã hoàn thành | `Grid::ClearFullRows()`, `IsRowFull()`, `ClearRow()`, `MoveRowDown()` |
-| **Core** | Điều khiển di chuyển trái / phải / rơi nhanh | ⚠️ Hoàn thành phần lớn | Có `←/A`, `→/D`, `↓/S`, `↑/W`; **chưa có `Space` (Hard Drop)** |
-| **Core** | Tính điểm khi xóa hàng & rơi nhanh | ⚠️ Hoàn thành phần lớn | Có 1/2/3 hàng (`100/300/500`) & Soft Drop (`+1`); **thiếu `case 4` (Tetris 4 hàng)** |
+| **Core** | Di chuyển, xoay, Soft Drop và Hard Drop | ✅ Đã có | `←/A`, `→/D`, `↓/S`, `↑/W`, `Space` trong `Game::HandleInput()` và `Game::HardDrop()` |
+| **Core** | Tính điểm khi xóa hàng & rơi nhanh | ⚠️ Hoàn thành phần lớn | Có 1/2/3 hàng (`100/300/500`), Soft Drop (`+1`) và Hard Drop (`+2`/ô); thiếu điểm xóa 4 hàng và cần sửa điểm Soft Drop khi khối bị khóa |
 | **Core** | Phát hiện Game Over & chơi lại (`Enter`) | ✅ Đã hoàn thành | Có `gameOver`, `Enter` → `Reset()` (reset lưới, khối và `score = 0`) |
 | **Extended** | Âm thanh (nhạc nền + hiệu ứng xoay/xóa hàng) | 🟢 Đã làm ~80% | `Sounds/music.mp3`, `rotate.mp3`, `clear.mp3` trong `Game` |
-| **Extended** | Màn hình Menu, Tạm dừng/Tiếp tục (`Pause/Resume`) | ⬜ Chưa triển khai | Vào thẳng màn hình chơi trong `main.cpp` |
-| **Extended** | Độ khó (Dễ / Trung bình / Khó) & tăng tốc theo Level | ⬜ Chưa triển khai | `main` đang dùng `0.3s/ô`; branch PR dùng hằng `INITIAL_DROP_INTERVAL = 0.7` |
+| **Extended** | Tạm dừng/Tiếp tục (`P` hoặc `F1`) | ✅ Đã có | `Game::HandleInput()` dừng điều khiển và nhạc; `main.cpp` dừng nhịp rơi, hiện `PAUSED` |
+| **Extended** | Màn hình Menu | ⬜ Chưa triển khai | Vào thẳng màn hình chơi trong `main.cpp` |
+| **Extended** | Độ khó (Dễ / Trung bình / Khó) & tăng tốc theo Level | ⬜ Chưa triển khai | Một tốc độ cố định `INITIAL_DROP_INTERVAL = 0.7` giây/ô |
 | **Extended** | High Score & Bảng xếp hạng (lưu file) | ⬜ Chưa triển khai | Mới lưu `score` trong RAM |
 | **Extended** | Chơi với máy (AI — 2 màn hình song song) | ⬜ Chưa triển khai | Cần chuẩn hóa tọa độ vẽ lưới trước khi nhân bản `Game` |
 | **Extended** | Đổi hình dạng khối (Block Blast), đổi giao diện, Particle | ⬜ Chưa triển khai | Có thể mở rộng trực tiếp qua kế thừa `Block` và `colors.cpp` |
@@ -98,10 +99,12 @@ Các tính năng của game Tetris được chia thành hai nhóm:
   - Xóa **2 hàng**: `+300` điểm
   - Xóa **3 hàng**: `+500` điểm
   - Nhấn xuống nhanh (**Soft Drop**): `+1` điểm mỗi bước (`UpdateScore(0, 1)`)
+  - Nhấn `Space` (**Hard Drop**): `+2` điểm mỗi hàng rơi (`Game::HardDrop()`)
 - **⚠️ Lỗi/Thiếu sót phát hiện trong code:**
   - Lệnh `switch (LineClear)` hiện **chỉ có `case 1`, `case 2`, `case 3`** — chưa có `case 4:` (khi người chơi dùng khối `I` xóa 4 hàng cùng lúc — **Tetris**, hàm rơi vào `default` và cộng `0` điểm). Cần bổ sung `case 4: score += 800;` (hoặc `1200`).
+  - `HandleInput()` cộng `+1` sau mỗi lần nhấn `↓`/`S` dù `MoveBlockDown()` có thể đã khóa khối vì không rơi thêm được. Cần chỉ cộng điểm khi khối thật sự đi xuống một hàng.
 
-### 2.7. Điều khiển (`⚠️ Thiếu Hard Drop Space`)
+### 2.7. Điều khiển (`✅ Đã có Hard Drop và Pause`)
 
 - **Đối chiếu giữa đặc tả và `Game::HandleInput()`:**
 
@@ -111,8 +114,10 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 | `←` | `←` hoặc `A` | Di chuyển khối sang trái (`MoveBlockLeft()`) | ✅ Đã có |
 | `↓` | `↓` hoặc `S` | Rơi nhanh xuống 1 ô + cộng 1 điểm (Soft Drop) | ✅ Đã có |
 | `↑` | `↑` hoặc `W` | Xoay khối (`RotateBlock()`) | ✅ Đã có |
-| `Space` | *Chưa cài đặt* | Thả khối rơi thẳng xuống đáy ngay lập tức (Hard Drop) | ⬜ Cần bổ sung |
+| `Space` | `Space` | Thả khối xuống vị trí thấp nhất, khóa ngay và cộng `+2` điểm/hàng rơi | ✅ Đã có |
+| *(Bổ sung)* | `P` hoặc `F1` | Tạm dừng / tiếp tục, kể cả nhạc nền | ✅ Đã có |
 | *(Bổ sung)* | `Enter` | Chơi lại khi `gameOver == true` (`Reset()`) | ✅ Đã có |
+| *(Bổ sung)* | `Esc` | Đóng cửa sổ game theo mặc định của Raylib | ✅ Đã có |
 
 - *Lưu ý thêm:* Hiện `HandleInput()` dùng `IsKeyPressed()` (chỉ nhận mỗi lần bấm rời rạc, giữ phím liên tục chưa tự trượt/rơi nhanh).
 
@@ -144,23 +149,21 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
 | Cải tiến | Mô tả | Cách tích hợp vào code hiện tại |
 |---|---|---|
 | **Bổ sung tính điểm 4 hàng (Tetris)** | Cộng điểm khi xóa 4 hàng cùng lúc | Thêm `case 4: score += 800;` (hoặc `1200`) vào `Game::UpdateScore()`. |
-| **Hard Drop (`Space`)** | Thả khối rơi ngay xuống vị trí thấp nhất hợp lệ | Trong `Game::HandleInput()` bắt `KEY_SPACE`: lặp `MoveBlockDown()` hoặc đẩy `rowOffset` tới khi chạm đáy, cộng `+2` điểm/ô rơi và gọi `LockBlock()`. |
+| **Sửa điểm Soft Drop** | Chỉ cộng điểm khi khối thực sự rơi xuống | Cho `MoveBlockDown()` báo kết quả di chuyển, hoặc kiểm tra vị trí trước/sau khi gọi. |
 | **Khối bóng (Ghost Piece)** | Hiển thị viền/màu mờ ở đáy nơi khối sẽ đáp xuống | Tạo bản sao `Block ghost = currentBlock;`, cho `ghost.Move(1, 0)` đến khi va chạm rồi lùi 1 dòng, vẽ bằng `DrawRectangleLines` hoặc màu có alpha thấp (`ColorAlpha`). |
 | **Giữ khối (Hold Piece — `C`)** | Cất khối hiện tại sang ô riêng hoặc đổi với khối đang giữ | Thêm thuộc tính `Block holdBlock`, cờ `hasHold`, `canHold` trong `Game` (chỉ cho phép đổi 1 lần mỗi lượt rơi để tránh lạm dụng). |
-| **Cấp độ (Level) & Tốc độ rơi động** | Càng xóa nhiều hàng, tốc độ rơi càng nhanh | Đưa biến `dropInterval` và `linesCleared` vào `Game` thay vì hardcode `EventTriggered(0.1)` trong `main.cpp`. |
+| **Cấp độ (Level) & Tốc độ rơi động** | Càng xóa nhiều hàng, tốc độ rơi càng nhanh | Đưa biến `dropInterval` và `linesCleared` vào `Game` thay cho hằng `INITIAL_DROP_INTERVAL` trong `main.cpp`. |
 | **Giữ phím liên tục (DAS / ARR)** | Giữ `←`/`→`/`↓` để khối trượt mượt thay vì phải nhấn nhả liên tục | Theo dõi thời gian nhấn giữ bằng `IsKeyDown()` kết hợp bộ đếm trễ ban đầu (DAS ~0.15s) và lặp (ARR ~0.04s). |
 | **Wall Kick (SRS)** | Cho phép xoay khối khi sát tường hoặc sát khối khác bằng cách dịch nhẹ | Trong `Game::RotateBlock()`, nếu xoay tại chỗ bị va chạm thì thử lần lượt các độ lệch `(0,-1)`, `(0,1)`, `(-1,0)` trước khi `UndoRotation()`. |
 
 ### 3.3. Màn hình Menu & Tạm dừng / Tiếp tục (`Pause / Resume`)
 
-- **Thực tế hiện tại:** `main.cpp` vào thẳng trạng thái chơi ngay khi khởi động, chưa có màn hình chờ và chưa có nút tạm dừng (`P` hoặc `Esc`).
-- **Phương án kỹ thuật:**
-  - Thêm `enum class GameState { MENU, PLAYING, PAUSED, GAME_OVER }` trong `Game` (hoặc một lớp quản lý màn hình).
-  - Khi ở trạng thái `PAUSED`: tạm ngưng gọi `MoveBlockDown()`, gọi `PauseMusicStream(music)` (và `ResumeMusicStream(music)` khi tiếp tục), vẽ lớp phủ mờ `Fade(BLACK, 0.5f)` kèm chữ `"PAUSED"`.
+- **Đã có Pause/Resume:** `P` hoặc `F1` đổi cờ `Game::paused`; khi tạm dừng, game không nhận phím điều khiển và không gọi `MoveBlockDown()`, nhạc nền tạm dừng, giao diện hiện `PAUSED`. Bộ đếm rơi được đặt lại khi tạm dừng hoặc tiếp tục.
+- **Còn thiếu Menu:** `main.cpp` vào thẳng ván chơi. Có thể thêm trạng thái `MENU` để chọn bắt đầu ván và độ khó; phần Pause hiện tại không cần làm lại.
 
 ### 3.4. Chế độ chơi & Độ khó (`Dễ / Trung bình / Khó`)
 
-- **Thực tế trên branch PR:** Chỉ có 1 chế độ chơi đơn và 1 tốc độ cố định `0.7s/ô` (khoảng `1.4 ô/giây`).
+- **Thực tế trên `main`:** Chỉ có 1 chế độ chơi đơn và 1 tốc độ cố định `0.7s/ô` (khoảng `1.4 ô/giây`).
 - **Phương án kỹ thuật:**
   - Tạo `enum class Difficulty { EASY, MEDIUM, HARD }` gắn với tốc độ rơi ban đầu hợp lý hơn:
     - **Dễ:** `0.50s / ô` (tăng dần nhẹ theo level)
@@ -216,7 +219,7 @@ Kiến trúc hiện tại (`Position` → `Block`/`L..ZBlock` + `Grid` → `Game
 | 1 | `src/Game.cpp` (`UpdateScore`) | Thiếu `case 4:` (xóa 4 hàng không được cộng điểm) | Bổ sung `case 4: score += 800;` (hoặc `1200`). |
 | 2 | `src/Game.h` | Đang `#include "Blocks.cpp"` trực tiếp trong file header | Tách khai báo ra `Blocks.h` và phần cài đặt sang `Blocks.cpp` theo chuẩn C++. |
 | 3 | `src/Game.cpp` & `src/Grid.cpp` | Tọa độ vẽ lưới bị hardcode `11, 11` ở nhiều nơi | Truyền `offsetX, offsetY` vào constructor `Grid` và `Game` để tái sử dụng cho chế độ 2 màn hình (AI / 2P). |
-| 4 | `src/main.cpp` | Tốc độ rơi cố định `0.7s/ô` trên branch PR và UI `Score`/`Next` nằm trong `main()` | Đưa logic bộ đếm thời gian rơi và vẽ UI hoàn toàn vào lớp `Game` (hoặc lớp `UIRenderer`). |
+| 4 | `src/main.cpp` | Tốc độ rơi cố định `0.7s/ô` và UI `Score`/`Next` nằm trong `main()` | Đưa logic bộ đếm thời gian rơi và vẽ UI hoàn toàn vào lớp `Game` (hoặc lớp `UIRenderer`). |
 | 5 | `src/Grid.h` | Khai báo mảng `int grid[20][20]` trong khi chỉ dùng `20 × 10` | Thu gọn về `grid[20][10]` (hoặc `std::array<std::array<int, 10>, 20>`) cho khớp kích thước thực tế. |
 | 6 | `src/colors.h` / `colors.cpp` | `colors.h` khai báo `darkGray`, `colors.cpp` định nghĩa `darkGrey` | Thống nhất lại tên biến `darkGrey` (hoặc `darkGray`) giữa `.h` và `.cpp`. |
 
@@ -226,8 +229,8 @@ Kiến trúc hiện tại (`Position` → `Block`/`L..ZBlock` + `Grid` → `Game
 
 | Giai đoạn | Nội dung | Trạng thái |
 |:---:|---|---|
-| **0** | **Vá lỗi & hoàn thiện Core:** thêm `case 4`, thêm Hard Drop (`Space`), tách `Blocks.h`, chuẩn hóa `offsetX/Y` | 🔜 Ưu tiên làm ngay |
-| **1** | **Trải nghiệm cơ bản hoàn chỉnh:** Menu chính, Tạm dừng/Tiếp tục (`P`), 3 mức độ khó, tăng tốc theo Level, Ghost Piece, Hold (`C`), âm thanh Game Over & tắt tiếng | ⬜ Kế tiếp |
+| **0** | **Vá lỗi & hoàn thiện Core:** thêm `case 4`, sửa điểm Soft Drop, tách `Blocks.h`, chuẩn hóa `offsetX/Y` | 🔜 Ưu tiên làm ngay |
+| **1** | **Trải nghiệm cơ bản hoàn chỉnh:** Menu chính, 3 mức độ khó, tăng tốc theo Level, Ghost Piece, Hold (`C`), âm thanh Game Over & tắt tiếng | ⬜ Kế tiếp |
 | **2** | **Lưu trữ điểm số:** Lưu High Score & Bảng xếp hạng ra file cục bộ | ⬜ Sau Giai đoạn 1 |
 | **3** | **Chế độ chơi với máy (AI):** Tách 2 màn hình song song, thuật toán Heuristic theo nhiều mức độ khó | ⬜ Trung hạn |
 | **4** | **Sáng tạo & Đồ họa:** Đổi hình dạng khối theo điểm (Block Blast), đổi Theme giao diện, hiệu ứng Particle | ⬜ Nâng cao |
