@@ -14,7 +14,7 @@ class Game{
         void MoveBlockRight();
         void MoveBlockDown();
         bool gameOver = false;
-
+        int score; // tinh diem 
     private: 
         void RotateBlock();
         bool IsBlockOutSide();
@@ -24,4 +24,5 @@ class Game{
         void LockBlock();
         bool BlockFits();
         void Reset();
+        void UpdateScore(int LineClear, int moveBlockDown); // Cập nhật điểm khi có số dòng bị xoá và số khối block khi rơi xuống 
 };

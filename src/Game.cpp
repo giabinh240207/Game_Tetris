@@ -17,6 +17,7 @@ Game::Game()
     blocks = GetAllBlocks();
     currentBlock = GetRandomBlock(); 
     nextBlock = GetRandomBlock();
+    score =0;
 }
 Block Game::GetRandomBlock(){
     if(blocks.empty()){
@@ -42,7 +43,6 @@ void Game::Draw()
 }
 
 void Game::HandleInput(){
-    int keyPressed = GetKeyPressed();
     if (gameOver && IsKeyPressed(KEY_ENTER))
     {
         gameOver = false;
@@ -50,7 +50,10 @@ void Game::HandleInput(){
     }
     if (IsKeyPressed(KEY_LEFT)||IsKeyPressed(KEY_A))  MoveBlockLeft();   // sang trái: cột -1
     if (IsKeyPressed(KEY_RIGHT)||IsKeyPressed(KEY_D)) MoveBlockRight();    // sang phải: cột +1
-    if (IsKeyPressed(KEY_DOWN)||IsKeyPressed(KEY_S))  MoveBlockDown();    // xuống: hàng +1
+    if (IsKeyPressed(KEY_DOWN)||IsKeyPressed(KEY_S)){
+        MoveBlockDown(); //xuong hang mot dong 
+        UpdateScore(0,1); //tang 1 diem 
+    }   
     if (IsKeyPressed(KEY_UP)||IsKeyPressed(KEY_W)) RotateBlock(); //Gọi hàm xoay khối
 }
 
@@ -110,7 +113,7 @@ void Game::LockBlock(){
     for (Position item : tiles){
         grid.grid[item.row][item.col] = currentBlock.id;
     }
-    grid.ClearFullRows();
+    int LineClear = grid.ClearFullRows();
     currentBlock = nextBlock;
     if(BlockFits() == false){
         gameOver = true;
@@ -119,6 +122,7 @@ void Game::LockBlock(){
         return;
     }
     nextBlock = GetRandomBlock();
+    UpdateScore(LineClear,0);
 }
 
 bool Game::BlockFits(){
@@ -135,5 +139,23 @@ void Game::Reset()
     blocks = GetAllBlocks();
     currentBlock = GetRandomBlock();
     nextBlock = GetRandomBlock();
+    UpdateScore(0,0);
+}
 
+void Game::UpdateScore(int LineClear, int moveBlockDown){
+    switch (LineClear)
+    {
+    case 1:
+        score +=100;
+        break;
+    case 2:
+        score +=300;
+        break;
+    case 3:
+        score +=500;
+        break;
+    default:
+        break;
+    }
+    score += moveBlockDown ;
 }
