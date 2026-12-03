@@ -7,6 +7,7 @@
 
 using namespace std;
 
+constexpr double INITIAL_DROP_INTERVAL = 0.7; // seconds per row
 double lastUpdateTime = 0; //Bien theo doi thoi gian cap nhat cuoi cung cua tro choi
 bool EventTriggered(double interval) // ham kiem tra xem mot khoan thoi gian nao do da troi qua hay chua 
 {
@@ -27,8 +28,14 @@ int main()
     while(WindowShouldClose()==false)
     {
         UpdateMusicStream(game.music);
+        bool wasPaused = game.paused;
+        bool hardDropPressed = !game.paused && !game.gameOver && IsKeyPressed(KEY_SPACE);
         game.HandleInput();
-        if(EventTriggered(0.3))   game.MoveBlockDown(); // sau mot khoang thoi gian thi khoi se roi xuong 
+        // Restart the fall interval after pause, resume, or hard drop.
+        if(game.paused || wasPaused != game.paused || hardDropPressed)
+            lastUpdateTime = GetTime();
+        else if(EventTriggered(INITIAL_DROP_INTERVAL))
+            game.MoveBlockDown();
         BeginDrawing();
         ClearBackground(darkBlue);
         // ve o nen 
@@ -49,7 +56,12 @@ int main()
         
         if(game.gameOver){
             DrawTextEx(font,"GAME OVER",{320,450},38,2,WHITE);
+            DrawTextEx(font,"Enter to retry",{320,490},23,2,WHITE);
        }
+        else if(game.paused){
+            DrawTextEx(font,"PAUSED",{345,450},38,2,WHITE);
+            DrawTextEx(font,"F1 / P: resume",{320,490},23,2,WHITE);
+        }
         game.Draw();
         EndDrawing();
     }

@@ -14,7 +14,9 @@ class Game{
         void MoveBlockLeft();
         void MoveBlockRight();
         void MoveBlockDown();
+        void HardDrop();
         bool gameOver = false;
+        bool paused = false;
         int score; // tinh diem 
         Music music;
 
