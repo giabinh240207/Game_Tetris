@@ -6,9 +6,17 @@ Settings Settings::Load(const std::filesystem::path& file) {
     Settings result;
     std::ifstream in(file);
     int version = 0;
-    if (!(in >> version) || version != 1) return result;
+    if (!(in >> version) || (version != 1 && version != 2)) return result;
     std::array<int, static_cast<int>(Action::Count)> savedKeys;
-    for (int& key : savedKeys) if (!(in >> key)) return Settings{};
+    int keyCount = version == 1 ? 7 : static_cast<int>(Action::Count);
+    for (int i = 0; i < keyCount; ++i) if (!(in >> savedKeys[i])) return Settings{};
+    if (version == 1) {
+        for (int candidate : {KEY_Z, KEY_X, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_F12}) {
+            bool used = false;
+            for (int i = 0; i < keyCount; ++i) if (savedKeys[i] == candidate) used = true;
+            if (!used) { savedKeys[static_cast<int>(Action::RotateLeft)] = candidate; break; }
+        }
+    }
     int music, effects, shake, track;
     if (!(in >> music >> effects >> shake >> track)) return Settings{};
     result.music = music != 0; result.effects = effects != 0; result.shake = shake != 0;
@@ -29,7 +37,7 @@ bool Settings::Save(const std::filesystem::path& file) const {
     if (error) return false;
     std::ofstream out(file, std::ios::trunc);
     if (!out) return false;
-    out << 1 << '\n';
+    out << 2 << '\n';
     for (int key : keys) out << key << ' ';
     out << '\n' << music << ' ' << effects << ' ' << shake << ' ' << track << '\n';
     return out.good();
@@ -44,7 +52,7 @@ bool Settings::Bind(Action action, int key) {
     return true;
 }
 const char* Settings::ActionName(Action action) {
-    const char* names[] = {"MOVE LEFT", "MOVE RIGHT", "SOFT DROP", "ROTATE", "HARD DROP", "HOLD", "PAUSE"};
+    const char* names[] = {"MOVE LEFT", "MOVE RIGHT", "SOFT DROP", "ROTATE RIGHT", "HARD DROP", "HOLD", "PAUSE", "ROTATE LEFT"};
     return names[static_cast<int>(action)];
 }
 std::string Settings::KeyName(int key) {

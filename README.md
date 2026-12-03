@@ -22,7 +22,7 @@
 ### Tính năng đã cài đặt trong mã nguồn hiện tại
 - **Lưới chơi `20 × 10` (`30 × 30` px/ô)** với giao diện đồ họa `700 × 620` px chạy mượt ở `60 FPS`, sử dụng font pixel `Font/monogram.ttf`.
 - **7 loại khối Tetromino chuẩn** (`I`, `J`, `L`, `O`, `S`, `Z`, `T`) với bảng màu riêng biệt và **cơ chế sinh khối ngẫu nhiên 7-Bag** (đảm bảo đủ 7 khối mới lặp vòng).
-- **Xoay theo SRS chiều kim đồng hồ** với 5 vị trí thử riêng cho khối I và nhóm J/L/S/T/Z; O không xoay. Sau khi chạm đáy có 0,5 giây để chỉnh vị trí (tối đa 15 lần đặt lại thời gian); Hard Drop vẫn khóa ngay.
+- **Xoay SRS hai chiều** với 5 vị trí thử riêng cho khối I và nhóm J/L/S/T/Z; O không xoay. Sau khi chạm đáy có 0,5 giây để chỉnh vị trí (tối đa 15 lần đặt lại thời gian); Hard Drop vẫn khóa ngay.
 - **Xem trước khối tiếp theo (`Next`)** được căn giữa tự động trong khung riêng.
 - **Xóa hàng đầy & dồn hàng trên xuống** trong một lần quét, kèm **tính điểm liên tục** (xóa 1/2/3/4 hàng, Soft Drop và Hard Drop).
 - **Âm thanh cơ bản** gồm hai nhạc nền chiptune CC0 (`Sounds/*.ogg`) và hiệu ứng xoay khối (`Sounds/rotate.mp3`), xóa hàng (`Sounds/clear.mp3`).
@@ -33,8 +33,9 @@
 - **FX TEST:** nút riêng ở sảnh chờ để thử Hard Drop liên tục. Giữ `Space` hoặc bật nút `AUTO DROP` để lặp tự động; có thể bấm `DROP` từng lần. Khối biến mất sau khi thả, khối kế tiếp xuất hiện theo thứ tự L/J/I/O/S/T/Z. Không có trọng lực, khóa khối, điểm hay lưu High Score trong chế độ này.
 - **Độ khó và Level:** bấm chuột chọn `EASY / NORMAL / HARD` ở sảnh chờ hoặc dùng phím; mỗi 10 hàng xóa tăng một Level và tăng tốc rơi.
 - **Điểm cao:** chọn profile tên tối đa 12 ký tự trước khi vào ván; Game Over tự lưu điểm theo profile đó. `HIGHSCORES` trong menu có Top 10 chung hoặc theo Easy/Normal/Hard; dữ liệu 4 cột cũ vẫn đọc được với tên `ANON`. Trong ván chỉ có vương miện và điểm cao của profile đang chơi.
-- **Settings (bánh răng):** đổi 7 phím gameplay bằng chuột và phím mới, lưu vào `data/settings.txt`; bật/tắt riêng nhạc, SFX và rung; chuyển giữa hai bản nhạc chiptune CC0. Nút trong Pause vẫn bật/tắt âm thanh và rung. Menu có tiếng click tự tạo cho nút bấm.
+- **Settings (bánh răng):** đổi 8 phím gameplay bằng chuột và phím mới, lưu vào `data/settings.txt`; bật/tắt riêng nhạc, SFX và rung; chuyển giữa hai bản nhạc chiptune CC0. Nút trong Pause vẫn bật/tắt âm thanh và rung. Menu có tiếng click tự tạo cho nút bấm.
 - **SFX mới:** mở menu phát tiếng pop, Hard Drop phát tiếng sét ngắn kèm va chạm, còn khối tự khóa phát tiếng va chạm. Tất cả theo công tắc SFX trong Settings.
+- **HOW TO PLAY:** bấm nút ở sảnh chờ để xem bốn bài tự phát và lặp lại: Controls, T-Spin Single, Combo hai lượt, Back-to-Back hai lần Tetris. Bấm chuột đổi bài; màn hình hiện chuỗi phím theo Settings, khối tự thao tác bằng logic game thật, điểm và hiệu ứng tương ứng. Điểm thưởng và tên kỹ thuật hiện ở giữa bảng chơi. Điểm demo không lưu vào bảng điểm. Sáu tiếng pixel riêng cho bài hướng dẫn được tạo bằng `scripts/generate-tutorial-sounds.py`. Nhấn `Esc` trong HOW TO PLAY, FX TEST, Settings hoặc Highscores sẽ trở về menu chính; chỉ `Esc` ở menu chính mới thoát ứng dụng.
 
 ### Định hướng mở rộng tiếp theo
 - Việc cần làm tiếp: **Chơi với AI (2 màn hình)**, **đổi màu khối theo mốc điểm / Theme / Particle** và **Multiplayer**.
@@ -243,13 +244,14 @@ cd Game_Tetris
 | `←` / `→` | Di chuyển trái / phải, giữ để lặp |
 | `↓` | Soft Drop, chỉ cộng điểm khi rơi thật |
 | `↑` | Xoay thuận chiều kim đồng hồ theo SRS |
+| `Z` | Xoay ngược chiều kim đồng hồ theo SRS; đổi được trong Settings |
 | `Space` | Hard Drop, khóa ngay |
 | `C` | Hold, mỗi khối một lần |
 | `P` | Pause / Resume; `Esc` và `F1` luôn dùng được |
 | `F4` hoặc ô `FX` | Đổi màu tia sét |
 | `F2` | Về menu chính, kết thúc ván hiện tại |
 
-Ở sảnh chờ bấm bánh răng **SETTINGS** để đổi từng phím bằng chuột, bật/tắt MUSIC, SFX, SHAKE, chọn một trong hai bản nhạc, hoặc khôi phục phím mặc định. Các phím chức năng `Esc`, `Enter`, `F1`–`F4` dành cho menu nên không gán được. Với UniKey/EVKey bật, có thể gán các phím không phải chữ như mũi tên, Shift và F5–F12. Nhấn `Esc` khi đang chờ gán phím để hủy.
+Ở sảnh chờ bấm bánh răng **SETTINGS** để đổi từng phím bằng chuột, bật/tắt MUSIC, SFX, SHAKE, chọn một trong hai bản nhạc, hoặc khôi phục phím mặc định. Các phím chức năng `Esc`, `Enter`, `F1`–`F4` dành cho menu nên không gán được. Với UniKey/EVKey bật, có thể gán các phím không phải chữ như mũi tên, Shift và F5–F12. Nhấn `Esc` trong Settings, kể cả khi đang chờ gán phím, để trở về menu chính.
 
 Trong ván, `Esc`/phím Pause/`F1` mở menu Pause có icon tiếp tục, chơi lại, âm thanh, rung và về menu. `HIGHSCORES` trên menu chính có tab ALL/EASY/NORMAL/HARD. Trước khi chơi phải bấm ô tên ở sảnh chờ, nhập tên rồi SAVE. Game Over tự lưu điểm cho profile đã chọn và cho Retry. FX TEST vẫn hỗ trợ nút DROP/AUTO DROP và phím Hard Drop hiện được gán.
 
@@ -261,8 +263,14 @@ Trong ván, `Esc`/phím Pause/`F1` mở menu Pause có icon tiếp tục, chơi 
 | Xóa **2 hàng** cùng lúc | `+300` điểm |
 | Xóa **3 hàng** cùng lúc | `+500` điểm |
 | Xóa **4 hàng** cùng lúc (**Tetris**) | `+800` điểm |
+| **T-Spin** không xóa hàng | `+400` điểm |
+| **T-Spin** xóa 1/2/3 hàng | `+800` / `+1200` / `+1600` điểm |
+| **Back-to-Back** | Thêm 50% điểm gốc khi Tetris hoặc T-Spin xóa hàng tiếp sau một lần xóa khó; lượt không xóa hàng không ngắt chuỗi |
+| **Combo** | Từ lượt xóa hàng thứ hai liên tiếp, thêm `50 × (số lượt liên tiếp − 1)` điểm |
 | Nhấn xuống nhanh (**Soft Drop**) | `+1` điểm / mỗi hàng khối thật sự rơi |
 | Thả khối ngay (**Hard Drop**) | `+2` điểm / mỗi hàng khối rơi |
+
+Mốc điểm T-Spin và Back-to-Back tham khảo [bảng điểm Tetris Mind Bender](https://play.tetris.com/games/mindbender/). Combo `50 × (chuỗi − 1)` là quy tắc riêng của game này; mọi điểm xóa hàng giữ cùng thang điểm hiện có, không nhân Level.
 
 ### 5.5. Một số mẹo chơi cơ bản
 - **Quan sát khung `Next`:** Dự tính trước vị trí đặt khối đang rơi dựa vào khối tiếp theo sắp xuất hiện.
@@ -280,7 +288,7 @@ Trong ván, `Esc`/phím Pause/`F1` mở menu Pause có icon tiếp tục, chơi 
 
 ### Tính năng trên nhánh `codex/player-settings-srs-audio`
 
-Nhánh này dựa trên `main` sau khi [PR #12](https://github.com/giabinh240207/Game_Tetris/pull/12) đã merge; các tính năng mới trong nhánh này chưa có trên `main`. Menu bánh răng mở Settings. Bấm ô phím rồi nhấn phím mới; `Esc` hủy, phím trùng hoặc phím dành cho menu bị từ chối. `RESET KEYS` trả về mũi tên, `Space`, `C`, `P`. Với UniKey/EVKey đang bật, nên gán các phím mũi tên, Shift hoặc F5–F12 để tránh phím chữ bị bộ gõ xử lý. Pause cũng mở bằng `Esc`/`F1` cố định.
+Nhánh `codex/ccw-advanced-scoring` dựa trên `main` sau khi [PR #13](https://github.com/giabinh240207/Game_Tetris/pull/13) đã merge. Menu bánh răng mở Settings. Bấm ô phím rồi nhấn phím mới; `Esc` về menu chính, phím trùng hoặc phím dành cho menu bị từ chối. `RESET KEYS` trả về mũi tên, `Z`, `Space`, `C`, `P`. Với UniKey/EVKey đang bật, nên gán các phím mũi tên, Shift hoặc F5–F12 để tránh phím chữ bị bộ gõ xử lý. Pause cũng mở bằng `Esc`/`F1` cố định.
 
 Ở sảnh chờ, bấm ô tên để thấy con trỏ và nhập tên ASCII (chữ, số, `_`, `-`); `EX: BINH` chỉ là gợi ý. Bấm `SAVE`/`Enter` để lưu trước khi START. Mỗi tên, không phân biệt chữ hoa/thường, là một profile với điểm cao riêng. Game Over tự lưu vào profile đang chọn. Bảng điểm giữ tối đa 10 bản ghi cho mỗi profile và độ khó; tab `ALL` hiển thị 10 điểm cao nhất toàn bộ. `data/player.txt`, điểm số và cài đặt đều ở máy cục bộ, không commit.
 
@@ -288,4 +296,4 @@ Nhạc mới: [Crazy / MatiasVME](https://opengameart.org/content/chiptune-loop-
 
 Tiếng pop menu, sét Hard Drop và tiếng khối đáp là các asset CC0; xem tên file gốc, tác giả và link tại [Sounds/ASSET_SOURCES.md](Sounds/ASSET_SOURCES.md). Tiếng sét được cắt còn 0,55 giây để khớp hiệu ứng hình và tránh chồng âm khi thả nhiều khối.
 
-Gameplay dùng bảng SRS xoay thuận chiều kim đồng hồ và lock delay 0,5 giây, tối đa 15 lần reset khi khối đã chạm mặt đất. Chớp sáng và rung lúc đáp đất lấy màu của khối vừa rơi, gồm cả Hard Drop và khóa tự nhiên. Cần playtest cảm giác ở cả ba độ khó trước khi merge.
+Gameplay dùng bảng SRS xoay hai chiều và lock delay 0,5 giây, tối đa 15 lần reset khi khối đã chạm mặt đất. Điểm T-Spin, Combo và Back-to-Back hiện trong ván; điểm rơi giữ nguyên. Chớp sáng và rung lúc đáp đất lấy màu của khối vừa rơi, gồm cả Hard Drop và khóa tự nhiên. Cần playtest cảm giác và tần suất T-Spin ở cả ba độ khó trước khi merge.
