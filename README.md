@@ -29,7 +29,7 @@
 - **Màn hình Game Over & Chơi lại nhanh** bằng phím `Enter`; **Hard Drop** bằng `Space` và **Pause/Resume** bằng `P` hoặc `F1`.
 - **Sảnh chờ:** mở game vào màn hình hướng dẫn phím, nhấn `Enter` để bắt đầu; nhạc nền chỉ chạy khi vào ván.
 - **Gameplay mở rộng:** Ghost Piece báo vị trí đáp, Hold bằng `C` hoặc `Shift` (một lần mỗi khối), xoay sát tường bằng wall kick, giữ phím để di chuyển/rơi liên tục.
-- **Phản hồi xóa hàng:** hàng vừa xóa chớp sáng ngắn và hiện số điểm nhận được.
+- **Phản hồi Hard Drop và xóa hàng:** Space tạo tia sét từ asset theo màu khối lao xuống Ghost Piece, lóe ở điểm đáp và rung hình; hàng vừa xóa chớp sáng ngắn và hiện điểm nhận được. Bấm ô `FX` hoặc `F4` để thử màu sét theo khối / trắng / xám.
 - **Độ khó và Level:** bấm chuột chọn `EASY / NORMAL / HARD` ở sảnh chờ hoặc dùng phím; mỗi 10 hàng xóa tăng một Level và tăng tốc rơi.
 - **Điểm cao:** tự lưu 10 ván điểm cao nhất vào `data/highscores.txt` khi Game Over. Trong ván chỉ hiện biểu tượng vương miện và điểm cao; chọn `HIGHSCORES` ở menu để xem Top 10.
 - **Âm thanh:** bấm nút `SOUND` hoặc nhấn `M`/`F3` để bật/tắt toàn bộ nhạc và hiệu ứng âm thanh.
@@ -235,13 +235,14 @@ cd Game_Tetris
 | `Space` | Thả khối xuống ngay (**Hard Drop**, `+2` điểm mỗi hàng rơi) |
 | `Esc`, `P` hoặc `F1` | Mở/đóng menu tạm dừng khi đang chơi; `F1` tiện dùng khi đang bật gõ tiếng Việt |
 | `M` hoặc `F3` | Bật/tắt toàn bộ âm thanh, kể cả ở sảnh chờ và khi tạm dừng; `F3` dùng được khi bộ gõ chặn phím chữ |
+| `F4` hoặc bấm ô `FX` | Đổi màu tia sét Hard Drop: theo màu khối → trắng → xám |
 | `F2` | Trở về sảnh chờ để chọn lại độ khó; ván đang chơi sẽ kết thúc mà không lưu điểm |
 | `Enter` | Bắt đầu từ sảnh chờ hoặc chơi lại khi **GAME OVER** |
 | `Esc` | Trong ván: mở/đóng menu Pause; ở bảng điểm: về sảnh chờ; tại sảnh chờ: thoát game |
 
 Khi UniKey/EVKey ở chế độ **V**, hãy ưu tiên phím mũi tên, `Space`, `F1`, `Enter` và `Esc`. Các phím chữ `W/A/S/D/P` vẫn dùng được khi bộ gõ không chặn phím; có thể chuyển sang **E** nếu muốn dùng chúng. Có thể dùng `Shift` để Hold khi bộ gõ chặn phím `C`. Ô Hold bên phải ban đầu hiện `EMPTY`; bấm `C`/`Shift` để cất khối đang rơi, khối trong ô `Next` sẽ vào bàn. Sau đó ô Hold hiện `USED - DROP FIRST`; thả khối hiện tại bằng `Space` hoặc để nó chạm đáy thì Hold mới hiện `READY` và dùng tiếp được. Viền trắng mờ trên bảng là vị trí Ghost Piece.
 
-Ở sảnh chờ, bấm chuột vào ô Easy/Normal/Hard rồi bấm `START`; có thể dùng `←`/`→` hoặc số `1`/`2`/`3` và `Enter`. Bấm `HIGHSCORES` để xem Top 10, rồi `BACK TO MENU` (hoặc `F2`/`Backspace`) để quay lại. Trong lúc chơi không có nút Retry/Sound. Bấm `Esc`/`P`/`F1` để mở menu Pause với năm icon: Play tiếp tục, mũi tên tròn chơi lại cùng độ khó, loa bật/tắt tiếng (gạch chéo khi tắt), màn hình bật/tắt rung hình khi Hard Drop hoặc xóa hàng (gạch chéo khi tắt), và ba gạch về sảnh chờ. Hard Drop làm các ô tại vị trí Ghost Piece chớp trắng, xanh, cam trong 0,24 giây; xóa hàng cũng chớp tương tự trên hàng bị xóa. Khi Game Over, menu này hiện lại để chơi lại hoặc về sảnh. `M`/`F3` vẫn bật/tắt tiếng bằng bàn phím. Điểm của ván chỉ được ghi khi Game Over và lớn hơn 0; bảng lưu Top 10 theo điểm, gồm điểm, số hàng, độ khó và thời điểm. Cần chạy game từ thư mục gốc dự án để đọc font/âm thanh và lưu tại `data/highscores.txt`.
+Ở sảnh chờ, bấm chuột vào ô Easy/Normal/Hard rồi bấm `START`; có thể dùng `←`/`→` hoặc số `1`/`2`/`3` và `Enter`. Bấm `HIGHSCORES` để xem Top 10, rồi `BACK TO MENU` (hoặc `F2`/`Backspace`) để quay lại. Trong lúc chơi không có nút Retry/Sound. Bấm `Esc`/`P`/`F1` để mở menu Pause với năm icon: Play tiếp tục, mũi tên tròn chơi lại cùng độ khó, loa bật/tắt tiếng (gạch chéo khi tắt), màn hình bật/tắt rung hình khi Hard Drop hoặc xóa hàng (gạch chéo khi tắt), và ba gạch về sảnh chờ. Hard Drop vẽ tia sét từ `Effects/lightning_sheet.png` theo màu khối trong 0,20 giây; bấm ô `FX` hoặc `F4` để đổi sang trắng hoặc xám. Các ô tại vị trí Ghost Piece chớp trắng, xanh, cam trong 0,24 giây; xóa hàng cũng chớp trên hàng bị xóa. Khi Game Over, menu này hiện lại để chơi lại hoặc về sảnh. `M`/`F3` vẫn bật/tắt tiếng bằng bàn phím. Điểm của ván chỉ được ghi khi Game Over và lớn hơn 0; bảng lưu Top 10 theo điểm, gồm điểm, số hàng, độ khó và thời điểm. Cần chạy game từ thư mục gốc dự án để đọc font/âm thanh, asset và lưu tại `data/highscores.txt`.
 
 ### 5.4. Cách tính điểm (`Game::UpdateScore()`)
 

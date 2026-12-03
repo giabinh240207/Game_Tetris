@@ -13,6 +13,7 @@ constexpr double CLEAR_SCORE_SECONDS = 0.85;
 constexpr double DAS_SECONDS = 0.17;
 constexpr double ARR_SECONDS = 0.045;
 constexpr double SOFT_DROP_SECONDS = 0.045;
+constexpr double LIGHTNING_SECONDS = 0.20;
 
 using namespace std;
 
@@ -31,6 +32,13 @@ Game::Game()
     PlayMusicStream(music);
     rotateSound = LoadSound("Sounds/rotate.mp3");
     clearSound = LoadSound("Sounds/clear.mp3");
+    Image sheet = LoadImage("Effects/lightning_sheet.png");
+    if (sheet.data)
+    {
+        ImageColorGrayscale(&sheet);
+        lightningTexture = LoadTextureFromImage(sheet);
+        UnloadImage(sheet);
+    }
 
 }
 
@@ -38,6 +46,7 @@ Game::~Game(){
     UnloadMusicStream(music);
     UnloadSound(rotateSound);
     UnloadSound(clearSound);
+    if (lightningTexture.id != 0) UnloadTexture(lightningTexture);
     CloseAudioDevice();
 }
 
@@ -71,6 +80,12 @@ Vector2 Game::GetShakeOffset() const
     float strength = impactStrength * static_cast<float>(1.0 - elapsed / 0.28);
     return {strength * static_cast<float>(std::sin(elapsed * 105.0)),
             strength * 0.6f * static_cast<float>(std::cos(elapsed * 83.0))};
+}
+
+void Game::CycleLightningColorMode()
+{
+    lightningColorMode = static_cast<LightningColorMode>(
+        (static_cast<int>(lightningColorMode) + 1) % 3);
 }
 
 Block Game::GetRandomBlock(){
@@ -107,6 +122,30 @@ void Game::Draw()
                                  2, Fade(WHITE, 0.55f));
     }
     currentBlock.Draw(11,11);
+    if (lightningTexture.id != 0 && lightningStartTime >= 0.0 &&
+        lightningEndRow > lightningStartRow)
+    {
+        double elapsed = GetTime() - lightningStartTime;
+        if (elapsed >= 0.0 && elapsed < LIGHTNING_SECONDS)
+        {
+            float progress = static_cast<float>(elapsed / LIGHTNING_SECONDS);
+            float top = GRID_Y + lightningStartRow * grid.getCellSize();
+            float bottom = GRID_Y + (lightningEndRow + 1) * grid.getCellSize();
+            float travel = bottom - top;
+            float height = std::min(250.0f, std::max(100.0f, travel * 0.48f));
+            float head = top + progress * travel;
+            float left = GRID_X + (lightningCenterCol + 0.5f) * grid.getCellSize() - 63;
+            Rectangle source = {float((lightningBlockId % 4) * 362), 0, 362, 740};
+            Rectangle destination = {left, head - height, 126, height};
+            Color tint = lightningColorMode == LightningColorMode::White ? WHITE :
+                         lightningColorMode == LightningColorMode::Gray ? LIGHTGRAY :
+                         GetCellColors()[lightningBlockId];
+            tint.a = static_cast<unsigned char>(255 * (1.0f - progress * progress));
+            BeginBlendMode(BLEND_ADDITIVE);
+            DrawTexturePro(lightningTexture, source, destination, {0, 0}, 0, tint);
+            EndBlendMode();
+        }
+    }
     if (clearEffectStartTime >= 0.0)
     {
         double elapsed = GetTime() - clearEffectStartTime;
@@ -284,6 +323,8 @@ void Game::HardDrop()
 {
     if (gameOver || paused) return;
 
+    vector<Position> departure = currentBlock.GetCellPosition();
+    int droppedBlockId = currentBlock.id;
     int rowsDropped = 0;
     while (true)
     {
@@ -296,6 +337,18 @@ void Game::HardDrop()
         ++rowsDropped;
     }
     score += 2 * rowsDropped;
+    lightningStartTime = rowsDropped > 0 ? GetTime() : -1.0;
+    lightningBlockId = droppedBlockId;
+    lightningStartRow = 20;
+    lightningEndRow = -1;
+    float columnSum = 0;
+    for (Position tile : departure)
+    {
+        lightningStartRow = std::min(lightningStartRow, tile.row);
+        lightningEndRow = std::max(lightningEndRow, tile.row + rowsDropped);
+        columnSum += tile.col;
+    }
+    lightningCenterCol = columnSum / departure.size();
     impactStartTime = GetTime();
     impactStrength = 3.0f;
     impactCells = currentBlock.GetCellPosition();
@@ -394,6 +447,7 @@ void Game::Reset()
     impactStartTime = -1.0;
     impactStrength = 0.0f;
     impactCells.clear();
+    lightningStartTime = -1.0;
     grid.Initialize();
     blocks = GetAllBlocks();
     currentBlock = GetRandomBlock();
