@@ -127,69 +127,120 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 
 ---
 
-## 3. Tính năng phụ (Extended)
+## 3. Tính năng phụ & Cải tiến (Extended) — Đối chiếu code hiện tại & Phương án kỹ thuật
 
-### 3.1. Âm thanh
+Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đặt lên **nền tảng OOP hiện có** (`Game`, `Grid`, `Block`, `L..ZBlock`, `Position`, `colors`).
 
-Có âm thanh trong lúc chơi (nhạc nền, hiệu ứng xoay khối, xóa hàng, game over).
+### 3.1. Âm thanh (`🟢 Đã hoàn thành ~80%`)
 
-### 3.2. Chế độ chơi (Game mode)
+- **Đã có trong code (`src/Game.cpp`):**
+  - Khởi tạo/đóng thiết bị âm thanh tự động theo vòng đời đối tượng (`InitAudioDevice()` trong `Game::Game()` và `CloseAudioDevice()` + `Unload*` trong `Game::~Game()`).
+  - Phát nhạc nền liên tục (`Sounds/music.mp3` qua `UpdateMusicStream(game.music)` trong `main.cpp`).
+  - Hiệu ứng âm thanh khi xoay khối (`Sounds/rotate.mp3`) và khi xóa hàng (`Sounds/clear.mp3`).
+- **Phần cần hoàn thiện thêm:**
+  - Thêm hiệu ứng âm thanh **Game Over** và **Hard Drop / Lock Block**.
+  - Thêm phím tắt bật/tắt tiếng nhanh (`M` — `SetMasterVolume(0.0f / 1.0f)`) và thanh chỉnh âm lượng nhạc nền / SFX riêng (`SetMusicVolume`, `SetSoundVolume`).
 
-| Chế độ | Mô tả |
-|---|---|
-| Chơi một mình | Người chơi tự chơi, đua điểm cao |
-| Chơi với máy | Đấu với AI (xem mục 3.5) |
-| Chơi với bạn bè | Chế độ nhiều người chơi (xem mục 3.6) |
+### 3.2. Hoàn thiện & Cải tiến Gameplay cốt lõi (Ưu tiên triển khai ngay)
 
-### 3.3. Độ khó
+| Cải tiến | Mô tả | Cách tích hợp vào code hiện tại |
+|---|---|---|
+| **Sửa lỗi tính điểm 4 hàng & Reset** | Cộng điểm khi xóa 4 hàng (Tetris) và xóa điểm về `0` khi chơi lại | Thêm `case 4: score += 800;` (hoặc `1200`) vào `Game::UpdateScore()`; gán `score = 0;` trong `Game::Reset()`. |
+| **Hard Drop (`Space`)** | Thả khối rơi ngay xuống vị trí thấp nhất hợp lệ | Trong `Game::HandleInput()` bắt `KEY_SPACE`: lặp `MoveBlockDown()` hoặc đẩy `rowOffset` tới khi chạm đáy, cộng `+2` điểm/ô rơi và gọi `LockBlock()`. |
+| **Khối bóng (Ghost Piece)** | Hiển thị viền/màu mờ ở đáy nơi khối sẽ đáp xuống | Tạo bản sao `Block ghost = currentBlock;`, cho `ghost.Move(1, 0)` đến khi va chạm rồi lùi 1 dòng, vẽ bằng `DrawRectangleLines` hoặc màu có alpha thấp (`ColorAlpha`). |
+| **Giữ khối (Hold Piece — `C`)** | Cất khối hiện tại sang ô riêng hoặc đổi với khối đang giữ | Thêm thuộc tính `Block holdBlock`, cờ `hasHold`, `canHold` trong `Game` (chỉ cho phép đổi 1 lần mỗi lượt rơi để tránh lạm dụng). |
+| **Cấp độ (Level) & Tốc độ rơi động** | Càng xóa nhiều hàng, tốc độ rơi càng nhanh | Đưa biến `dropInterval` và `linesCleared` vào `Game` thay vì hardcode `EventTriggered(0.1)` trong `main.cpp`. |
+| **Giữ phím liên tục (DAS / ARR)** | Giữ `←`/`→`/`↓` để khối trượt mượt thay vì phải nhấn nhả liên tục | Theo dõi thời gian nhấn giữ bằng `IsKeyDown()` kết hợp bộ đếm trễ ban đầu (DAS ~0.15s) và lặp (ARR ~0.04s). |
+| **Wall Kick (SRS)** | Cho phép xoay khối khi sát tường hoặc sát khối khác bằng cách dịch nhẹ | Trong `Game::RotateBlock()`, nếu xoay tại chỗ bị va chạm thì thử lần lượt các độ lệch `(0,-1)`, `(0,1)`, `(-1,0)` trước khi `UndoRotation()`. |
 
-Ba mức độ khó: **Dễ**, **Trung bình**, **Khó**. Mỗi mức độ có tốc độ rơi của khối khác nhau (độ khó càng cao, khối rơi càng nhanh).
+### 3.3. Màn hình Menu & Tạm dừng / Tiếp tục (`Pause / Resume`)
 
-### 3.4. Tạm dừng và tiếp tục
+- **Thực tế hiện tại:** `main.cpp` vào thẳng trạng thái chơi ngay khi khởi động, chưa có màn hình chờ và chưa có nút tạm dừng (`P` hoặc `Esc`).
+- **Phương án kỹ thuật:**
+  - Thêm `enum class GameState { MENU, PLAYING, PAUSED, GAME_OVER }` trong `Game` (hoặc một lớp quản lý màn hình).
+  - Khi ở trạng thái `PAUSED`: tạm ngưng gọi `MoveBlockDown()`, gọi `PauseMusicStream(music)` (và `ResumeMusicStream(music)` khi tiếp tục), vẽ lớp phủ mờ `Fade(BLACK, 0.5f)` kèm chữ `"PAUSED"`.
 
-Cho phép dừng game giữa chừng và tiếp tục chơi lại từ trạng thái đang dừng.
+### 3.4. Chế độ chơi & Độ khó (`Dễ / Trung bình / Khó`)
 
-### 3.5. Bảng điểm và bảng xếp hạng
+- **Thực tế hiện tại:** Chỉ có 1 chế độ chơi đơn và 1 tốc độ cố định `EventTriggered(0.1)` (khá nhanh — `10 ô/giây` ngay từ đầu).
+- **Phương án kỹ thuật:**
+  - Tạo `enum class Difficulty { EASY, MEDIUM, HARD }` gắn với tốc độ rơi ban đầu hợp lý hơn:
+    - **Dễ:** `0.50s / ô` (tăng dần nhẹ theo level)
+    - **Trung bình:** `0.28s / ô`
+    - **Khó:** `0.12s / ô`
+  - Cho phép chọn độ khó ngay trên màn hình `MENU` trước khi bắt đầu ván mới.
 
-- Lưu điểm cao nhất (high score).
-- Xây dựng bảng xếp hạng.
+### 3.5. Bảng điểm cao (`High Score`) & Bảng xếp hạng
 
-### 3.6. Chơi với máy (AI)
+- **Thực tế hiện tại:** Điểm `score` chỉ lưu tạm trong RAM, tắt game là mất. Đây cũng là tính năng được **khuyến khích cộng điểm** trong tài liệu đồ án `SS004`.
+- **Phương án kỹ thuật:**
+  - Lưu điểm cao nhất hoặc Top 5–10 điểm cao kèm tên người chơi / thời gian vào file cục bộ (`data/highscore.txt` hoặc `data/leaderboard.json`) bằng `std::ifstream` / `std::ofstream`.
+  - Tự động đọc file khi khởi tạo `Game`, cập nhật và ghi file ngay tại thời điểm `gameOver = true`, hiển thị thêm ô `BEST` bên dưới ô `Score`.
 
-- Xây dựng thuật toán AI để máy tự chơi Tetris.
-- Hiển thị **hai màn hình Tetris riêng biệt** cạnh nhau: một bên người chơi, một bên máy chơi (giống một trận đấu giải).
-- AI có nhiều mức độ khó, tương ứng với từng mô hình.
+### 3.6. Chế độ chơi với máy (`AI` — 2 màn hình song song)
 
-### 3.7. Chế độ nhiều người chơi (Multiplayer)
+- **Đặc tả:** Hiển thị hai bàn chơi cạnh nhau (trái: người chơi, phải: máy tự chơi), AI có nhiều mức độ khó tương ứng với từng mô hình đánh giá.
+- **Đánh giá mức độ sẵn sàng của code hiện tại:**
+  - Vì logic game đã được đóng gói vào lớp `Game`, ý tưởng mở rộng thành **2 thực thể `Game playerGame; Game aiGame;`** trên một cửa sổ rộng hơn (ví dụ `1000 × 620`) là **rất khả thi**.
+  - **Tuy nhiên**, hiện tại tọa độ vẽ lưới đang bị cố định cứng (`const int GRID_X = 11; const int GRID_Y = 11;` trong `Game.cpp` và `+11` trong `Grid::Draw()`). Cần tham số hóa `offsetX, offsetY` cho `Grid` và `Game` trước khi vẽ 2 màn hình cạnh nhau.
+- **Thuật toán AI đề xuất (Heuristic Search):**
+  - Với mỗi khối `currentBlock`, AI duyệt toàn bộ `(rotationState, col)` hợp lệ, mô phỏng thả xuống đáy trên bản sao `Grid` và chấm điểm bàn cờ bằng hàm đánh giá:
+    $$\text{Score} = w_1 \cdot \text{CompleteLines} - w_2 \cdot \text{AggregateHeight} - w_3 \cdot \text{Holes} - w_4 \cdot \text{Bumpiness}$$
+  - **Phân chia độ khó AI:**
+    - *AI Dễ:* Chỉ xét khối hiện tại, thêm nhiễu ngẫu nhiên hoặc tốc độ thao tác chậm.
+    - *AI Trung bình:* Tối ưu trọng số Heuristic cơ bản (1-ply lookahead).
+    - *AI Khó:* Xét tổ hợp 2 bước (`currentBlock` + `nextBlock`, 2-ply lookahead) và thao tác nhanh.
 
-- Chơi cùng bạn bè.
-- Đánh giá độ khó phát triển: **cao**, nên làm sau cùng.
+### 3.7. Đổi hình dạng khối theo mức điểm (kiểu Block Blast), Đổi giao diện & Hiệu ứng Particle
 
-### 3.8. Đổi hình dạng khối theo mức điểm
+- **Đổi hình dạng khối theo mức điểm:**
+  - Nhờ thiết kế kế thừa từ `Block` (`src/Block.h`, `src/Blocks.cpp`), có thể tạo thêm các lớp khối mở rộng (khối 5 ô Pentomino, khối dấu `+`, khối chữ `U`, khối `3×3`...) và mở khóa dần trong `Game::GetAllBlocks()` khi `score` vượt ngưỡng (ví dụ `> 1000`, `> 3000`).
+- **Đổi giao diện (Theme) theo màn / điểm:**
+  - Tách bảng màu trong `src/colors.cpp` thành `Theme` (Neon, Pastel, Retro Classic) thay vì `const Color` toàn cục để chuyển theme tức thì khi lên cấp.
+- **Hiệu ứng Particle (khuyến khích trong đồ án SS004):**
+  - Tạo struct/class `Particle` nhỏ sinh các hạt vỡ màu sắc tại vị trí hàng vừa bị xóa trong `Grid::ClearFullRows()` và rung nhẹ màn hình (screen shake) khi xóa 4 hàng (Tetris).
 
-- Khi đạt một mức điểm cụ thể, hình dạng các khối sẽ thay đổi (tham khảo cơ chế của game Block Blast).
-- Mục đích ghi trong bản gốc: "để đi kiếm access".
+### 3.8. Chế độ nhiều người chơi (`Multiplayer`)
 
-### 3.9. Đổi giao diện chơi (cân nhắc)
-
-Có thể thêm việc đổi luôn giao diện chơi theo mức điểm hoặc theo màn. Tính năng này cần xem xét thêm.
+- **Phương án cục bộ (Local 2P trên cùng máy — khả thi nhất):**
+  - Người chơi 1 dùng `A / D / S / W` (+ `Left Shift` Hard Drop), Người chơi 2 dùng `← / → / ↓ / ↑` (+ `Enter` hoặc `Right Shift`).
+  - Chia sẻ chung kiến trúc 2 thực thể `Game` cạnh nhau giống chế độ AI; khi một bên xóa từ 2 hàng trở lên sẽ đẩy thêm **hàng rác (garbage lines)** có 1 ô trống sang bảng của đối thủ.
+- **Phương án qua mạng (LAN/Online):** Đánh giá độ khó **cao** (cần đồng bộ trạng thái socket, xử lý độ trễ), xếp vào giai đoạn cuối cùng nếu còn thời gian.
 
 ---
 
-## 4. Thứ tự ưu tiên phát triển (đề xuất)
+## 4. Đánh giá kiến trúc OOP hiện tại & Các điểm cần chuẩn hóa trước khi mở rộng
 
-| Giai đoạn | Nội dung |
-|---|---|
-| 1 | Toàn bộ tính năng chính (mục 2) |
-| 2 | Âm thanh, tạm dừng/tiếp tục, độ khó |
-| 3 | Bảng điểm, high score, bảng xếp hạng |
-| 4 | Chế độ chơi với máy (AI) |
-| 5 | Đổi hình dạng khối, đổi giao diện |
-| 6 | Multiplayer |
+Kiến trúc hiện tại (`Position` → `Block`/`L..ZBlock` + `Grid` → `Game` → `main`) đã tách bạch vai trò các lớp rất tốt, tuy nhiên cần xử lý một số **nợ kỹ thuật (technical debt)** nhỏ sau đây trước khi code các tính năng mở rộng:
+
+| STT | Vị trí trong code | Vấn đề hiện tại | Hướng chuẩn hóa đề xuất |
+|:---:|---|---|---|
+| 1 | `src/Game.cpp` (`Reset`) | Gọi `UpdateScore(0, 0)` nên không reset điểm về `0` | Đặt `score = 0; gameOver = false;` tường minh trong `Reset()`. |
+| 2 | `src/Game.cpp` (`UpdateScore`) | Thiếu `case 4:` (xóa 4 hàng không được cộng điểm) | Bổ sung `case 4: score += 800;` (hoặc `1200`). |
+| 3 | `src/Game.h` | Đang `#include "Blocks.cpp"` trực tiếp trong file header | Tách khai báo ra `Blocks.h` và phần cài đặt sang `Blocks.cpp` theo chuẩn C++. |
+| 4 | `src/Game.cpp` & `src/Grid.cpp` | Tọa độ vẽ lưới bị hardcode `11, 11` ở nhiều nơi | Truyền `offsetX, offsetY` vào constructor `Grid` và `Game` để tái sử dụng cho chế độ 2 màn hình (AI / 2P). |
+| 5 | `src/main.cpp` | Tốc độ rơi `EventTriggered(0.1)` và UI `Score`/`Next` nằm trong `main()` | Đưa logic bộ đếm thời gian rơi và vẽ UI hoàn toàn vào lớp `Game` (hoặc lớp `UIRenderer`). |
+| 6 | `src/Grid.h` | Khai báo mảng `int grid[20][20]` trong khi chỉ dùng `20 × 10` | Thu gọn về `grid[20][10]` (hoặc `std::array<std::array<int, 10>, 20>`) cho khớp kích thước thực tế. |
+| 7 | `src/colors.h` / `colors.cpp` | `colors.h` khai báo `darkGray`, `colors.cpp` định nghĩa `darkGrey` | Thống nhất lại tên biến `darkGrey` (hoặc `darkGray`) giữa `.h` và `.cpp`. |
+| 8 | `src/Tetris.exe` | Còn sót file biên dịch Windows cũ trong thư mục `src/` | Xóa file nhị phân khỏi git và giữ quy tắc `.gitignore` sạch sẽ. |
 
 ---
 
-## 5. Ghi chú
+## 5. Thứ tự ưu tiên phát triển (cập nhật theo tiến độ thực tế)
 
-- Các mục ở phần tính năng phụ có thể điều chỉnh thứ tự tùy thời gian và nguồn lực.
-- Mục 3.8 và 3.9 cần được thống nhất rõ phạm vi trước khi triển khai.
+| Giai đoạn | Nội dung | Trạng thái |
+|:---:|---|---|
+| **0** | **Vá lỗi & hoàn thiện Core:** sửa `Reset()`, thêm `case 4`, thêm Hard Drop (`Space`), tách `Blocks.h`, chuẩn hóa `offsetX/Y` | 🔜 Ưu tiên làm ngay |
+| **1** | **Trải nghiệm cơ bản hoàn chỉnh:** Menu chính, Tạm dừng/Tiếp tục (`P`), 3 mức độ khó, tăng tốc theo Level, Ghost Piece, Hold (`C`), âm thanh Game Over & tắt tiếng | ⬜ Kế tiếp |
+| **2** | **Lưu trữ điểm số:** Lưu High Score & Bảng xếp hạng ra file cục bộ | ⬜ Sau Giai đoạn 1 |
+| **3** | **Chế độ chơi với máy (AI):** Tách 2 màn hình song song, thuật toán Heuristic theo nhiều mức độ khó | ⬜ Trung hạn |
+| **4** | **Sáng tạo & Đồ họa:** Đổi hình dạng khối theo điểm (Block Blast), đổi Theme giao diện, hiệu ứng Particle | ⬜ Nâng cao |
+| **5** | **Multiplayer:** Chế độ 2 người chơi cục bộ (chia bàn phím) hoặc qua mạng | ⬜ Sau cùng |
+
+---
+
+## 6. Ghi chú
+
+- Tài liệu này bám sát trạng thái mã nguồn hiện tại trên nhánh `main` và lộ trình đồ án môn **SS004**.
+- Mỗi tính năng mới nên phát triển trên nhánh Git riêng (`feature/<ten-tinh-nang>`) trước khi merge vào `main` để đảm bảo quy trình làm việc nhóm.
+
