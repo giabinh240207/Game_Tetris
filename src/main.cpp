@@ -28,7 +28,7 @@ int main()
     {
         UpdateMusicStream(game.music);
         game.HandleInput();
-        if(EventTriggered(0.1))   game.MoveBlockDown(); // xoay mot khoang thoi gian thi khoi se roi xuong 
+        if(EventTriggered(0.3))   game.MoveBlockDown(); // sau mot khoang thoi gian thi khoi se roi xuong 
         BeginDrawing();
         ClearBackground(darkBlue);
         // ve o nen 
