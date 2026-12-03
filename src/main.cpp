@@ -29,12 +29,13 @@ void DrawStartMenu(Font font)
     DrawTextEx(font, "ARROWS - MOVE / ROTATE", {92, 330}, 25, 2, WHITE);
     DrawTextEx(font, "SPACE - HARD DROP", {105, 372}, 25, 2, WHITE);
     DrawTextEx(font, "P / F1 - PAUSE", {140, 414}, 25, 2, WHITE);
-    DrawTextEx(font, "ESC - EXIT", {160, 456}, 25, 2, WHITE);
+    DrawTextEx(font, "C / SHIFT - HOLD", {125, 456}, 25, 2, WHITE);
+    DrawTextEx(font, "ESC - EXIT", {160, 498}, 25, 2, WHITE);
 }
 
 int main()
 {
-    InitWindow(500, 620, "raylib Tetris");
+    InitWindow(700, 620, "raylib Tetris");
     SetTargetFPS(60); //số khung hình trên giây
     Font font = LoadFontEx("Font/monogram.ttf",64,0,0);
     Game game = Game();
@@ -61,7 +62,7 @@ int main()
         bool hardDropPressed = !game.paused && !game.gameOver && IsKeyPressed(KEY_SPACE);
         game.HandleInput();
         // Restart the fall interval after pause, resume, or hard drop.
-        if(game.paused || wasPaused != game.paused || hardDropPressed)
+        if(game.paused || wasPaused != game.paused || hardDropPressed || game.holdActivated)
             lastUpdateTime = GetTime();
         else if(EventTriggered(INITIAL_DROP_INTERVAL))
             game.MoveBlockDown();
@@ -71,6 +72,16 @@ int main()
 
         DrawRectangleRounded({320, 55, 170, 60},0.3,6,lightBlue);
         DrawRectangleRounded({320, 215, 170, 180},0.3,6,lightBlue);
+        DrawRectangleRounded({510, 55, 180, 150}, 0.3, 6, lightBlue);
+        DrawTextEx(font,"Hold",{555,15},38,2,WHITE);
+        if (!game.HasHeldBlock())
+            DrawTextEx(font,"EMPTY",{555,110},30,2,WHITE);
+        DrawTextEx(font,"C / SHIFT",{525,220},25,2,WHITE);
+        DrawTextEx(font,"STORE / SWAP",{523,255},23,2,WHITE);
+        DrawTextEx(font, game.CanHoldBlock() ? "READY" : "USED - DROP FIRST",
+                   {game.CanHoldBlock() ? 555.0f : 515.0f, 290},
+                   game.CanHoldBlock() ? 28 : 19, 2,
+                   game.CanHoldBlock() ? GREEN : LIGHTGRAY);
 
         DrawTextEx(font,"Score",{355,15},38,2,WHITE);
 
