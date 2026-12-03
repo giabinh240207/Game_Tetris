@@ -26,7 +26,7 @@ int main()
 
     while(WindowShouldClose()==false)
     {
-
+        UpdateMusicStream(game.music);
         game.HandleInput();
         if(EventTriggered(0.1))   game.MoveBlockDown(); // xoay mot khoang thoi gian thi khoi se roi xuong 
         BeginDrawing();

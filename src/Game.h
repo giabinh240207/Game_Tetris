@@ -5,6 +5,7 @@
 class Game{
     public:
         Game();
+        ~Game();
         Block GetRandomBlock();
         vector<Block> GetAllBlocks();
         void Draw();
@@ -15,6 +16,9 @@ class Game{
         void MoveBlockDown();
         bool gameOver = false;
         int score; // tinh diem 
+        Music music;
+
+
     private: 
         void RotateBlock();
         bool IsBlockOutSide();
@@ -25,4 +29,6 @@ class Game{
         bool BlockFits();
         void Reset();
         void UpdateScore(int LineClear, int moveBlockDown); // Cập nhật điểm khi có số dòng bị xoá và số khối block khi rơi xuống 
+        Sound rotateSound;
+        Sound clearSound;
 };

@@ -17,7 +17,22 @@ Game::Game()
     currentBlock = GetRandomBlock(); 
     nextBlock = GetRandomBlock();
     score =0;
+    gameOver =false;
+    InitAudioDevice();
+    music = LoadMusicStream("Sounds/music.mp3");
+    PlayMusicStream(music);
+    rotateSound = LoadSound("Sounds/rotate.mp3");
+    clearSound = LoadSound("Sounds/clear.mp3");
+
 }
+
+Game::~Game(){
+    UnloadMusicStream(music);
+    UnloadSound(rotateSound);
+    UnloadSound(clearSound);
+    CloseAudioDevice();
+}
+
 Block Game::GetRandomBlock(){
     if(blocks.empty()){
         blocks = GetAllBlocks();
@@ -108,6 +123,7 @@ void Game::RotateBlock(){
     if(!gameOver){
         currentBlock.Rotate();
         if(IsBlockOutSide()||BlockFits()==false) currentBlock.UndoRotation(); // neu ma out thi dung viec xoay khoi 
+        else PlaySound(rotateSound);
     }
 }
 
@@ -117,6 +133,10 @@ void Game::LockBlock(){
         grid.grid[item.row][item.col] = currentBlock.id;
     }
     int LineClear = grid.ClearFullRows();
+    if(LineClear>0){
+        UpdateScore(LineClear,0);
+        PlaySound(clearSound);
+    } 
     currentBlock = nextBlock;
     if(BlockFits() == false){
         gameOver = true;
@@ -125,7 +145,6 @@ void Game::LockBlock(){
         return;
     }
     nextBlock = GetRandomBlock();
-    UpdateScore(LineClear,0);
 }
 
 bool Game::BlockFits(){
