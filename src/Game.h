@@ -2,6 +2,9 @@
 #include "Grid.h"
 #include "Blocks.cpp"
 
+enum class Difficulty { Easy = 0, Normal = 1, Hard = 2 };
+enum class LightningColorMode { Block = 0, White = 1, Gray = 2 };
+
 class Game{
     public:
         Game();
@@ -18,6 +21,19 @@ class Game{
         bool HoldBlock();
         bool HasHeldBlock() const { return hasHold; }
         bool CanHoldBlock() const { return canHold && !paused && !gameOver; }
+        void StartNewGame(Difficulty selected);
+        void StartPreviewMode();
+        void AdvancePreviewBlock();
+        bool PreviewBlockHidden() const { return previewBlockHidden; }
+        int PreviewBlockId() const { return currentBlock.id; }
+        void TogglePause();
+        Difficulty GetDifficulty() const { return difficulty; }
+        int GetLinesCleared() const { return linesCleared; }
+        int GetLevel() const { return 1 + linesCleared / 10; }
+        double GetDropInterval() const;
+        Vector2 GetShakeOffset() const;
+        void CycleLightningColorMode();
+        LightningColorMode GetLightningColorMode() const { return lightningColorMode; }
         bool gameOver = false;
         bool paused = false;
         bool holdActivated = false;
@@ -34,6 +50,8 @@ class Game{
         Block heldBlock;
         bool hasHold = false;
         bool canHold = true;
+        Difficulty difficulty = Difficulty::Easy;
+        int linesCleared = 0;
         int repeatDirection = 0;
         double nextHorizontalRepeat = 0.0;
         double nextSoftDropRepeat = 0.0;
@@ -47,4 +65,17 @@ class Game{
         vector<int> clearEffectRows;
         double clearEffectStartTime = -1.0;
         int clearEffectPoints = 0;
+        double impactStartTime = -1.0;
+        float impactStrength = 0.0f;
+        vector<Position> impactCells;
+        Texture2D lightningTexture = {};
+        LightningColorMode lightningColorMode = LightningColorMode::Block;
+        bool previewMode = false;
+        bool previewBlockHidden = false;
+        int previewBlockIndex = 0;
+        int lightningBlockId = 0;
+        int lightningStartRow = 0;
+        int lightningEndRow = 0;
+        float lightningCenterCol = 0;
+        double lightningStartTime = -1.0;
 };
