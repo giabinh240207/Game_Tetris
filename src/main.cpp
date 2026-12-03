@@ -13,7 +13,7 @@
 using namespace std;
 
 constexpr Rectangle MENU_START = {205, 344, 290, 50};
-constexpr Rectangle MENU_SETTINGS = {75, 407, 230, 45};
+constexpr Rectangle MENU_SETTINGS = {75, 407, 270, 45};
 constexpr Rectangle MENU_SCORES = {350, 407, 270, 45};
 constexpr Rectangle MENU_TUTORIAL = {75, 466, 270, 45};
 constexpr Rectangle MENU_FX_TEST = {350, 466, 270, 45};
@@ -465,6 +465,7 @@ int main()
     string nameDraft;
     string nameMessage;
     bool editingName = false;
+    bool escapeReturnedToMenu = false;
     bool saveFailed = false;
     Difficulty selected = Difficulty::Easy;
     PauseMusicStream(game.music);
@@ -473,6 +474,7 @@ int main()
     while(WindowShouldClose()==false)
     {
         UpdateMusicStream(game.music);
+        if (!IsKeyDown(KEY_ESCAPE)) escapeReturnedToMenu = false;
         bool clicked = IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
         Vector2 mouse = GetMousePosition();
         if (clicked) game.Click();
@@ -483,7 +485,11 @@ int main()
                 if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_F2) ||
                     (clicked && CheckCollisionPointRec(mouse, TUTORIAL_BACK))) {
                     showTutorial = false;
+                    escapeReturnedToMenu = IsKeyDown(KEY_ESCAPE);
                     game.OpenMenu();
+                    BeginDrawing();
+                    DrawStartMenu(font, selected, profileName, nameDraft, editingName, nameMessage);
+                    EndDrawing();
                     continue;
                 }
                 for (int i = 0; i < 4; ++i)
@@ -529,17 +535,26 @@ int main()
             }
             if (showSettings)
             {
+                if (IsKeyPressed(KEY_ESCAPE)) {
+                    capturing = -1;
+                    showSettings = false;
+                    escapeReturnedToMenu = true;
+                    game.OpenMenu();
+                    BeginDrawing();
+                    DrawStartMenu(font, selected, profileName, nameDraft, editingName, nameMessage);
+                    EndDrawing();
+                    continue;
+                }
                 if (capturing >= 0) {
                     int key = GetKeyPressed();
-                    if (key == KEY_ESCAPE) capturing = -1;
-                    else if (key != 0) {
+                    if (key != 0) {
                         if (settings.Bind(static_cast<Action>(capturing), key)) {
                             game.SetSettings(settings); settings.Save(); settingsMessage = "KEY SAVED";
                         } else settingsMessage = "KEY RESERVED OR ALREADY USED";
                         capturing = -1;
                     }
                 } else {
-                    if (IsKeyPressed(KEY_ESCAPE) || (clicked && CheckCollisionPointRec(mouse, SETTINGS_BACK)))
+                    if (clicked && CheckCollisionPointRec(mouse, SETTINGS_BACK))
                     { showSettings = false; game.OpenMenu(); }
                     else if (clicked) {
                         for (int i = 0; i < static_cast<int>(Action::Count); ++i)
@@ -560,7 +575,10 @@ int main()
                         }
                     }
                 }
-                BeginDrawing(); DrawSettingsPage(font, settings, capturing, settingsMessage); EndDrawing();
+                BeginDrawing();
+                if (showSettings) DrawSettingsPage(font, settings, capturing, settingsMessage);
+                else DrawStartMenu(font, selected, profileName, nameDraft, editingName, nameMessage);
+                EndDrawing();
                 continue;
             }
             if (showScores)
@@ -573,7 +591,7 @@ int main()
                 if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_F2) ||
                     IsKeyPressed(KEY_BACKSPACE) ||
                     (clicked && CheckCollisionPointRec(mouse, SCORES_BACK)))
-                { showScores = false; game.OpenMenu(); }
+                { showScores = false; escapeReturnedToMenu = IsKeyDown(KEY_ESCAPE); game.OpenMenu(); }
                 BeginDrawing();
                 if (showScores) DrawHighScoresPage(font, scores, scoreFilter);
                 else DrawStartMenu(font, selected, profileName, nameDraft, editingName, nameMessage);
@@ -603,6 +621,10 @@ int main()
                 {
                     editingName = false;
                     nameDraft.clear();
+                    BeginDrawing();
+                    DrawStartMenu(font, selected, profileName, nameDraft, editingName, nameMessage);
+                    EndDrawing();
+                    continue;
                 }
             }
             if ((IsKeyPressed(KEY_ENTER) && editingName) ||
@@ -625,7 +647,7 @@ int main()
                 BeginDrawing(); DrawStartMenu(font, selected, profileName, nameDraft, editingName, nameMessage); EndDrawing();
                 continue;
             }
-            if (IsKeyPressed(KEY_ESCAPE)) break;
+            if (IsKeyPressed(KEY_ESCAPE) && !escapeReturnedToMenu) break;
             if (clicked && CheckCollisionPointRec(mouse, MENU_SETTINGS)) {
                 showSettings = true;
                 game.OpenMenu();
@@ -702,7 +724,11 @@ int main()
             {
                 fxPreview = false;
                 inMenu = true;
+                escapeReturnedToMenu = IsKeyDown(KEY_ESCAPE);
                 game.OpenMenu();
+                BeginDrawing();
+                DrawStartMenu(font, selected, profileName, nameDraft, editingName, nameMessage);
+                EndDrawing();
                 continue;
             }
             if (IsKeyPressed(KEY_F4) || (clicked && CheckCollisionPointRec(mouse, PREVIEW_COLOR)))

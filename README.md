@@ -35,7 +35,7 @@
 - **Điểm cao:** chọn profile tên tối đa 12 ký tự trước khi vào ván; Game Over tự lưu điểm theo profile đó. `HIGHSCORES` trong menu có Top 10 chung hoặc theo Easy/Normal/Hard; dữ liệu 4 cột cũ vẫn đọc được với tên `ANON`. Trong ván chỉ có vương miện và điểm cao của profile đang chơi.
 - **Settings (bánh răng):** đổi 8 phím gameplay bằng chuột và phím mới, lưu vào `data/settings.txt`; bật/tắt riêng nhạc, SFX và rung; chuyển giữa hai bản nhạc chiptune CC0. Nút trong Pause vẫn bật/tắt âm thanh và rung. Menu có tiếng click tự tạo cho nút bấm.
 - **SFX mới:** mở menu phát tiếng pop, Hard Drop phát tiếng sét ngắn kèm va chạm, còn khối tự khóa phát tiếng va chạm. Tất cả theo công tắc SFX trong Settings.
-- **HOW TO PLAY:** bấm nút ở sảnh chờ để xem bốn bài tự phát và lặp lại: Controls, T-Spin Single, Combo hai lượt, Back-to-Back hai lần Tetris. Bấm chuột đổi bài; màn hình hiện chuỗi phím theo Settings, khối tự thao tác bằng logic game thật, điểm và hiệu ứng tương ứng. Điểm thưởng và tên kỹ thuật hiện ở giữa bảng chơi. Điểm demo không lưu vào bảng điểm. Sáu tiếng pixel riêng cho bài hướng dẫn được tạo bằng `scripts/generate-tutorial-sounds.py`.
+- **HOW TO PLAY:** bấm nút ở sảnh chờ để xem bốn bài tự phát và lặp lại: Controls, T-Spin Single, Combo hai lượt, Back-to-Back hai lần Tetris. Bấm chuột đổi bài; màn hình hiện chuỗi phím theo Settings, khối tự thao tác bằng logic game thật, điểm và hiệu ứng tương ứng. Điểm thưởng và tên kỹ thuật hiện ở giữa bảng chơi. Điểm demo không lưu vào bảng điểm. Sáu tiếng pixel riêng cho bài hướng dẫn được tạo bằng `scripts/generate-tutorial-sounds.py`. Nhấn `Esc` trong HOW TO PLAY, FX TEST, Settings hoặc Highscores sẽ trở về menu chính; chỉ `Esc` ở menu chính mới thoát ứng dụng.
 
 ### Định hướng mở rộng tiếp theo
 - Việc cần làm tiếp: **Chơi với AI (2 màn hình)**, **đổi màu khối theo mốc điểm / Theme / Particle** và **Multiplayer**.
@@ -251,7 +251,7 @@ cd Game_Tetris
 | `F4` hoặc ô `FX` | Đổi màu tia sét |
 | `F2` | Về menu chính, kết thúc ván hiện tại |
 
-Ở sảnh chờ bấm bánh răng **SETTINGS** để đổi từng phím bằng chuột, bật/tắt MUSIC, SFX, SHAKE, chọn một trong hai bản nhạc, hoặc khôi phục phím mặc định. Các phím chức năng `Esc`, `Enter`, `F1`–`F4` dành cho menu nên không gán được. Với UniKey/EVKey bật, có thể gán các phím không phải chữ như mũi tên, Shift và F5–F12. Nhấn `Esc` khi đang chờ gán phím để hủy.
+Ở sảnh chờ bấm bánh răng **SETTINGS** để đổi từng phím bằng chuột, bật/tắt MUSIC, SFX, SHAKE, chọn một trong hai bản nhạc, hoặc khôi phục phím mặc định. Các phím chức năng `Esc`, `Enter`, `F1`–`F4` dành cho menu nên không gán được. Với UniKey/EVKey bật, có thể gán các phím không phải chữ như mũi tên, Shift và F5–F12. Nhấn `Esc` trong Settings, kể cả khi đang chờ gán phím, để trở về menu chính.
 
 Trong ván, `Esc`/phím Pause/`F1` mở menu Pause có icon tiếp tục, chơi lại, âm thanh, rung và về menu. `HIGHSCORES` trên menu chính có tab ALL/EASY/NORMAL/HARD. Trước khi chơi phải bấm ô tên ở sảnh chờ, nhập tên rồi SAVE. Game Over tự lưu điểm cho profile đã chọn và cho Retry. FX TEST vẫn hỗ trợ nút DROP/AUTO DROP và phím Hard Drop hiện được gán.
 
@@ -288,7 +288,7 @@ Mốc điểm T-Spin và Back-to-Back tham khảo [bảng điểm Tetris Mind Be
 
 ### Tính năng trên nhánh `codex/player-settings-srs-audio`
 
-Nhánh `codex/ccw-advanced-scoring` dựa trên `main` sau khi [PR #13](https://github.com/giabinh240207/Game_Tetris/pull/13) đã merge. Menu bánh răng mở Settings. Bấm ô phím rồi nhấn phím mới; `Esc` hủy, phím trùng hoặc phím dành cho menu bị từ chối. `RESET KEYS` trả về mũi tên, `Z`, `Space`, `C`, `P`. Với UniKey/EVKey đang bật, nên gán các phím mũi tên, Shift hoặc F5–F12 để tránh phím chữ bị bộ gõ xử lý. Pause cũng mở bằng `Esc`/`F1` cố định.
+Nhánh `codex/ccw-advanced-scoring` dựa trên `main` sau khi [PR #13](https://github.com/giabinh240207/Game_Tetris/pull/13) đã merge. Menu bánh răng mở Settings. Bấm ô phím rồi nhấn phím mới; `Esc` về menu chính, phím trùng hoặc phím dành cho menu bị từ chối. `RESET KEYS` trả về mũi tên, `Z`, `Space`, `C`, `P`. Với UniKey/EVKey đang bật, nên gán các phím mũi tên, Shift hoặc F5–F12 để tránh phím chữ bị bộ gõ xử lý. Pause cũng mở bằng `Esc`/`F1` cố định.
 
 Ở sảnh chờ, bấm ô tên để thấy con trỏ và nhập tên ASCII (chữ, số, `_`, `-`); `EX: BINH` chỉ là gợi ý. Bấm `SAVE`/`Enter` để lưu trước khi START. Mỗi tên, không phân biệt chữ hoa/thường, là một profile với điểm cao riêng. Game Over tự lưu vào profile đang chọn. Bảng điểm giữ tối đa 10 bản ghi cho mỗi profile và độ khó; tab `ALL` hiển thị 10 điểm cao nhất toàn bộ. `data/player.txt`, điểm số và cài đặt đều ở máy cục bộ, không commit.
 
