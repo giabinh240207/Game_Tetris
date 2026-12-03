@@ -21,7 +21,7 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 | **Core** | Hiển thị khối tiếp theo (`Next piece`) | ✅ Đã hoàn thành | `nextBlock` trong `Game::Draw()` |
 | **Core** | Xóa hàng đầy & dồn hàng phía trên xuống | ✅ Đã hoàn thành | `Grid::ClearFullRows()`, `IsRowFull()`, `ClearRow()`, `MoveRowDown()` |
 | **Core** | Di chuyển, xoay, Soft Drop và Hard Drop | ✅ Đã có | `←/A`, `→/D`, `↓/S`, `↑/W`, `Space` trong `Game::HandleInput()` và `Game::HardDrop()` |
-| **Core** | Tính điểm khi xóa hàng & rơi nhanh | ⚠️ Hoàn thành phần lớn | Có 1/2/3 hàng (`100/300/500`), Soft Drop (`+1`) và Hard Drop (`+2`/ô); thiếu điểm xóa 4 hàng và cần sửa điểm Soft Drop khi khối bị khóa |
+| **Core** | Tính điểm khi xóa hàng & rơi nhanh | ✅ Đã có | Xóa 1/2/3/4 hàng (`100/300/500/800`), Soft Drop (`+1`/hàng rơi thật) và Hard Drop (`+2`/hàng) |
 | **Core** | Phát hiện Game Over & chơi lại (`Enter`) | ✅ Đã hoàn thành | Có `gameOver`, `Enter` → `Reset()` (reset lưới, khối và `score = 0`) |
 | **Extended** | Âm thanh (nhạc nền + hiệu ứng xoay/xóa hàng) | 🟢 Đã làm ~80% | `Sounds/music.mp3`, `rotate.mp3`, `clear.mp3` trong `Game` |
 | **Extended** | Tạm dừng/Tiếp tục (`P` hoặc `F1`) | ✅ Đã có | `Game::HandleInput()` dừng điều khiển và nhạc; `main.cpp` dừng nhịp rơi, hiện `PAUSED` |
@@ -91,18 +91,17 @@ Các tính năng của game Tetris được chia thành hai nhóm:
     - Nếu hàng chưa đầy và `completed > 0` → gọi `MoveRowDown(row, completed)` để kéo hàng xuống đúng `completed` bậc.
   - Khi `LineClear > 0` trong `Game::LockBlock()`, game gọi `UpdateScore(LineClear, 0)` và phát `clearSound`.
 
-### 2.6. Tính điểm (`⚠️ Cần bổ sung case 4`)
+### 2.6. Tính điểm (`✅ Đã có 4 hàng và Soft Drop hợp lệ`)
 
 - **Đặc tả:** Điểm số được cộng khi xóa hàng và hiển thị liên tục trên giao diện.
 - **Hiện trạng trong `Game::UpdateScore(int LineClear, int moveBlockDown)`:**
   - Xóa **1 hàng**: `+100` điểm
   - Xóa **2 hàng**: `+300` điểm
   - Xóa **3 hàng**: `+500` điểm
-  - Nhấn xuống nhanh (**Soft Drop**): `+1` điểm mỗi bước (`UpdateScore(0, 1)`)
+  - Xóa **4 hàng**: `+800` điểm
+  - Nhấn xuống nhanh (**Soft Drop**): `+1` điểm mỗi hàng khối thực sự rơi (`UpdateScore(0, 1)`)
   - Nhấn `Space` (**Hard Drop**): `+2` điểm mỗi hàng rơi (`Game::HardDrop()`)
-- **⚠️ Lỗi/Thiếu sót phát hiện trong code:**
-  - Lệnh `switch (LineClear)` hiện **chỉ có `case 1`, `case 2`, `case 3`** — chưa có `case 4:` (khi người chơi dùng khối `I` xóa 4 hàng cùng lúc — **Tetris**, hàm rơi vào `default` và cộng `0` điểm). Cần bổ sung `case 4: score += 800;` (hoặc `1200`).
-  - `HandleInput()` cộng `+1` sau mỗi lần nhấn `↓`/`S` dù `MoveBlockDown()` có thể đã khóa khối vì không rơi thêm được. Cần chỉ cộng điểm khi khối thật sự đi xuống một hàng.
+- `MoveBlockDown()` trả về `true` khi di chuyển thành công; nếu gặp đáy/khối khác, hàm khóa khối và trả về `false`. `HandleInput()` chỉ cộng điểm Soft Drop khi nhận `true`.
 
 ### 2.7. Điều khiển (`✅ Đã có Hard Drop và Pause`)
 
@@ -112,7 +111,7 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 |---|---|---|---|
 | `→` | `→` hoặc `D` | Di chuyển khối sang phải (`MoveBlockRight()`) | ✅ Đã có |
 | `←` | `←` hoặc `A` | Di chuyển khối sang trái (`MoveBlockLeft()`) | ✅ Đã có |
-| `↓` | `↓` hoặc `S` | Rơi nhanh xuống 1 ô + cộng 1 điểm (Soft Drop) | ✅ Đã có |
+| `↓` | `↓` hoặc `S` | Rơi xuống 1 ô, cộng 1 điểm nếu thật sự di chuyển (Soft Drop) | ✅ Đã có |
 | `↑` | `↑` hoặc `W` | Xoay khối (`RotateBlock()`) | ✅ Đã có |
 | `Space` | `Space` | Thả khối xuống vị trí thấp nhất, khóa ngay và cộng `+2` điểm/hàng rơi | ✅ Đã có |
 | *(Bổ sung)* | `P` hoặc `F1` | Tạm dừng / tiếp tục, kể cả nhạc nền | ✅ Đã có |
@@ -148,8 +147,6 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
 
 | Cải tiến | Mô tả | Cách tích hợp vào code hiện tại |
 |---|---|---|
-| **Bổ sung tính điểm 4 hàng (Tetris)** | Cộng điểm khi xóa 4 hàng cùng lúc | Thêm `case 4: score += 800;` (hoặc `1200`) vào `Game::UpdateScore()`. |
-| **Sửa điểm Soft Drop** | Chỉ cộng điểm khi khối thực sự rơi xuống | Cho `MoveBlockDown()` báo kết quả di chuyển, hoặc kiểm tra vị trí trước/sau khi gọi. |
 | **Khối bóng (Ghost Piece)** | Hiển thị viền/màu mờ ở đáy nơi khối sẽ đáp xuống | Tạo bản sao `Block ghost = currentBlock;`, cho `ghost.Move(1, 0)` đến khi va chạm rồi lùi 1 dòng, vẽ bằng `DrawRectangleLines` hoặc màu có alpha thấp (`ColorAlpha`). |
 | **Giữ khối (Hold Piece — `C`)** | Cất khối hiện tại sang ô riêng hoặc đổi với khối đang giữ | Thêm thuộc tính `Block holdBlock`, cờ `hasHold`, `canHold` trong `Game` (chỉ cho phép đổi 1 lần mỗi lượt rơi để tránh lạm dụng). |
 | **Cấp độ (Level) & Tốc độ rơi động** | Càng xóa nhiều hàng, tốc độ rơi càng nhanh | Đưa biến `dropInterval` và `linesCleared` vào `Game` thay cho hằng `INITIAL_DROP_INTERVAL` trong `main.cpp`. |
@@ -216,12 +213,11 @@ Kiến trúc hiện tại (`Position` → `Block`/`L..ZBlock` + `Grid` → `Game
 
 | STT | Vị trí trong code | Vấn đề hiện tại | Hướng chuẩn hóa đề xuất |
 |:---:|---|---|---|
-| 1 | `src/Game.cpp` (`UpdateScore`) | Thiếu `case 4:` (xóa 4 hàng không được cộng điểm) | Bổ sung `case 4: score += 800;` (hoặc `1200`). |
-| 2 | `src/Game.h` | Đang `#include "Blocks.cpp"` trực tiếp trong file header | Tách khai báo ra `Blocks.h` và phần cài đặt sang `Blocks.cpp` theo chuẩn C++. |
-| 3 | `src/Game.cpp` & `src/Grid.cpp` | Tọa độ vẽ lưới bị hardcode `11, 11` ở nhiều nơi | Truyền `offsetX, offsetY` vào constructor `Grid` và `Game` để tái sử dụng cho chế độ 2 màn hình (AI / 2P). |
-| 4 | `src/main.cpp` | Tốc độ rơi cố định `0.7s/ô` và UI `Score`/`Next` nằm trong `main()` | Đưa logic bộ đếm thời gian rơi và vẽ UI hoàn toàn vào lớp `Game` (hoặc lớp `UIRenderer`). |
-| 5 | `src/Grid.h` | Khai báo mảng `int grid[20][20]` trong khi chỉ dùng `20 × 10` | Thu gọn về `grid[20][10]` (hoặc `std::array<std::array<int, 10>, 20>`) cho khớp kích thước thực tế. |
-| 6 | `src/colors.h` / `colors.cpp` | `colors.h` khai báo `darkGray`, `colors.cpp` định nghĩa `darkGrey` | Thống nhất lại tên biến `darkGrey` (hoặc `darkGray`) giữa `.h` và `.cpp`. |
+| 1 | `src/Game.h` | Đang `#include "Blocks.cpp"` trực tiếp trong file header | Tách khai báo ra `Blocks.h` và phần cài đặt sang `Blocks.cpp` theo chuẩn C++. |
+| 2 | `src/Game.cpp` & `src/Grid.cpp` | Tọa độ vẽ lưới bị hardcode `11, 11` ở nhiều nơi | Truyền `offsetX, offsetY` vào constructor `Grid` và `Game` để tái sử dụng cho chế độ 2 màn hình (AI / 2P). |
+| 3 | `src/main.cpp` | Tốc độ rơi cố định `0.7s/ô` và UI `Score`/`Next` nằm trong `main()` | Đưa logic bộ đếm thời gian rơi và vẽ UI hoàn toàn vào lớp `Game` (hoặc lớp `UIRenderer`). |
+| 4 | `src/Grid.h` | Khai báo mảng `int grid[20][20]` trong khi chỉ dùng `20 × 10` | Thu gọn về `grid[20][10]` (hoặc `std::array<std::array<int, 10>, 20>`) cho khớp kích thước thực tế. |
+| 5 | `src/colors.h` / `colors.cpp` | `colors.h` khai báo `darkGray`, `colors.cpp` định nghĩa `darkGrey` | Thống nhất lại tên biến `darkGrey` (hoặc `darkGray`) giữa `.h` và `.cpp`. |
 
 ---
 
@@ -229,7 +225,7 @@ Kiến trúc hiện tại (`Position` → `Block`/`L..ZBlock` + `Grid` → `Game
 
 | Giai đoạn | Nội dung | Trạng thái |
 |:---:|---|---|
-| **0** | **Vá lỗi & hoàn thiện Core:** thêm `case 4`, sửa điểm Soft Drop, tách `Blocks.h`, chuẩn hóa `offsetX/Y` | 🔜 Ưu tiên làm ngay |
+| **0** | **Chuẩn hóa Core để mở rộng:** tách `Blocks.h`, chuẩn hóa `offsetX/Y` | 🔜 Ưu tiên làm ngay |
 | **1** | **Trải nghiệm cơ bản hoàn chỉnh:** Menu chính, 3 mức độ khó, tăng tốc theo Level, Ghost Piece, Hold (`C`), âm thanh Game Over & tắt tiếng | ⬜ Kế tiếp |
 | **2** | **Lưu trữ điểm số:** Lưu High Score & Bảng xếp hạng ra file cục bộ | ⬜ Sau Giai đoạn 1 |
 | **3** | **Chế độ chơi với máy (AI):** Tách 2 màn hình song song, thuật toán Heuristic theo nhiều mức độ khó | ⬜ Trung hạn |
@@ -240,6 +236,6 @@ Kiến trúc hiện tại (`Position` → `Block`/`L..ZBlock` + `Grid` → `Game
 
 ## 6. Ghi chú
 
-- Tài liệu này bám sát trạng thái mã nguồn hiện tại trên nhánh `main` và lộ trình đồ án môn **SS004**.
+- Tài liệu này bám sát mã nguồn đi cùng tài liệu và lộ trình đồ án môn **SS004**.
 - Mỗi tính năng mới nên phát triển trên nhánh Git riêng (`feature/<ten-tinh-nang>`) trước khi merge vào `main` để đảm bảo quy trình làm việc nhóm.
 
