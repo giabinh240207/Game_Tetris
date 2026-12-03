@@ -2,6 +2,8 @@
 #include "Grid.h"
 #include "Blocks.cpp"
 
+enum class Difficulty { Easy = 0, Normal = 1, Hard = 2 };
+
 class Game{
     public:
         Game();
@@ -18,6 +20,12 @@ class Game{
         bool HoldBlock();
         bool HasHeldBlock() const { return hasHold; }
         bool CanHoldBlock() const { return canHold && !paused && !gameOver; }
+        void StartNewGame(Difficulty selected);
+        void TogglePause();
+        Difficulty GetDifficulty() const { return difficulty; }
+        int GetLinesCleared() const { return linesCleared; }
+        int GetLevel() const { return 1 + linesCleared / 10; }
+        double GetDropInterval() const;
         bool gameOver = false;
         bool paused = false;
         bool holdActivated = false;
@@ -34,6 +42,8 @@ class Game{
         Block heldBlock;
         bool hasHold = false;
         bool canHold = true;
+        Difficulty difficulty = Difficulty::Easy;
+        int linesCleared = 0;
         int repeatDirection = 0;
         double nextHorizontalRepeat = 0.0;
         double nextSoftDropRepeat = 0.0;

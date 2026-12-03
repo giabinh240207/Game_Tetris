@@ -1,6 +1,7 @@
 .DS_Store
 .pdf
 build/
+data/highscores.txt
 *.o
 *.d
 *.dSYM/

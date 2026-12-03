@@ -3,6 +3,8 @@
 #include <ctime>
 #include <random>
 #include <string>
+#include <algorithm>
+#include <cmath>
 
 const int GRID_X = 11;   // lề trái của lưới
 const int GRID_Y = 11;   // lề trên của lưới
@@ -39,6 +41,28 @@ Game::~Game(){
     CloseAudioDevice();
 }
 
+void Game::StartNewGame(Difficulty selected)
+{
+    difficulty = selected;
+    gameOver = false;
+    Reset();
+}
+
+void Game::TogglePause()
+{
+    if (gameOver) return;
+    paused = !paused;
+    if (paused) PauseMusicStream(music);
+    else ResumeMusicStream(music);
+}
+
+double Game::GetDropInterval() const
+{
+    const double base[] = {0.7, 0.5, 0.3};
+    int index = std::clamp(static_cast<int>(difficulty), 0, 2);
+    return std::max(0.08, base[index] * std::pow(0.85, GetLevel() - 1));
+}
+
 Block Game::GetRandomBlock(){
     if(blocks.empty()){
         blocks = GetAllBlocks();
@@ -51,7 +75,7 @@ Block Game::GetRandomBlock(){
 }
 
 vector<Block> Game::GetAllBlocks(){
-    return  {IBlock(), JBlock(), LBlock(), OBlock(), SBlock(), TBlock(), ZBlock()};
+    return  {LBlock(), JBlock(), IBlock(), OBlock(), SBlock(), TBlock(), ZBlock()};
 }
 
 void Game::Draw()
@@ -122,11 +146,7 @@ void Game::HandleInput(){
         Reset();
     }
     if (!gameOver && (IsKeyPressed(KEY_P) || IsKeyPressed(KEY_F1)))
-    {
-        paused = !paused;
-        if (paused) PauseMusicStream(music);
-        else ResumeMusicStream(music);
-    }
+        TogglePause();
     if (paused || gameOver)
     {
         repeatDirection = 0;
@@ -276,12 +296,19 @@ void Game::RotateBlock(){
 
 void Game::LockBlock(){
     vector<Position> tiles = currentBlock.GetCellPosition();
+    for (Position item : tiles)
+        if (item.row < 0)
+        {
+            gameOver = true;
+            return;
+        }
     for (Position item : tiles){
         grid.grid[item.row][item.col] = currentBlock.id;
     }
     vector<int> clearedRows;
     int LineClear = grid.ClearFullRows(&clearedRows);
     if(LineClear>0){
+        linesCleared += LineClear;
         int previousScore = score;
         UpdateScore(LineClear,0);
         clearEffectRows = clearedRows;
@@ -318,6 +345,7 @@ void Game::Reset()
     paused = false;
     hasHold = false;
     canHold = true;
+    linesCleared = 0;
     repeatDirection = 0;
     nextSoftDropRepeat = 0;
     clearEffectRows.clear();
