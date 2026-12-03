@@ -63,6 +63,16 @@ double Game::GetDropInterval() const
     return std::max(0.08, base[index] * std::pow(0.85, GetLevel() - 1));
 }
 
+Vector2 Game::GetShakeOffset() const
+{
+    if (impactStartTime < 0.0) return {0, 0};
+    double elapsed = GetTime() - impactStartTime;
+    if (elapsed < 0.0 || elapsed >= 0.28) return {0, 0};
+    float strength = impactStrength * static_cast<float>(1.0 - elapsed / 0.28);
+    return {strength * static_cast<float>(std::sin(elapsed * 105.0)),
+            strength * 0.6f * static_cast<float>(std::cos(elapsed * 83.0))};
+}
+
 Block Game::GetRandomBlock(){
     if(blocks.empty()){
         blocks = GetAllBlocks();
@@ -145,8 +155,6 @@ void Game::HandleInput(){
         gameOver = false;
         Reset();
     }
-    if (!gameOver && (IsKeyPressed(KEY_P) || IsKeyPressed(KEY_F1)))
-        TogglePause();
     if (paused || gameOver)
     {
         repeatDirection = 0;
@@ -265,6 +273,8 @@ void Game::HardDrop()
         ++rowsDropped;
     }
     score += 2 * rowsDropped;
+    impactStartTime = GetTime();
+    impactStrength = 3.0f;
     LockBlock();
 }
 
@@ -308,6 +318,8 @@ void Game::LockBlock(){
     vector<int> clearedRows;
     int LineClear = grid.ClearFullRows(&clearedRows);
     if(LineClear>0){
+        impactStartTime = GetTime();
+        impactStrength = static_cast<float>(4 + 2 * LineClear);
         linesCleared += LineClear;
         int previousScore = score;
         UpdateScore(LineClear,0);
@@ -351,6 +363,8 @@ void Game::Reset()
     clearEffectRows.clear();
     clearEffectStartTime = -1.0;
     clearEffectPoints = 0;
+    impactStartTime = -1.0;
+    impactStrength = 0.0f;
     grid.Initialize();
     blocks = GetAllBlocks();
     currentBlock = GetRandomBlock();

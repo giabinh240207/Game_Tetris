@@ -14,9 +14,23 @@ constexpr Rectangle MENU_START = {205, 350, 290, 55};
 constexpr Rectangle MENU_SOUND = {75, 414, 230, 48};
 constexpr Rectangle MENU_SCORES = {350, 414, 270, 48};
 constexpr Rectangle SCORES_BACK = {205, 500, 290, 52};
-constexpr Rectangle GAME_SOUND = {510, 315, 180, 52};
-constexpr Rectangle GAME_ACTION = {320, 510, 170, 45};
-constexpr Rectangle GAME_MENU = {320, 560, 170, 45};
+constexpr Rectangle OVERLAY_RESUME = {60, 260, 90, 90};
+constexpr Rectangle OVERLAY_RESTART = {175, 260, 90, 90};
+constexpr Rectangle OVERLAY_SOUND = {290, 260, 90, 90};
+constexpr Rectangle OVERLAY_SHAKE = {405, 260, 90, 90};
+constexpr Rectangle OVERLAY_HOME = {520, 260, 90, 90};
+
+enum class OverlayAction { None, Resume, Restart, Sound, Shake, Home };
+
+OverlayAction OverlayActionAt(Vector2 point)
+{
+    if (CheckCollisionPointRec(point, OVERLAY_RESUME)) return OverlayAction::Resume;
+    if (CheckCollisionPointRec(point, OVERLAY_RESTART)) return OverlayAction::Restart;
+    if (CheckCollisionPointRec(point, OVERLAY_SOUND)) return OverlayAction::Sound;
+    if (CheckCollisionPointRec(point, OVERLAY_SHAKE)) return OverlayAction::Shake;
+    if (CheckCollisionPointRec(point, OVERLAY_HOME)) return OverlayAction::Home;
+    return OverlayAction::None;
+}
 
 Rectangle DifficultyButton(int index)
 {
@@ -35,6 +49,79 @@ void DrawButton(Rectangle rect, Color color)
 {
     bool hover = CheckCollisionPointRec(GetMousePosition(), rect);
     DrawRectangleRounded(rect, 0.2f, 6, hover ? ColorBrightness(color, 0.18f) : color);
+}
+
+void DrawOverlayIcon(OverlayAction action, Vector2 center, bool enabled)
+{
+    Color ink = enabled ? WHITE : LIGHTGRAY;
+    if (action == OverlayAction::Resume)
+    {
+        DrawTriangle({center.x - 10, center.y - 18},
+                     {center.x - 10, center.y + 18}, {center.x + 20, center.y}, ink);
+    }
+    else if (action == OverlayAction::Restart)
+    {
+        DrawRing(center, 17, 22, 45, 330, 40, ink);
+        DrawTriangle({center.x + 21, center.y - 19},
+                     {center.x + 27, center.y - 2}, {center.x + 10, center.y - 5}, ink);
+    }
+    else if (action == OverlayAction::Sound)
+    {
+        DrawRectangle(int(center.x - 23), int(center.y - 9), 12, 18, ink);
+        DrawTriangle({center.x - 14, center.y - 9}, {center.x - 14, center.y + 9},
+                     {center.x + 2, center.y + 19}, ink);
+        DrawLineEx({center.x - 14, center.y - 9}, {center.x + 2, center.y - 19}, 4, ink);
+        DrawLineEx({center.x + 2, center.y - 19}, {center.x + 2, center.y + 19}, 4, ink);
+        if (enabled)
+        {
+            DrawRing(center, 22, 25, 300, 420, 24, ink);
+            DrawRing(center, 33, 36, 310, 410, 24, ink);
+        }
+        else DrawLineEx({center.x - 29, center.y + 27}, {center.x + 30, center.y - 27}, 5, RED);
+    }
+    else if (action == OverlayAction::Shake)
+    {
+        DrawRectangleLinesEx({center.x - 14, center.y - 22, 28, 44}, 3, ink);
+        DrawLineEx({center.x - 6, center.y + 14}, {center.x + 6, center.y + 14}, 2, ink);
+        if (enabled)
+        {
+            DrawLineEx({center.x - 26, center.y - 12}, {center.x - 22, center.y - 4}, 3, ink);
+            DrawLineEx({center.x - 26, center.y + 4}, {center.x - 22, center.y + 12}, 3, ink);
+            DrawLineEx({center.x + 22, center.y - 12}, {center.x + 26, center.y - 4}, 3, ink);
+            DrawLineEx({center.x + 22, center.y + 4}, {center.x + 26, center.y + 12}, 3, ink);
+        }
+        else DrawLineEx({center.x - 27, center.y + 27}, {center.x + 27, center.y - 27}, 5, RED);
+    }
+    else if (action == OverlayAction::Home)
+        for (int offset : {-15, 0, 15})
+            DrawRectangle(int(center.x - 22), int(center.y + offset - 3), 44, 6, ink);
+}
+
+void DrawPauseOverlay(Font font, bool gameOver, bool muted, bool shakeEnabled, bool saveFailed)
+{
+    DrawRectangle(0, 0, 700, 620, Fade(BLACK, 0.78f));
+    DrawRectangleRounded({35, 165, 630, 295}, 0.10f, 8, lightBlue);
+    DrawTextEx(font, gameOver ? "GAME OVER" : "PAUSED",
+               {gameOver ? 225.0f : 270.0f, 191}, 46, 2, WHITE);
+    const OverlayAction actions[] = {OverlayAction::Resume, OverlayAction::Restart,
+                                     OverlayAction::Sound, OverlayAction::Shake,
+                                     OverlayAction::Home};
+    const Rectangle buttons[] = {OVERLAY_RESUME, OVERLAY_RESTART, OVERLAY_SOUND,
+                                  OVERLAY_SHAKE, OVERLAY_HOME};
+    const char* labels[] = {"PLAY", "RETRY", "SOUND", "SHAKE", "MENU"};
+    for (int i = 0; i < 5; ++i)
+    {
+        bool active = i != 0 || !gameOver;
+        DrawButton(buttons[i], active ? darkBlue : Fade(darkBlue, 0.4f));
+        Vector2 center = {buttons[i].x + 45, buttons[i].y + 45};
+        bool iconEnabled = i == 2 ? !muted : i == 3 ? shakeEnabled : active;
+        DrawOverlayIcon(actions[i], center, iconEnabled);
+        DrawTextEx(font, labels[i], {buttons[i].x + (i == 1 ? 15.0f : 18.0f), 363},
+                   21, 2, active ? WHITE : LIGHTGRAY);
+    }
+    if (saveFailed) DrawTextEx(font, "SCORE SAVE FAILED", {218, 409}, 23, 2, RED);
+    else DrawTextEx(font, gameOver ? "RETRY OR MENU" : "ESC / P / F1 TO RESUME",
+                    {gameOver ? 241.0f : 181.0f, 409}, 23, 2, WHITE);
 }
 
 double lastUpdateTime = 0; //Bien theo doi thoi gian cap nhat cuoi cung cua tro choi
@@ -131,6 +218,7 @@ void DrawStartMenu(Font font, Difficulty selected, bool muted)
 int main()
 {
     InitWindow(700, 620, "Tetris - Difficulty and High Scores (clickable)");
+    SetExitKey(KEY_NULL);
     SetTargetFPS(60); //số khung hình trên giây
     Font font = LoadFontEx("Font/monogram.ttf",64,0,0);
     Game game = Game();
@@ -138,6 +226,7 @@ int main()
     bool inMenu = true;
     bool showScores = false;
     bool muted = false;
+    bool shakeEnabled = true;
     bool saveFailed = false;
     Difficulty selected = Difficulty::Easy;
     PauseMusicStream(game.music);
@@ -147,9 +236,10 @@ int main()
         UpdateMusicStream(game.music);
         bool clicked = IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
         Vector2 mouse = GetMousePosition();
-        bool soundClick = !showScores && clicked && CheckCollisionPointRec(mouse,
-                                                           inMenu ? MENU_SOUND : GAME_SOUND);
-        if (IsKeyPressed(KEY_M) || IsKeyPressed(KEY_F3) || soundClick)
+        bool soundKey = IsKeyPressed(KEY_M) || IsKeyPressed(KEY_F3);
+        bool menuSoundClick = inMenu && !showScores && clicked &&
+                              CheckCollisionPointRec(mouse, MENU_SOUND);
+        if (soundKey || menuSoundClick)
         {
             muted = !muted;
             SetMasterVolume(muted ? 0.0f : 1.0f);
@@ -158,7 +248,8 @@ int main()
         {
             if (showScores)
             {
-                if (IsKeyPressed(KEY_F2) || IsKeyPressed(KEY_BACKSPACE) ||
+                if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_F2) ||
+                    IsKeyPressed(KEY_BACKSPACE) ||
                     (clicked && CheckCollisionPointRec(mouse, SCORES_BACK)))
                     showScores = false;
                 BeginDrawing();
@@ -167,6 +258,7 @@ int main()
                 EndDrawing();
                 continue;
             }
+            if (IsKeyPressed(KEY_ESCAPE)) break;
             if (clicked && CheckCollisionPointRec(mouse, MENU_SCORES))
             {
                 showScores = true;
@@ -197,26 +289,43 @@ int main()
             EndDrawing();
             continue;
         }
-        if (IsKeyPressed(KEY_F2) || (clicked && CheckCollisionPointRec(mouse, GAME_MENU)))
+        bool wasPaused = game.paused;
+        bool wasGameOver = game.gameOver;
+        if (game.gameOver && IsKeyPressed(KEY_ESCAPE))
         {
             inMenu = true;
             PauseMusicStream(game.music);
-            BeginDrawing();
-            DrawStartMenu(font, selected, muted);
-            EndDrawing();
             continue;
         }
-        bool wasPaused = game.paused;
-        bool wasGameOver = game.gameOver;
-        if (clicked && CheckCollisionPointRec(mouse, GAME_ACTION))
+        if (!game.gameOver && (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_P) ||
+                               IsKeyPressed(KEY_F1)))
+            game.TogglePause();
+        OverlayAction action = clicked && (game.paused || game.gameOver)
+                                   ? OverlayActionAt(mouse) : OverlayAction::None;
+        if (action == OverlayAction::Sound)
         {
-            if (game.gameOver) { game.StartNewGame(game.GetDifficulty()); saveFailed = false; }
-            else if (game.paused) game.TogglePause();
+            muted = !muted;
+            SetMasterVolume(muted ? 0.0f : 1.0f);
         }
+        else if (action == OverlayAction::Shake) shakeEnabled = !shakeEnabled;
+        else if (action == OverlayAction::Home || IsKeyPressed(KEY_F2))
+        {
+            inMenu = true;
+            PauseMusicStream(game.music);
+            continue;
+        }
+        else if (action == OverlayAction::Restart)
+        {
+            game.StartNewGame(game.GetDifficulty());
+            ResumeMusicStream(game.music);
+            saveFailed = false;
+        }
+        else if (action == OverlayAction::Resume && game.paused) game.TogglePause();
         bool hardDropPressed = !game.paused && !game.gameOver && IsKeyPressed(KEY_SPACE);
         game.HandleInput();
         // Restart the fall interval after pause, resume, or hard drop.
-        if(game.paused || wasPaused != game.paused || hardDropPressed || game.holdActivated ||
+        if(game.paused || game.gameOver || wasPaused != game.paused ||
+           hardDropPressed || game.holdActivated ||
            (wasGameOver && !game.gameOver))
             lastUpdateTime = GetTime();
         else if(EventTriggered(game.GetDropInterval()))
@@ -226,6 +335,10 @@ int main()
                                      static_cast<int>(game.GetDifficulty()));
         BeginDrawing();
         ClearBackground(darkBlue);
+        Vector2 shake = shakeEnabled && !game.paused && !game.gameOver
+                            ? game.GetShakeOffset() : Vector2{0, 0};
+        Camera2D camera = {shake, {0, 0}, 0, 1};
+        BeginMode2D(camera);
         // ve o nen 
 
         DrawRectangleRounded({320, 55, 170, 60},0.3,6,lightBlue);
@@ -254,28 +367,11 @@ int main()
         if (!saveFailed)
             DrawTextEx(font, ("LINES " + to_string(game.GetLinesCleared())).c_str(),
                        {325, 435}, 23, 2, WHITE);
-        DrawButton(GAME_SOUND, lightBlue);
-        DrawTextEx(font, muted ? "SOUND OFF" : "SOUND ON",
-                   {525, 322}, 25, 2, muted ? LIGHTGRAY : WHITE);
-        DrawTextEx(font, "M / F3", {555, 348}, 17, 2, WHITE);
-        // ve diem len o vuong 
-
         DrawTextEx(font,"Next",{370,175},38,2,WHITE);
-        
-        if(game.gameOver){
-            DrawTextEx(font,"GAME OVER",{320,480},32,2,WHITE);
-            DrawButton(GAME_ACTION, lightBlue);
-            DrawTextEx(font,"RETRY / ENTER",{328,520},22,2,WHITE);
-            if (saveFailed) DrawTextEx(font,"SAVE FAILED",{320,435},20,2,RED);
-       }
-        else if(game.paused){
-            DrawTextEx(font,"PAUSED",{345,480},38,2,WHITE);
-            DrawButton(GAME_ACTION, lightBlue);
-            DrawTextEx(font,"RESUME / F1",{329,520},22,2,WHITE);
-        }
-        DrawButton(GAME_MENU, lightBlue);
-        DrawTextEx(font,"MENU / F2",{340,570},23,2,WHITE);
         game.Draw();
+        EndMode2D();
+        if (game.paused || game.gameOver)
+            DrawPauseOverlay(font, game.gameOver, muted, shakeEnabled, saveFailed);
         EndDrawing();
     }
 
