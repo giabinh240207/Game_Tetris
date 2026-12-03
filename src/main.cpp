@@ -7,7 +7,7 @@
 
 using namespace std;
 
-constexpr double INITIAL_DROP_INTERVAL = 0.7; // seconds per row
+constexpr double INITIAL_DROP_INTERVAL = 0.3; // seconds per row; keep main's latest speed
 double lastUpdateTime = 0; //Bien theo doi thoi gian cap nhat cuoi cung cua tro choi
 bool EventTriggered(double interval) // ham kiem tra xem mot khoan thoi gian nao do da troi qua hay chua 
 {
