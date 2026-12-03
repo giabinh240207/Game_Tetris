@@ -8,6 +8,9 @@ const int GRID_X = 11;   // lề trái của lưới
 const int GRID_Y = 11;   // lề trên của lưới
 constexpr double CLEAR_FLASH_SECONDS = 0.45;
 constexpr double CLEAR_SCORE_SECONDS = 0.85;
+constexpr double DAS_SECONDS = 0.17;
+constexpr double ARR_SECONDS = 0.045;
+constexpr double SOFT_DROP_SECONDS = 0.045;
 
 using namespace std;
 
@@ -55,6 +58,20 @@ void Game::Draw()
 {
     BeginScissorMode(GRID_X,GRID_Y,10*grid.getCellSize(),20*grid.getCellSize());  // niêm phong không cho vẽ ra ngoài viền trò chơi 
     grid.Draw();
+    if (!gameOver)
+    {
+        Block ghost = currentBlock;
+        while (true)
+        {
+            ghost.Move(1, 0);
+            if (!BlockFits(ghost)) { ghost.Move(-1, 0); break; }
+        }
+        for (Position tile : ghost.GetCellPosition())
+            DrawRectangleLinesEx({float(GRID_X + tile.col * grid.getCellSize()),
+                                  float(GRID_Y + tile.row * grid.getCellSize()),
+                                  float(grid.getCellSize() - 1), float(grid.getCellSize() - 1)},
+                                 2, Fade(WHITE, 0.55f));
+    }
     currentBlock.Draw(11,11);
     if (clearEffectStartTime >= 0.0)
     {
@@ -73,6 +90,14 @@ void Game::Draw()
     else if(nextBlock.id==4) nextBlock.Draw(255,280);    
     else nextBlock.Draw(270,270);
 
+    if (hasHold)
+    {
+        Block preview = heldBlock;
+        int previewX = preview.id == 3 ? 445 : preview.id == 4 ? 445 : 460;
+        int previewY = preview.id == 4 ? 100 : 110;
+        preview.Draw(previewX, previewY);
+    }
+
     if (clearEffectStartTime >= 0.0)
     {
         double elapsed = GetTime() - clearEffectStartTime;
@@ -90,6 +115,7 @@ void Game::Draw()
 }
 
 void Game::HandleInput(){
+    holdActivated = false;
     if (gameOver && IsKeyPressed(KEY_ENTER))
     {
         gameOver = false;
@@ -101,18 +127,70 @@ void Game::HandleInput(){
         if (paused) PauseMusicStream(music);
         else ResumeMusicStream(music);
     }
-    if (paused || gameOver) return;
+    if (paused || gameOver)
+    {
+        repeatDirection = 0;
+        nextSoftDropRepeat = 0;
+        return;
+    }
+    if (IsKeyPressed(KEY_C) || IsKeyPressed(KEY_LEFT_SHIFT) || IsKeyPressed(KEY_RIGHT_SHIFT))
+    {
+        if (HoldBlock()) return;
+    }
     if (IsKeyPressed(KEY_SPACE))
     {
         HardDrop();
         return;
     }
-    if (IsKeyPressed(KEY_LEFT)||IsKeyPressed(KEY_A))  MoveBlockLeft();   // sang trái: cột -1
-    if (IsKeyPressed(KEY_RIGHT)||IsKeyPressed(KEY_D)) MoveBlockRight();    // sang phải: cột +1
-    if (IsKeyPressed(KEY_DOWN)||IsKeyPressed(KEY_S)){
-        if (MoveBlockDown()) UpdateScore(0,1); // chi cong diem neu khoi da roi 1 hang
-    }   
+    double now = GetTime();
+    bool left = IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A);
+    bool right = IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D);
+    int direction = left == right ? 0 : left ? -1 : 1;
+    if (direction != repeatDirection)
+    {
+        repeatDirection = direction;
+        nextHorizontalRepeat = now + DAS_SECONDS;
+        if (direction == -1) MoveBlockLeft();
+        if (direction == 1) MoveBlockRight();
+    }
+    else if (direction != 0 && now >= nextHorizontalRepeat)
+    {
+        if (direction == -1) MoveBlockLeft();
+        else MoveBlockRight();
+        nextHorizontalRepeat = now + ARR_SECONDS;
+    }
     if (IsKeyPressed(KEY_UP)||IsKeyPressed(KEY_W)) RotateBlock(); //Gọi hàm xoay khối
+    bool down = IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S);
+    if (!down) nextSoftDropRepeat = 0;
+    else if (nextSoftDropRepeat == 0 || now >= nextSoftDropRepeat)
+    {
+        if (MoveBlockDown()) UpdateScore(0, 1);
+        nextSoftDropRepeat = now + SOFT_DROP_SECONDS;
+    }
+}
+
+bool Game::HoldBlock()
+{
+    if (gameOver || paused || !canHold) return false;
+    if (hasHold)
+    {
+        Block previous = heldBlock;
+        heldBlock = GetAllBlocks()[currentBlock.id - 1];
+        currentBlock = previous;
+    }
+    else
+    {
+        heldBlock = GetAllBlocks()[currentBlock.id - 1];
+        hasHold = true;
+        currentBlock = nextBlock;
+        nextBlock = GetRandomBlock();
+    }
+    canHold = false;
+    holdActivated = true;
+    repeatDirection = 0;
+    nextSoftDropRepeat = 0;
+    if (!BlockFits()) gameOver = true;
+    return true;
 }
 
 void Game::MoveBlockLeft()
@@ -181,9 +259,18 @@ bool Game::IsBlockOutSide(){
 
 void Game::RotateBlock(){
     if(!gameOver && !paused){
+        if (currentBlock.id == 4) return;
         currentBlock.Rotate();
-        if(IsBlockOutSide()||BlockFits()==false) currentBlock.UndoRotation(); // neu ma out thi dung viec xoay khoi 
-        else PlaySound(rotateSound);
+        // Try the original position, then horizontal and upward wall kicks.
+        const Position kicks[] = {{0, 0}, {0, -1}, {0, 1}, {0, -2}, {0, 2},
+                                  {-1, 0}, {-1, -1}, {-1, 1}, {-2, 0}};
+        for (Position kick : kicks)
+        {
+            currentBlock.Move(kick.row, kick.col);
+            if (BlockFits()) { PlaySound(rotateSound); return; }
+            currentBlock.Move(-kick.row, -kick.col);
+        }
+        currentBlock.UndoRotation();
     }
 }
 
@@ -203,6 +290,7 @@ void Game::LockBlock(){
         PlaySound(clearSound);
     } 
     currentBlock = nextBlock;
+    canHold = true;
     if(BlockFits() == false){
         gameOver = true;
         while(BlockFits() == false)       // đẩy khối lên cho đến khi hết đè
@@ -213,8 +301,13 @@ void Game::LockBlock(){
 }
 
 bool Game::BlockFits(){
-    vector<Position> tiles  = currentBlock.GetCellPosition();
+    return BlockFits(currentBlock);
+}
+
+bool Game::BlockFits(Block block){
+    vector<Position> tiles  = block.GetCellPosition();
     for(Position item : tiles){
+        if (item.col < 0 || item.col >= 10 || item.row >= 20) return false;
         if(grid.IsCellEmpty(item.row,item.col)==false) return false; 
     }
     return true;
@@ -223,6 +316,10 @@ bool Game::BlockFits(){
 void Game::Reset()
 {
     paused = false;
+    hasHold = false;
+    canHold = true;
+    repeatDirection = 0;
+    nextSoftDropRepeat = 0;
     clearEffectRows.clear();
     clearEffectStartTime = -1.0;
     clearEffectPoints = 0;
