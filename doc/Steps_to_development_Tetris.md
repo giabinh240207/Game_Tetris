@@ -170,9 +170,82 @@ Kiểm tra va chạm được tách thành hai điều kiện độc lập:
    - `Grid::IsCellEmpty(row, col)` kiểm tra `if (row < 0) return true;` trước để tránh truy cập ngoài mảng khi khối mới vừa sinh ở phía trên lưới (như `IBlock` khởi tạo với `rowOffset = -1`), sau đó trả về `grid[row][col] == 0`.
    - `Game::BlockFits()` trả về `false` nếu bất kỳ ô nào của `currentBlock` rơi vào ô đã có giá trị khác `0`.
 
-## 7. Check for Completed Rows
-## 8. Game over
-## 9. Create User Interface
-## 10. Add Score
-## 11. Add next Blocks
-## 12. Add sounds
+## 7. Check for Completed Rows (`src/Grid.cpp`, `src/Game.cpp`)
+
+Khi một khối chạm đáy trong `Game::LockBlock()`:
+1. Ghi giá trị `currentBlock.id` vào từng ô tương ứng của `grid.grid[item.row][item.col]`.
+2. Gọi `int LineClear = grid.ClearFullRows();`.
+3. **Thuật toán quét 1 lượt từ dưới lên (`O(R × C)`):**
+   - `Grid::ClearFullRows()` khởi tạo `completed = 0` và duyệt từ hàng dưới cùng (`row = numRows - 1`) lên tới hàng đỉnh (`row = 0`):
+     - Nếu `IsRowFull(row)` đúng (tất cả 10 cột đều khác `0`) → gọi `ClearRow(row)` đặt hàng về `0` và tăng `completed++`.
+     - Ngược lại, nếu hàng chưa đầy nhưng trước đó đã xóa ít nhất 1 hàng (`completed > 0`) → gọi `MoveRowDown(row, completed)` để dời toàn bộ hàng `row` xuống hàng `row + completed` và xóa sạch hàng `row`.
+4. Nếu `LineClear > 0`, `Game::LockBlock()` gọi `UpdateScore(LineClear, 0)` và phát `PlaySound(clearSound)`.
+
+---
+
+## 8. Game Over (`src/Game.cpp`, `src/main.cpp`)
+
+- **Điều kiện kết thúc ván:** Trong `Game::LockBlock()`, sau khi chuyển `currentBlock = nextBlock`, game kiểm tra `if (BlockFits() == false)`. Nếu khối mới vừa xuất hiện đã bị chồng lấp lên gạch cũ trên đỉnh bảng:
+  - Gán `gameOver = true`.
+  - Đẩy `currentBlock` lên từng dòng (`while (BlockFits() == false) currentBlock.Move(-1, 0);`) để không vẽ đè lên khối đã khóa, đồng thời kết hợp `BeginScissorMode(GRID_X, GRID_Y, 10 * cellSize, 20 * cellSize)` trong `Game::Draw()` để phần khối nhô ra ngoài viền trên bị cắt gọn gàng.
+- **Hiển thị & Chơi lại:**
+  - `main.cpp` hiển thị chữ `"GAME OVER"` tại `{320, 450}` khi `game.gameOver == true`.
+  - Trong `Game::HandleInput()`, khi `gameOver && IsKeyPressed(KEY_ENTER)` → đặt `gameOver = false` và gọi `Reset()` để khởi tạo lại bảng chơi, túi khối mới và `currentBlock` / `nextBlock` *(lưu ý: cần bổ sung `score = 0;` trong `Reset()`, xem thêm `doc/Feature.md`)*.
+
+---
+
+## 9. Create User Interface (`src/main.cpp`, `src/Game.cpp`, `src/colors.cpp`)
+
+- **Cửa sổ & Tông màu:** Kích thước `500 × 620` px, nền `darkBlue` (`{44, 44, 127, 255}`), các khung bảng phụ tô màu `lightBlue` (`{59, 85, 162, 255}`) bằng `DrawRectangleRounded(..., 0.3, 6, lightBlue)`.
+- **Bố cục màn hình:**
+  - **Bên trái (`11, 11`, rộng `300 × 600`):** Khu vực lưới chơi `20 × 10` và khối đang rơi, bảo vệ viền bằng `BeginScissorMode`.
+  - **Bên phải (`x = 320`):**
+    - Nhãn `"Score"` ở `{355, 15}` và khung điểm `{320, 55, 170, 60}`.
+    - Nhãn `"Next"` ở `{370, 175}` và khung xem trước khối tiếp theo `{320, 215, 170, 180}`.
+    - Thông báo `"GAME OVER"` ở `{320, 450}` khi thua.
+- **Font chữ:** Dùng `Font/monogram.ttf` (`size = 38`, `spacing = 2`) giúp đồng bộ phong cách pixel retro.
+
+---
+
+## 10. Add Score (`src/Game.cpp`, `src/main.cpp`)
+
+- **Cộng điểm (`Game::UpdateScore(int LineClear, int moveBlockDown)`):**
+  - Xóa 1 hàng: `+100` điểm
+  - Xóa 2 hàng: `+300` điểm
+  - Xóa 3 hàng: `+500` điểm
+  - Nhấn xuống nhanh (`↓` / `S`): `+1` điểm mỗi bước (`UpdateScore(0, 1)`).
+  - *(Ghi chú: cần bổ sung thêm `case 4:` cho trường hợp xóa 4 hàng cùng lúc.)*
+- **Căn giữa văn bản động:** Trong `main.cpp`, chuyển `game.score` sang `std::string`, dùng `MeasureTextEx(font, scoreText.c_str(), 38, 2)` để tính bề rộng chuỗi và căn giữa vào khung `Score` theo công thức `x = 320 + (170 - textSize.x) / 2`.
+
+---
+
+## 11. Add Next Blocks (`src/Game.h`, `src/Game.cpp`)
+
+- Lưu thuộc tính `Block nextBlock;` trong `Game`, khởi tạo sẵn ngay trong constructor `Game::Game()` và luân chuyển mỗi khi khóa khối (`currentBlock = nextBlock; nextBlock = GetRandomBlock();`).
+- Trong `Game::Draw()`, do mỗi loại khối có vị trí `colOffset`/`rowOffset` và kích thước khác nhau nên `nextBlock` được vẽ với độ dời tùy chỉnh để căn giữa khung `{320, 215, 170, 180}`:
+  - `IBlock` (`id == 3`): `nextBlock.Draw(255, 290)`
+  - `OBlock` (`id == 4`): `nextBlock.Draw(255, 280)`
+  - Các khối `3×2` khác (`L, J, S, T, Z`): `nextBlock.Draw(270, 270)`
+
+---
+
+## 12. Add Sounds (`src/Game.h`, `src/Game.cpp`, `src/main.cpp`, `Sounds/`)
+
+- **Tài nguyên âm thanh:**
+  - `Sounds/music.mp3`: nhạc nền lặp liên tục trong suốt ván chơi.
+  - `Sounds/rotate.mp3`: hiệu ứng khi xoay khối thành công trong `Game::RotateBlock()`.
+  - `Sounds/clear.mp3`: hiệu ứng khi xóa được ít nhất 1 hàng trong `Game::LockBlock()`.
+- **Quản lý vòng đời theo RAII:**
+  - Trong `Game::Game()`: gọi `InitAudioDevice()`, nạp `LoadMusicStream` / `LoadSound` và chạy `PlayMusicStream(music)`.
+  - Trong vòng lặp `main.cpp`: gọi `UpdateMusicStream(game.music)` ở mỗi frame để giữ luồng nhạc nền chạy liên tục.
+  - Trong `Game::~Game()`: giải phóng đầy đủ `UnloadMusicStream`, `UnloadSound(rotateSound)`, `UnloadSound(clearSound)` và đóng thiết bị `CloseAudioDevice()`.
+
+---
+
+## Tổng kết nguyên lý OOP đã áp dụng
+
+- **Tính đóng gói (Encapsulation):** Dữ liệu nội bộ như ma trận `cells`, `rotationState`, `rowOffset`, `colOffset` trong `Block`, các hàm kiểm tra/xóa hàng (`IsRowFull`, `ClearRow`, `MoveRowDown`) trong `Grid`, và logic điều khiển/va chạm/âm thanh trong `Game` đều được đặt `private`, chỉ mở giao diện công khai cần thiết (`public`).
+- **Tính kế thừa (Inheritance):** 7 loại khối (`LBlock`, `JBlock`, `IBlock`, `OBlock`, `SBlock`, `TBlock`, `ZBlock`) kế thừa toàn bộ logic vẽ, di chuyển, xoay và lấy tọa độ từ lớp cha `Block`, giúp tránh lặp code và dễ mở rộng thêm hình dạng khối mới.
+- **Tính trừu tượng & Module hóa (Abstraction & Modularity):** Tách rõ trách nhiệm từng lớp (`Position` cho tọa độ, `Grid` cho bàn cờ, `Block` cho mảnh ghép, `Game` cho luật chơi & âm thanh, `main.cpp` cho vòng lặp cửa sổ), thuận lợi để nhân bản hoặc nâng cấp thành chế độ 2 người chơi / đấu với AI.
+- **Quản lý tài nguyên (RAII):** Khởi tạo và thu hồi tài nguyên âm thanh Raylib gắn trực tiếp với constructor `Game()` và destructor `~Game()`.
+
