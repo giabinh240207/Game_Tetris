@@ -261,6 +261,7 @@ void Game::Draw()
         {
             string bonus = "+" + to_string(clearEffectPoints);
             DrawText(bonus.c_str(), 350, 480, 28, WHITE);
+            if (!clearEffectLabel.empty()) DrawText(clearEffectLabel.c_str(), 320, 510, 19, GOLD);
         }
         else
         {
@@ -304,7 +305,8 @@ void Game::HandleInput(){
         else MoveBlockRight();
         nextHorizontalRepeat = now + ARR_SECONDS;
     }
-    if (IsKeyPressed(settings.keys[static_cast<int>(Action::Rotate)])) RotateBlock();
+    if (IsKeyPressed(settings.keys[static_cast<int>(Action::Rotate)])) RotateBlock(true);
+    if (IsKeyPressed(settings.keys[static_cast<int>(Action::RotateLeft)])) RotateBlock(false);
     bool down = IsKeyDown(settings.keys[static_cast<int>(Action::Down)]);
     if (!down) nextSoftDropRepeat = 0;
     else if (nextSoftDropRepeat == 0 || now >= nextSoftDropRepeat)
@@ -336,6 +338,7 @@ bool Game::HoldBlock()
     nextSoftDropRepeat = 0;
     if (!BlockFits()) gameOver = true;
     lockStartTime = -1.0; lockResets = 0;
+    lastActionWasRotation = false;
     return true;
 }
 
@@ -348,7 +351,7 @@ void Game::MoveBlockLeft()
         {
             currentBlock.Move(0, 1);
         }
-        else OnSuccessfulMove();
+        else { lastActionWasRotation = false; OnSuccessfulMove(); }
     }
 }
 void Game::MoveBlockRight()
@@ -360,7 +363,7 @@ void Game::MoveBlockRight()
         {
             currentBlock.Move(0, -1);
         }
-        else OnSuccessfulMove();
+        else { lastActionWasRotation = false; OnSuccessfulMove(); }
     }
 }
 bool Game::MoveBlockDown()
@@ -376,6 +379,7 @@ bool Game::MoveBlockDown()
     }
     lockStartTime = -1.0;
     lockResets = 0;
+    lastActionWasRotation = false;
     return true;
 }
 
@@ -419,6 +423,7 @@ void Game::HardDrop()
         ++rowsDropped;
     }
     if (!previewMode) score += 2 * rowsDropped;
+    if (rowsDropped > 0) lastActionWasRotation = false;
     lightningStartTime = rowsDropped > 0 ? GetTime() : -1.0;
     lightningBlockId = droppedBlockId;
     lightningStartRow = 20;
@@ -453,11 +458,11 @@ bool Game::IsBlockOutSide(){
     return false;
 }
 
-void Game::RotateBlock(){
+void Game::RotateBlock(bool clockwise){
     if(!gameOver && !paused){
         if (currentBlock.id == 4) return;
         int from = currentBlock.RotationState();
-        currentBlock.Rotate();
+        if (clockwise) currentBlock.Rotate(); else currentBlock.UndoRotation();
         // SRS clockwise kick offsets. Source coordinates use y-up; rows use y-down.
         static const Position jlstz[4][5] = {
             {{0,0},{0,-1},{-1,-1},{2,0},{2,-1}},
@@ -471,20 +476,35 @@ void Game::RotateBlock(){
             {{0,0},{0,2},{0,-1},{-1,2},{2,-1}},
             {{0,0},{0,1},{0,-2},{2,1},{-1,-2}}
         };
-        const Position* kicks = currentBlock.id == 3 ? iKicks[from] : jlstz[from];
+        static const Position jlstzLeft[4][5] = {
+            {{0,0},{0,1},{-1,1},{2,0},{2,1}},
+            {{0,0},{0,1},{1,1},{-2,0},{-2,1}},
+            {{0,0},{0,-1},{-1,-1},{2,0},{2,-1}},
+            {{0,0},{0,-1},{1,-1},{-2,0},{-2,-1}}
+        };
+        static const Position iKicksLeft[4][5] = {
+            {{0,0},{0,-1},{0,2},{-2,-1},{1,2}},
+            {{0,0},{0,2},{0,-1},{-1,2},{2,-1}},
+            {{0,0},{0,1},{0,-2},{2,1},{-1,-2}},
+            {{0,0},{0,-2},{0,1},{1,-2},{-2,1}}
+        };
+        const Position* kicks = currentBlock.id == 3 ?
+            (clockwise ? iKicks[from] : iKicksLeft[from]) :
+            (clockwise ? jlstz[from] : jlstzLeft[from]);
         for (int test = 0; test < 5; ++test)
         {
             Position kick = kicks[test];
             currentBlock.Move(kick.row, kick.col);
-            if (BlockFits()) { if (settings.effects) PlaySound(rotateSound); OnSuccessfulMove(); return; }
+            if (BlockFits()) { lastActionWasRotation = true; if (settings.effects) PlaySound(rotateSound); OnSuccessfulMove(); return; }
             currentBlock.Move(-kick.row, -kick.col);
         }
-        currentBlock.UndoRotation();
+        if (clockwise) currentBlock.UndoRotation(); else currentBlock.Rotate();
     }
 }
 
 void Game::LockBlock(bool hardDropped){
     lockStartTime = -1.0; lockResets = 0;
+    bool tSpin = IsTSpin();
     vector<Position> tiles = currentBlock.GetCellPosition();
     if (!hardDropped)
     {
@@ -505,6 +525,8 @@ void Game::LockBlock(bool hardDropped){
     }
     vector<int> clearedRows;
     int LineClear = grid.ClearFullRows(&clearedRows);
+    int previousScore = score;
+    AwardLockScore(LineClear, tSpin);
     if(LineClear>0){
         impactStartTime = GetTime();
         impactStrength = static_cast<float>(4 + 2 * LineClear);
@@ -514,13 +536,16 @@ void Game::LockBlock(bool hardDropped){
             for (int col = 0; col < 10; ++col)
                 impactCells.push_back({row, col});
         linesCleared += LineClear;
-        int previousScore = score;
-        UpdateScore(LineClear,0);
         clearEffectRows = clearedRows;
         clearEffectPoints = score - previousScore;
         clearEffectStartTime = GetTime();
         if (settings.effects) PlaySound(clearSound);
-    } 
+    } else if (tSpin) {
+        clearEffectRows.clear();
+        clearEffectPoints = score - previousScore;
+        clearEffectStartTime = GetTime();
+    }
+    lastActionWasRotation = false;
     currentBlock = nextBlock;
     canHold = true;
     if(BlockFits() == false){
@@ -554,9 +579,11 @@ void Game::Reset()
     repeatDirection = 0;
     nextSoftDropRepeat = 0;
     lockStartTime = -1.0; lockResets = 0;
+    lastActionWasRotation = false; combo = -1; backToBack = false;
     clearEffectRows.clear();
     clearEffectStartTime = -1.0;
     clearEffectPoints = 0;
+    clearEffectLabel.clear();
     impactStartTime = -1.0;
     impactStrength = 0.0f;
     impactCells.clear();
@@ -565,27 +592,48 @@ void Game::Reset()
     blocks = GetAllBlocks();
     currentBlock = GetRandomBlock();
     nextBlock = GetRandomBlock();
-    UpdateScore(0,0);
     score=0;
 }
 
 void Game::UpdateScore(int LineClear, int moveBlockDown){
-    switch (LineClear)
-    {
-    case 1:
-        score +=100;
-        break;
-    case 2:
-        score +=300;
-        break;
-    case 3:
-        score +=500;
-        break;
-    case 4:
-        score +=800;
-        break;
-    default:
-        break;
-    }
-    score += moveBlockDown ;
+    if (LineClear > 0) AwardLockScore(LineClear, false);
+    score += moveBlockDown;
+}
+
+bool Game::IsTSpin() const
+{
+    if (currentBlock.id != 6 || !lastActionWasRotation) return false;
+    Position center = currentBlock.RotationCenter();
+    int occupied = 0;
+    for (int rowOffset : {-1, 1})
+        for (int colOffset : {-1, 1}) {
+            int row = center.row + rowOffset;
+            int col = center.col + colOffset;
+            if (row < 0 || row >= 20 || col < 0 || col >= 10 || grid.grid[row][col] != 0)
+                ++occupied;
+        }
+    return occupied >= 3;
+}
+
+void Game::AwardLockScore(int cleared, bool tSpin)
+{
+    static const int normal[] = {0, 100, 300, 500, 800};
+    static const int spin[] = {400, 800, 1200, 1600};
+    int base = tSpin ? spin[std::clamp(cleared, 0, 3)] : normal[std::clamp(cleared, 0, 4)];
+    bool difficult = cleared == 4 || (tSpin && cleared > 0);
+    bool continuedBackToBack = difficult && backToBack;
+    int bonus = 0;
+    if (cleared > 0) {
+        ++combo;
+        bonus += 50 * combo;
+        if (continuedBackToBack) bonus += base / 2;
+        backToBack = difficult;
+    } else combo = -1;
+    score += base + bonus;
+    clearEffectLabel.clear();
+    if (tSpin) clearEffectLabel = "T-SPIN";
+    else if (cleared == 4) clearEffectLabel = "TETRIS";
+    if (continuedBackToBack)
+        clearEffectLabel += " B2B";
+    if (combo > 0) clearEffectLabel += " COMBO x" + std::to_string(combo + 1);
 }

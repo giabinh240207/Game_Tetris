@@ -49,7 +49,9 @@ class Game{
 
 
     private: 
-        void RotateBlock();
+        void RotateBlock(bool clockwise = true);
+        bool IsTSpin() const;
+        void AwardLockScore(int cleared, bool tSpin);
         bool IsBlockOutSide();
         vector<Block> blocks; 
         Block currentBlock;
@@ -82,6 +84,10 @@ class Game{
         vector<int> clearEffectRows;
         double clearEffectStartTime = -1.0;
         int clearEffectPoints = 0;
+        std::string clearEffectLabel;
+        bool lastActionWasRotation = false;
+        int combo = -1;
+        bool backToBack = false;
         double impactStartTime = -1.0;
         float impactStrength = 0.0f;
         vector<Position> impactCells;
