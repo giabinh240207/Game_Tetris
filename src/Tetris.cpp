@@ -11,6 +11,7 @@ char board[H][W] = {};
 
 int x, y, b;
 int score = 0;
+bool gameOver = false;
 char blocks[][4][4] ={
         {{' ','I',' ',' '},
          {' ','I',' ',' '},
@@ -121,9 +122,15 @@ void draw(){
     system("cls");
 
     for (int i = 0 ; i < H ; i++, cout<<endl)
-        for (int j = 0 ; j < W ; j++) cout<<board[i][j];
+        for (int j = 0 ; j < W ; j++)
+            cout << board[i][j];
 
     cout << "Score: " << score << endl;
+
+    if (gameOver) {
+        cout << "\n========== GAME OVER ==========" << endl;
+        cout << "Final Score: " << score << endl;
+    }
 }
 
 int removeLine(){
@@ -170,7 +177,7 @@ int main()
     int soLanXoay = 0;
     x = 5; y = 0; b = rand()%7;
     initBoard();
-    while (1){
+    while (!gameOver){
         boardDelBlock();
         if (kbhit()){
             char c = getch();
@@ -199,11 +206,20 @@ int main()
             soLanXoay = 0;
             int lines = removeLine();
             score += lines * 100;
-            x = 5; y = 0; b = rand()%7;
+
+            x = 5;
+            y = 0;
+            b = rand()%7;
+
+            // Kiem tra vi tri xuat hien cua khoi moi
+            if (!canMove(0,0)) {
+            gameOver = true;
+            }
         }
         block2Board();
         draw();
         Sleep(500);
     }
+    draw();
     return 0;
 }
