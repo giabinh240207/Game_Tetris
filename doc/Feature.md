@@ -17,21 +17,21 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 |---|---|---|---|
 | **Core** | Giao diện game (`Board`, `Score`, `Next`, `GAME OVER`) | ✅ Đã hoàn thành | `src/main.cpp`, `Grid::Draw()`, `Game::Draw()` |
 | **Core** | 7 loại khối Tetromino + sinh khối ngẫu nhiên 7-bag | ✅ Đã hoàn thành | `Block`, `L..ZBlock` (`src/Blocks.cpp`), `Game::GetRandomBlock()` |
-| **Core** | Xoay khối (`↑` / `W`) kèm kiểm tra va chạm | ✅ Đã hoàn thành | `Block::Rotate()`, `UndoRotation()`, `Game::RotateBlock()` |
+| **Core** | Xoay khối (`↑` mặc định) theo SRS | ✅ Đã hoàn thành | `Block::Rotate()`, `UndoRotation()`, `Game::RotateBlock()` |
 | **Core** | Hiển thị khối tiếp theo (`Next piece`) | ✅ Đã hoàn thành | `nextBlock` trong `Game::Draw()` |
 | **Core** | Xóa hàng đầy & dồn hàng phía trên xuống | ✅ Đã hoàn thành | `Grid::ClearFullRows()`, `IsRowFull()`, `ClearRow()`, `MoveRowDown()` |
-| **Core** | Di chuyển, xoay, Soft Drop và Hard Drop | ✅ Đã có | `←/A`, `→/D`, `↓/S`, `↑/W`, `Space` trong `Game::HandleInput()` và `Game::HardDrop()` |
+| **Core** | Di chuyển, xoay, Soft Drop và Hard Drop | ✅ Đã có | `←`, `→`, `↓`, `↑`, `Space` mặc định; đổi được trong Settings trong `Game::HandleInput()` và `Game::HardDrop()` |
 | **Core** | Tính điểm khi xóa hàng & rơi nhanh | ✅ Đã có | Xóa 1/2/3/4 hàng (`100/300/500/800`), Soft Drop (`+1`/hàng rơi thật) và Hard Drop (`+2`/hàng) |
 | **Core** | Phát hiện Game Over & chơi lại (`Enter`) | ✅ Đã hoàn thành | Có `gameOver`, `Enter` → `Reset()` (reset lưới, khối và `score = 0`) |
 | **Trải nghiệm** | Sảnh chờ và hướng dẫn phím | ✅ Đã có | `DrawStartMenu()` trong `src/main.cpp`; `Enter` bắt đầu ván |
 | **Trải nghiệm** | Hiệu ứng khi xóa hàng | ✅ Đã có | Chớp sáng tại hàng xóa và hiện điểm cộng trong `Game::Draw()` |
-| **Extended** | Âm thanh (nhạc nền + hiệu ứng xoay/xóa hàng) | 🟢 Đã làm ~80% | `Sounds/music.mp3`, `rotate.mp3`, `clear.mp3` trong `Game` |
+| **Extended** | Âm thanh (nhạc nền + hiệu ứng xoay/xóa hàng) | 🟢 Đã làm ~80% | `Sounds/*.ogg`, `menu_click.wav`, `rotate.mp3`, `clear.mp3` trong `Game` |
 | **Extended** | Tạm dừng/Tiếp tục (`Esc`, `P` hoặc `F1`) | ✅ Đã có | `main.cpp` mở menu Pause bằng icon; `Game` dừng điều khiển và nhạc, nhịp rơi được đặt lại |
 | **Gameplay** | Ghost Piece, Hold, wall kick và giữ phím | ✅ Đã có trên nhánh `codex/ghost-hold-wall-kick-repeat` | `Game::Draw()`, `HoldBlock()`, `RotateBlock()`, `HandleInput()` |
-| **Extended** | Chọn độ khó trong Menu | ✅ Có trên nhánh `codex/difficulty-level-scores` | Bấm chuột vào Easy/Normal/Hard rồi `START`; phím mũi tên/số và `Enter` vẫn dùng được |
-| **Extended** | Level tăng tốc | ✅ Có trên nhánh `codex/difficulty-level-scores` | Mỗi 10 hàng xóa tăng Level; nhịp rơi nhân `0.85`, sàn `0.08s` |
-| **Extended** | High Score & Bảng xếp hạng | ✅ Có trên nhánh `codex/difficulty-level-scores` | Trong ván hiện vương miện + điểm cao; Top 10 xem từ nút `HIGHSCORES` ở menu |
-| **Extended** | Bật/tắt tiếng | ✅ Có trên nhánh `codex/difficulty-level-scores` | Nút ở sảnh chờ/menu Pause hoặc `M`/`F3` đổi `SetMasterVolume(0/1)` |
+| **Extended** | Chọn độ khó trong Menu | ✅ Đã vào `main` qua PR #12 | Bấm chuột vào Easy/Normal/Hard rồi `START`; phím mũi tên/số và `Enter` vẫn dùng được |
+| **Extended** | Level tăng tốc | ✅ Đã vào `main` qua PR #12 | Mỗi 10 hàng xóa tăng Level; nhịp rơi nhân `0.85`, sàn `0.08s` |
+| **Extended** | High Score & Bảng xếp hạng | ✅ Đã vào `main` qua PR #12 | Trong ván hiện vương miện + điểm cao; Top 10 xem từ nút `HIGHSCORES` ở menu |
+| **Extended** | Bật/tắt tiếng | ✅ Có trên nhánh `codex/player-settings-srs-audio` | Settings ở sảnh chờ lưu riêng Music/SFX/Shake; menu Pause có icon Sound/Shake |
 | **Extended** | Chơi với máy (AI — 2 màn hình song song) | ⬜ Chưa triển khai | Cần chuẩn hóa tọa độ vẽ lưới trước khi nhân bản `Game` |
 | **Extended** | Đổi hình dạng/màu khối theo điểm, Theme, Particle | ⬜ Chưa triển khai | Đã có chớp sáng khi xóa hàng; chưa có đổi màu theo mốc điểm hoặc hệ Particle |
 | **Extended** | Chế độ nhiều người chơi (Multiplayer) | ⬜ Chưa triển khai | Giai đoạn cuối sau khi ổn định Core & AI |
@@ -44,7 +44,7 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 
 - **Đặc tả:** Vẽ khu vực bảng chơi, khung khối tiếp theo, bảng điểm.
 - **Hiện trạng trong code:**
-  - Cửa sổ kích thước `700 × 620` px, `60 FPS`, tiêu đề `"Tetris - Difficulty and High Scores (clickable)"`, dùng font pixel `Font/monogram.ttf` (`LoadFontEx(..., 64, 0, 0)`), nền `darkBlue` (`{44, 44, 127, 255}`).
+  - Cửa sổ kích thước `700 × 620` px, `60 FPS`, tiêu đề `"Tetris - Player Settings"`, dùng font pixel `Font/monogram.ttf` (`LoadFontEx(..., 64, 0, 0)`), nền `darkBlue` (`{44, 44, 127, 255}`).
   - **Bảng chơi (Board):** Lưới `20 hàng × 10 cột`, mỗi ô `30 × 30` px (vẽ `29 × 29` để tạo viền lưới `1` px), đặt tại tọa độ `(11, 11)`. Dùng `BeginScissorMode(11, 11, 10 * cellSize, 20 * cellSize)` trong `Game::Draw()` để cắt phần khối tràn lên phía trên lưới.
   - **Bảng điểm (`Score`):** Khung bo góc `lightBlue` tại `{320, 55, 170, 60}`, chữ `"Score"` ở `{355, 15}` và giá trị điểm căn giữa tự động bằng `MeasureTextEx()`.
   - **Khung khối tiếp theo (`Next`):** Khung bo góc `lightBlue` tại `{320, 215, 170, 180}`, chữ `"Next"` ở `{370, 175}`.
@@ -74,7 +74,7 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 - **Hiện trạng trong code:**
   - `Block::Rotate()` tăng `rotationState` theo vòng tròn `0 -> 1 -> 2 -> 3 -> 0` (riêng `OBlock` chỉ có 1 trạng thái).
   - `Game::RotateBlock()` thử xoay khối; nếu `IsBlockOutSide() || BlockFits() == false` thì hoàn tác bằng `currentBlock.UndoRotation()`, ngược lại phát âm thanh `rotateSound`.
-  - Khi xoay vướng tường hoặc khối đã khóa, `RotateBlock()` thử các vị trí lệch ngang và lên trên trước khi hoàn tác. Đây là wall kick đơn giản, chưa phải bảng kick SRS chuẩn theo từng trạng thái/loại khối.
+  - Khi xoay vướng tường hoặc khối đã khóa, `RotateBlock()` thử các vị trí lệch ngang và lên trên trước khi hoàn tác. Trên nhánh `codex/player-settings-srs-audio`, dùng bảng SRS theo trạng thái: 5 vị trí thử riêng cho I và J/L/S/T/Z, O giữ nguyên.
 
 ### 2.4. Khối tiếp theo — Next piece (`✅ Đã hoàn thành`)
 
@@ -106,7 +106,7 @@ Các tính năng của game Tetris được chia thành hai nhóm:
   - Xóa **4 hàng**: `+800` điểm
   - Nhấn xuống nhanh (**Soft Drop**): `+1` điểm mỗi hàng khối thực sự rơi (`UpdateScore(0, 1)`)
   - Nhấn `Space` (**Hard Drop**): `+2` điểm mỗi hàng rơi (`Game::HardDrop()`)
-- `MoveBlockDown()` trả về `true` khi di chuyển thành công; nếu gặp đáy/khối khác, hàm khóa khối và trả về `false`. `HandleInput()` chỉ cộng điểm Soft Drop khi nhận `true`.
+- `MoveBlockDown()` trả về `true` khi di chuyển thành công; nếu gặp đáy/khối khác, hàm trả `false` và bắt đầu lock delay 0,5 giây; `HardDrop()` vẫn khóa ngay. `HandleInput()` chỉ cộng điểm Soft Drop khi nhận `true`.
 
 ### 2.7. Điều khiển (`✅ Đã có Hard Drop, Pause, Hold và giữ phím`)
 
@@ -114,11 +114,11 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 
 | Phím theo đặc tả | Phím hiện tại trong code | Chức năng | Trạng thái |
 |---|---|---|---|
-| `→` | `→` hoặc `D` | Di chuyển khối sang phải (`MoveBlockRight()`) | ✅ Đã có |
-| `←` | `←` hoặc `A` | Di chuyển khối sang trái (`MoveBlockLeft()`) | ✅ Đã có |
-| `↓` | `↓` hoặc `S` | Rơi xuống 1 ô, cộng 1 điểm nếu thật sự di chuyển (Soft Drop) | ✅ Đã có |
-| `↑` | `↑` hoặc `W` | Xoay khối (`RotateBlock()`) | ✅ Đã có |
-| `C` hoặc `Shift` | `C` hoặc `Shift` | Cất/đổi khối trong Hold, một lần mỗi khối | ✅ Đã có |
+| `→` | `→` mặc định | Di chuyển khối sang phải (`MoveBlockRight()`) | ✅ Đã có |
+| `←` | `←` mặc định | Di chuyển khối sang trái (`MoveBlockLeft()`) | ✅ Đã có |
+| `↓` | `↓` mặc định | Rơi xuống 1 ô, cộng 1 điểm nếu thật sự di chuyển (Soft Drop) | ✅ Đã có |
+| `↑` | `↑` mặc định | Xoay khối (`RotateBlock()`) | ✅ Đã có |
+| `C` mặc định | `C` mặc định | Cất/đổi khối trong Hold, một lần mỗi khối | ✅ Đã có |
 | `Space` | `Space` | Thả khối xuống vị trí thấp nhất, khóa ngay và cộng `+2` điểm/hàng rơi | ✅ Đã có |
 | *(Bổ sung)* | `Esc`, `P` hoặc `F1` | Mở/đóng menu Pause, tạm dừng / tiếp tục cả nhạc nền | ✅ Đã có |
 | *(Bổ sung)* | `Enter` | Chơi lại khi `gameOver == true` (`Reset()`) | ✅ Đã có |
@@ -143,11 +143,11 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
 
 - **Đã có trong code (`src/Game.cpp`):**
   - Khởi tạo/đóng thiết bị âm thanh tự động theo vòng đời đối tượng (`InitAudioDevice()` trong `Game::Game()` và `CloseAudioDevice()` + `Unload*` trong `Game::~Game()`).
-  - Phát nhạc nền liên tục (`Sounds/music.mp3` qua `UpdateMusicStream(game.music)` trong `main.cpp`).
+  - Phát nhạc CC0 đã chọn (`Sounds/*.ogg` qua `UpdateMusicStream(game.music)` trong `main.cpp`).
   - Hiệu ứng âm thanh khi xoay khối (`Sounds/rotate.mp3`) và khi xóa hàng (`Sounds/clear.mp3`).
 - **Phần cần hoàn thiện thêm:**
   - Thêm hiệu ứng âm thanh **Game Over** và **Hard Drop / Lock Block**.
-  - `M` hoặc `F3` hiện bật/tắt toàn bộ nhạc nền và SFX. Thanh chỉnh âm lượng nhạc nền / SFX riêng (`SetMusicVolume`, `SetSoundVolume`) vẫn chưa có.
+  - Settings bật/tắt riêng MUSIC/SFX/SHAKE, chọn hai track CC0 và lưu cấu hình; menu Pause có nút Sound/Shake.
 
 ### 3.2. Hoàn thiện & Cải tiến Gameplay cốt lõi (Ưu tiên triển khai ngay)
 
@@ -245,3 +245,14 @@ Các ý tưởng trong trao đổi nhóm được xếp theo phần người ch�
 - Tài liệu này bám sát mã nguồn đi cùng tài liệu và lộ trình đồ án môn **SS004**.
 - Mỗi tính năng mới nên phát triển trên nhánh Git riêng (`feature/<ten-tinh-nang>`) trước khi merge vào `main` để đảm bảo quy trình làm việc nhóm.
 
+
+## Cập nhật trên nhánh `codex/player-settings-srs-audio` (chưa merge main)
+
+| Hạng mục | Trạng thái | Ghi chú |
+|---|---|---|
+| Nhập tên và Top 10 theo độ khó | Đã cài đặt, cần playtest UI | `ScoreStore` giữ 10 bản ghi mỗi độ khó, đọc dữ liệu cũ; menu có ALL/EASY/NORMAL/HARD |
+| Đổi phím từ Settings | Đã cài đặt, cần thử với UniKey/EVKey | 7 action, lưu file cục bộ, chặn trùng/phím menu, Reset Keys |
+| Music/SFX/Shake và nhạc CC0 | Đã cài đặt, cần nghe trực tiếp | Hai track CC0, click tự tổng hợp; Settings giữ trạng thái qua khởi động |
+| Xoay SRS và lock delay | Đã cài đặt, cần playtest cảm giác | Xoay CW theo bảng SRS; 0,5 giây, tối đa 15 lần reset |
+
+Nguồn bảng kick: [TetrisWiki SRS](https://tetris.wiki/SRS). Lock delay chọn theo [TetrisWiki Guideline](https://tetris.wiki/Tetris_Guideline). Đây là implementation riêng của đồ án, không tự nhận tuân thủ toàn bộ Guideline.

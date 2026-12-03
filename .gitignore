@@ -2,6 +2,7 @@
 .pdf
 build/
 data/highscores.txt
+data/settings.txt
 *.o
 *.d
 *.dSYM/

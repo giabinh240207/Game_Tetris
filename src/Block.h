@@ -18,6 +18,7 @@ class Block
         map<int, vector<Position>> cells;
         void Rotate();
         void UndoRotation(); // hoan tac viec xoay khoi 
+        int RotationState() const { return rotationState; }
     private:
         int cellSize;
         int rotationState;
