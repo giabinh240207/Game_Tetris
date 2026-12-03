@@ -58,7 +58,7 @@
 | `colors` | `src/colors.h`, `src/colors.cpp` | Bảng màu RGBA chuẩn hóa và hàm `GetCellColors()` ánh xạ theo chỉ số `0..7`. |
 
 ### Kỹ thuật lập trình nổi bật trong mã nguồn
-- **Game Loop tách nhịp rơi (`60 FPS` + `EventTriggered`):** Cửa sổ vẽ và nhận phím liên tục ở `60 FPS`, còn tốc độ rơi tự động tách riêng bằng bộ đếm `GetTime()` (`0.1s/bước`), không làm giật khung hình.
+- **Game Loop tách nhịp rơi (`60 FPS` + `EventTriggered`):** Cửa sổ vẽ và nhận phím liên tục ở `60 FPS`, còn tốc độ rơi tự động tách riêng bằng bộ đếm `GetTime()` (`0.7s/bước`), không làm giật khung hình.
 - **Thuật toán 7-Bag với `std::mt19937`:** Sinh số ngẫu nhiên chất lượng cao từ `random_device`, rút dần từng khối khỏi vector túi 7 khối rồi mới nạp lại.
 - **Cắt vùng vẽ (`BeginScissorMode`):** Giới hạn vùng vẽ lưới đúng `300 × 600` px tại `(11, 11)` để khi khối xuất hiện hoặc tràn lên đỉnh lúc Game Over không vẽ đè ra ngoài khung.
 - **Xóa và dồn hàng 1 lượt (`O(R × C)`):** `Grid::ClearFullRows()` duyệt từ đáy lên đỉnh, vừa đếm số hàng đã xóa vừa dồn trực tiếp các hàng chưa đầy xuống đúng `completed` bậc.
