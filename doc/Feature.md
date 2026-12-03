@@ -22,7 +22,7 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 | **Core** | Xóa hàng đầy & dồn hàng phía trên xuống | ✅ Đã hoàn thành | `Grid::ClearFullRows()`, `IsRowFull()`, `ClearRow()`, `MoveRowDown()` |
 | **Core** | Điều khiển di chuyển trái / phải / rơi nhanh | ⚠️ Hoàn thành phần lớn | Có `←/A`, `→/D`, `↓/S`, `↑/W`; **chưa có `Space` (Hard Drop)** |
 | **Core** | Tính điểm khi xóa hàng & rơi nhanh | ⚠️ Hoàn thành phần lớn | Có 1/2/3 hàng (`100/300/500`) & Soft Drop (`+1`); **thiếu `case 4` (Tetris 4 hàng)** |
-| **Core** | Phát hiện Game Over & chơi lại (`Enter`) | ⚠️ Hoàn thành phần lớn | Có `gameOver`, `Enter` → `Reset()`; **`Reset()` chưa đặt lại `score = 0`** |
+| **Core** | Phát hiện Game Over & chơi lại (`Enter`) | ✅ Đã hoàn thành | Có `gameOver`, `Enter` → `Reset()` (reset lưới, khối và `score = 0`) |
 | **Extended** | Âm thanh (nhạc nền + hiệu ứng xoay/xóa hàng) | 🟢 Đã làm ~80% | `Sounds/music.mp3`, `rotate.mp3`, `clear.mp3` trong `Game` |
 | **Extended** | Màn hình Menu, Tạm dừng/Tiếp tục (`Pause/Resume`) | ⬜ Chưa triển khai | Vào thẳng màn hình chơi trong `main.cpp` |
 | **Extended** | Độ khó (Dễ / Trung bình / Khó) & tăng tốc theo Level | ⬜ Chưa triển khai | Đang cố định `EventTriggered(0.1)` trong `main.cpp` |
@@ -116,14 +116,12 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 
 - *Lưu ý thêm:* Hiện `HandleInput()` dùng `IsKeyPressed()` (chỉ nhận mỗi lần bấm rời rạc, giữ phím liên tục chưa tự trượt/rơi nhanh).
 
-### 2.8. Game Over & Chơi lại (`⚠️ Cần sửa Reset điểm`)
+### 2.8. Game Over & Chơi lại (`✅ Đã hoàn thành`)
 
 - **Đặc tả:** Game kết thúc khi có khối chạm đỉnh bảng chơi.
 - **Hiện trạng trong code:**
   - Trong `Game::LockBlock()`, sau khi gán `currentBlock = nextBlock`, nếu `BlockFits() == false` thì đặt `gameOver = true`, đồng thời dịch khối mới lên trên (`while (!BlockFits()) currentBlock.Move(-1, 0);`) để không vẽ đè lên khối cũ (phần nhô lên trên lưới bị cắt bởi `BeginScissorMode`).
-  - Khi `gameOver == true`, nhấn `Enter` sẽ gọi `Game::Reset()`.
-- **⚠️ Lỗi phát hiện trong `Game::Reset()` (`src/Game.cpp` dòng 158–165):**
-  - Hiện `Reset()` đang gọi `UpdateScore(0, 0)` thay vì `score = 0;`. Vì `UpdateScore` cộng dồn `score += moveBlockDown`, nên **điểm của ván cũ không bị xóa về `0` khi bấm `Enter` chơi lại**.
+  - Khi `gameOver == true`, nhấn `Enter` sẽ đặt `gameOver = false` và gọi `Game::Reset()` để khởi tạo lại lưới (`grid.Initialize()`), nạp lại túi khối, sinh `currentBlock`/`nextBlock` mới và đặt lại `score = 0`.
 
 ---
 
@@ -145,7 +143,7 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
 
 | Cải tiến | Mô tả | Cách tích hợp vào code hiện tại |
 |---|---|---|
-| **Sửa lỗi tính điểm 4 hàng & Reset** | Cộng điểm khi xóa 4 hàng (Tetris) và xóa điểm về `0` khi chơi lại | Thêm `case 4: score += 800;` (hoặc `1200`) vào `Game::UpdateScore()`; gán `score = 0;` trong `Game::Reset()`. |
+| **Bổ sung tính điểm 4 hàng (Tetris)** | Cộng điểm khi xóa 4 hàng cùng lúc | Thêm `case 4: score += 800;` (hoặc `1200`) vào `Game::UpdateScore()`. |
 | **Hard Drop (`Space`)** | Thả khối rơi ngay xuống vị trí thấp nhất hợp lệ | Trong `Game::HandleInput()` bắt `KEY_SPACE`: lặp `MoveBlockDown()` hoặc đẩy `rowOffset` tới khi chạm đáy, cộng `+2` điểm/ô rơi và gọi `LockBlock()`. |
 | **Khối bóng (Ghost Piece)** | Hiển thị viền/màu mờ ở đáy nơi khối sẽ đáp xuống | Tạo bản sao `Block ghost = currentBlock;`, cho `ghost.Move(1, 0)` đến khi va chạm rồi lùi 1 dòng, vẽ bằng `DrawRectangleLines` hoặc màu có alpha thấp (`ColorAlpha`). |
 | **Giữ khối (Hold Piece — `C`)** | Cất khối hiện tại sang ô riêng hoặc đổi với khối đang giữ | Thêm thuộc tính `Block holdBlock`, cờ `hasHold`, `canHold` trong `Game` (chỉ cho phép đổi 1 lần mỗi lượt rơi để tránh lạm dụng). |
@@ -215,14 +213,12 @@ Kiến trúc hiện tại (`Position` → `Block`/`L..ZBlock` + `Grid` → `Game
 
 | STT | Vị trí trong code | Vấn đề hiện tại | Hướng chuẩn hóa đề xuất |
 |:---:|---|---|---|
-| 1 | `src/Game.cpp` (`Reset`) | Gọi `UpdateScore(0, 0)` nên không reset điểm về `0` | Đặt `score = 0; gameOver = false;` tường minh trong `Reset()`. |
-| 2 | `src/Game.cpp` (`UpdateScore`) | Thiếu `case 4:` (xóa 4 hàng không được cộng điểm) | Bổ sung `case 4: score += 800;` (hoặc `1200`). |
-| 3 | `src/Game.h` | Đang `#include "Blocks.cpp"` trực tiếp trong file header | Tách khai báo ra `Blocks.h` và phần cài đặt sang `Blocks.cpp` theo chuẩn C++. |
-| 4 | `src/Game.cpp` & `src/Grid.cpp` | Tọa độ vẽ lưới bị hardcode `11, 11` ở nhiều nơi | Truyền `offsetX, offsetY` vào constructor `Grid` và `Game` để tái sử dụng cho chế độ 2 màn hình (AI / 2P). |
-| 5 | `src/main.cpp` | Tốc độ rơi `EventTriggered(0.1)` và UI `Score`/`Next` nằm trong `main()` | Đưa logic bộ đếm thời gian rơi và vẽ UI hoàn toàn vào lớp `Game` (hoặc lớp `UIRenderer`). |
-| 6 | `src/Grid.h` | Khai báo mảng `int grid[20][20]` trong khi chỉ dùng `20 × 10` | Thu gọn về `grid[20][10]` (hoặc `std::array<std::array<int, 10>, 20>`) cho khớp kích thước thực tế. |
-| 7 | `src/colors.h` / `colors.cpp` | `colors.h` khai báo `darkGray`, `colors.cpp` định nghĩa `darkGrey` | Thống nhất lại tên biến `darkGrey` (hoặc `darkGray`) giữa `.h` và `.cpp`. |
-| 8 | `src/Tetris.exe` | Còn sót file biên dịch Windows cũ trong thư mục `src/` | Xóa file nhị phân khỏi git và giữ quy tắc `.gitignore` sạch sẽ. |
+| 1 | `src/Game.cpp` (`UpdateScore`) | Thiếu `case 4:` (xóa 4 hàng không được cộng điểm) | Bổ sung `case 4: score += 800;` (hoặc `1200`). |
+| 2 | `src/Game.h` | Đang `#include "Blocks.cpp"` trực tiếp trong file header | Tách khai báo ra `Blocks.h` và phần cài đặt sang `Blocks.cpp` theo chuẩn C++. |
+| 3 | `src/Game.cpp` & `src/Grid.cpp` | Tọa độ vẽ lưới bị hardcode `11, 11` ở nhiều nơi | Truyền `offsetX, offsetY` vào constructor `Grid` và `Game` để tái sử dụng cho chế độ 2 màn hình (AI / 2P). |
+| 4 | `src/main.cpp` | Tốc độ rơi `EventTriggered(0.1)` và UI `Score`/`Next` nằm trong `main()` | Đưa logic bộ đếm thời gian rơi và vẽ UI hoàn toàn vào lớp `Game` (hoặc lớp `UIRenderer`). |
+| 5 | `src/Grid.h` | Khai báo mảng `int grid[20][20]` trong khi chỉ dùng `20 × 10` | Thu gọn về `grid[20][10]` (hoặc `std::array<std::array<int, 10>, 20>`) cho khớp kích thước thực tế. |
+| 6 | `src/colors.h` / `colors.cpp` | `colors.h` khai báo `darkGray`, `colors.cpp` định nghĩa `darkGrey` | Thống nhất lại tên biến `darkGrey` (hoặc `darkGray`) giữa `.h` và `.cpp`. |
 
 ---
 
@@ -230,7 +226,7 @@ Kiến trúc hiện tại (`Position` → `Block`/`L..ZBlock` + `Grid` → `Game
 
 | Giai đoạn | Nội dung | Trạng thái |
 |:---:|---|---|
-| **0** | **Vá lỗi & hoàn thiện Core:** sửa `Reset()`, thêm `case 4`, thêm Hard Drop (`Space`), tách `Blocks.h`, chuẩn hóa `offsetX/Y` | 🔜 Ưu tiên làm ngay |
+| **0** | **Vá lỗi & hoàn thiện Core:** thêm `case 4`, thêm Hard Drop (`Space`), tách `Blocks.h`, chuẩn hóa `offsetX/Y` | 🔜 Ưu tiên làm ngay |
 | **1** | **Trải nghiệm cơ bản hoàn chỉnh:** Menu chính, Tạm dừng/Tiếp tục (`P`), 3 mức độ khó, tăng tốc theo Level, Ghost Piece, Hold (`C`), âm thanh Game Over & tắt tiếng | ⬜ Kế tiếp |
 | **2** | **Lưu trữ điểm số:** Lưu High Score & Bảng xếp hạng ra file cục bộ | ⬜ Sau Giai đoạn 1 |
 | **3** | **Chế độ chơi với máy (AI):** Tách 2 màn hình song song, thuật toán Heuristic theo nhiều mức độ khó | ⬜ Trung hạn |

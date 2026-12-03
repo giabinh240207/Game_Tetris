@@ -190,7 +190,7 @@ Khi một khối chạm đáy trong `Game::LockBlock()`:
   - Đẩy `currentBlock` lên từng dòng (`while (BlockFits() == false) currentBlock.Move(-1, 0);`) để không vẽ đè lên khối đã khóa, đồng thời kết hợp `BeginScissorMode(GRID_X, GRID_Y, 10 * cellSize, 20 * cellSize)` trong `Game::Draw()` để phần khối nhô ra ngoài viền trên bị cắt gọn gàng.
 - **Hiển thị & Chơi lại:**
   - `main.cpp` hiển thị chữ `"GAME OVER"` tại `{320, 450}` khi `game.gameOver == true`.
-  - Trong `Game::HandleInput()`, khi `gameOver && IsKeyPressed(KEY_ENTER)` → đặt `gameOver = false` và gọi `Reset()` để khởi tạo lại bảng chơi, túi khối mới và `currentBlock` / `nextBlock` *(lưu ý: cần bổ sung `score = 0;` trong `Reset()`, xem thêm `doc/Feature.md`)*.
+  - Trong `Game::HandleInput()`, khi `gameOver && IsKeyPressed(KEY_ENTER)` → đặt `gameOver = false` và gọi `Reset()` để khởi tạo lại bảng chơi, túi khối mới, `currentBlock` / `nextBlock` và đặt lại `score = 0`.
 
 ---
 

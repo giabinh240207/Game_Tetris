@@ -29,7 +29,7 @@
 - **Màn hình Game Over & Chơi lại nhanh** bằng phím `Enter`.
 
 ### Định hướng mở rộng tiếp theo
-- Hoàn thiện tính điểm 4 hàng (Tetris), sửa reset điểm khi chơi lại, thêm **Hard Drop (`Space`)**, **Ghost Piece**, **Hold (`C`)**, **Menu & Pause (`P`)**, **3 mức độ khó**, **High Score / Bảng xếp hạng**, **Chơi với AI (2 màn hình)**, **Đổi khối kiểu Block Blast / Particle** và **Multiplayer**.
+- Hoàn thiện tính điểm 4 hàng (Tetris), thêm **Hard Drop (`Space`)**, **Ghost Piece**, **Hold (`C`)**, **Menu & Pause (`P`)**, **3 mức độ khó**, **High Score / Bảng xếp hạng**, **Chơi với AI (2 màn hình)**, **Đổi khối kiểu Block Blast / Particle** và **Multiplayer**.
 - Chi tiết đối chiếu tiến độ và lộ trình xem tại [doc/Feature.md](doc/Feature.md).
 
 ---
@@ -92,8 +92,7 @@ Game_Tetris/
 │   ├── Block.h / Block.cpp      # Lớp cơ sở cho khối Tetromino
 │   ├── Blocks.cpp               # 7 lớp khối kế thừa (L, J, I, O, S, T, Z)
 │   ├── position.h / position.cpp# Lớp tọa độ ô (row, col)
-│   ├── colors.h / colors.cpp    # Định nghĩa bảng màu RGBA
-│   └── Tetris.exe               # File thực thi Windows build cũ (lịch sử repo)
+│   └── colors.h / colors.cpp    # Định nghĩa bảng màu RGBA
 ├── .gitignore                   # Bỏ qua build/, *.o, *.d, *.dSYM/, *.pdf, .DS_Store
 ├── LICENSE                      # Giấy phép MIT
 ├── Makefile                     # Cấu hình biên dịch C++17 + Raylib bằng Make
