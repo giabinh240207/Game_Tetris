@@ -105,7 +105,7 @@ classDiagram
 - Nạp font chữ pixel `Font/monogram.ttf` qua `LoadFontEx("Font/monogram.ttf", 64, 0, 0)`.
 - Khởi tạo đối tượng điều phối chính `Game game = Game();`.
 - Hiển thị sảnh chờ bằng `DrawStartMenu(font)`; `Enter` bắt đầu ván và tiếp tục nhạc nền, `Esc` thoát. Nhịp rơi chưa chạy khi ở sảnh chờ.
-- Định nghĩa hàm `EventTriggered(double interval)` sử dụng `GetTime()` và biến `lastUpdateTime` để kích hoạt rơi khối tự động theo chu kỳ `interval = 0.7` giây mà không làm đóng băng vòng lặp vẽ 60 FPS.
+- Định nghĩa hàm `EventTriggered(double interval)` sử dụng `GetTime()` và biến `lastUpdateTime` để kích hoạt rơi khối tự động theo `Game::GetDropInterval()` mà không làm đóng băng vòng lặp vẽ 60 FPS.
 
 ### Vòng lặp chính (`Game loop`)
 Trong `while (WindowShouldClose() == false)`, nếu còn ở sảnh chờ thì vẽ menu và bỏ qua cập nhật gameplay. Sau khi bắt đầu, thực hiện tuần tự 3 pha mỗi frame:
@@ -192,7 +192,7 @@ Khi một khối chạm đáy trong `Game::LockBlock()`:
   - Gán `gameOver = true`.
   - Đẩy `currentBlock` lên từng dòng (`while (BlockFits() == false) currentBlock.Move(-1, 0);`) để không vẽ đè lên khối đã khóa, đồng thời kết hợp `BeginScissorMode(GRID_X, GRID_Y, 10 * cellSize, 20 * cellSize)` trong `Game::Draw()` để phần khối nhô ra ngoài viền trên bị cắt gọn gàng.
 - **Hiển thị & Chơi lại:**
-  - `main.cpp` hiển thị chữ `"GAME OVER"` tại `{320, 450}` cùng gợi ý `Enter to retry` khi `game.gameOver == true`.
+- `main.cpp` hiện menu Game Over với icon Retry, Sound, Shake và Menu khi `game.gameOver == true`; `Enter` vẫn chơi lại, `F2` vẫn về sảnh chờ.
   - Trong `Game::HandleInput()`, khi `gameOver && IsKeyPressed(KEY_ENTER)` → đặt `gameOver = false` và gọi `Reset()` để khởi tạo lại bảng chơi, túi khối mới, `currentBlock` / `nextBlock` và đặt lại `score = 0`.
 
 ---
@@ -207,7 +207,7 @@ Khi một khối chạm đáy trong `Game::LockBlock()`:
     - Nhãn `"Score"` ở `{355, 15}` và khung điểm `{320, 55, 170, 60}`.
     - Nhãn `"Next"` ở `{370, 175}` và khung xem trước khối tiếp theo `{320, 215, 170, 180}`.
     - Thông báo `"GAME OVER"` ở `{320, 450}` khi thua.
-    - Thông báo `"PAUSED"` và gợi ý `F1 / P: resume` khi tạm dừng.
+    - `Esc`/`P`/`F1` mở menu Pause với icon Play, Retry, Sound, Shake và Menu. Trong lúc chơi không hiện Retry/Sound; icon Sound/Shake có gạch chéo khi tắt.
 - **Hiệu ứng xóa hàng:** `Game::Draw()` chớp sáng các hàng vừa xóa trong `0.45s`, đồng thời hiện điểm cộng trong `0.85s`.
 - **Font chữ:** Dùng `Font/monogram.ttf` (`size = 38`, `spacing = 2`) giúp đồng bộ phong cách pixel retro.
 
@@ -254,12 +254,21 @@ Khi một khối chạm đáy trong `Game::LockBlock()`:
 - **Tính đóng gói (Encapsulation):** Dữ liệu nội bộ như ma trận `cells`, `rotationState`, `rowOffset`, `colOffset` trong `Block`, các hàm kiểm tra/xóa hàng (`IsRowFull`, `ClearRow`, `MoveRowDown`) trong `Grid`, và logic điều khiển/va chạm/âm thanh trong `Game` đều được đặt `private`, chỉ mở giao diện công khai cần thiết (`public`).
 - **Tính kế thừa (Inheritance):** 7 loại khối (`LBlock`, `JBlock`, `IBlock`, `OBlock`, `SBlock`, `TBlock`, `ZBlock`) kế thừa toàn bộ logic vẽ, di chuyển, xoay và lấy tọa độ từ lớp cha `Block`, giúp tránh lặp code và dễ mở rộng thêm hình dạng khối mới.
 - **Tính trừu tượng & Module hóa (Abstraction & Modularity):** Tách rõ trách nhiệm từng lớp (`Position` cho tọa độ, `Grid` cho bàn cờ, `Block` cho mảnh ghép, `Game` cho luật chơi & âm thanh, `main.cpp` cho vòng lặp cửa sổ), thuận lợi để nhân bản hoặc nâng cấp thành chế độ 2 người chơi / đấu với AI.
+
+## Bổ sung: độ khó, Level, âm thanh và điểm cao
+
+- Sảnh chờ chọn Easy/Normal/Hard bằng chuột hoặc `←`/`→`/`1`/`2`/`3`; bấm `START`/`Enter` để bắt đầu, `MENU`/`F2` để trở về sảnh chờ. Tốc độ khởi đầu lần lượt `0.7/0.5/0.3s` mỗi hàng.
+- `Game` đếm số hàng xóa; cứ 10 hàng tăng một Level. Nhịp rơi = `max(0.08, base * 0.85^(Level-1))` giây/hàng. Chơi lại giữ độ khó, đặt lại số hàng.
+- Nút `SOUND` tại sảnh chờ, icon loa trong menu Pause hoặc `M`/`F3` dùng `SetMasterVolume` để bật/tắt toàn bộ âm thanh. Icon Shake bật/tắt rung hình ngắn sau Hard Drop hoặc xóa hàng; đây là hiệu ứng hình ảnh, không phải rung thiết bị.
+- `ScoreStore` lưu Top 10 ván điểm dương vào `data/highscores.txt` khi Game Over. File gồm điểm, số hàng, mã độ khó và thời điểm. Trong ván chỉ có vương miện và điểm cao; màn `HIGHSCORES` ở menu hiển thị Top 10 và có nút quay lại. File dữ liệu người chơi được bỏ qua bởi Git.
 - **Quản lý tài nguyên (RAII):** Khởi tạo và thu hồi tài nguyên âm thanh Raylib gắn trực tiếp với constructor `Game()` và destructor `~Game()`.
 
 
 ## Bổ sung gameplay trên nhánh `codex/ghost-hold-wall-kick-repeat`
 
 - Ghost Piece dùng bản sao của khối hiện tại và kiểm tra va chạm như Hard Drop; chỉ vẽ viền mờ, không thay đổi trạng thái bàn.
+- Hard Drop ghi lại vị trí trước khi khóa khối; asset `Effects/block_lightning_sprite_sheet.png` được nạp, chuyển sang thang xám trong bộ nhớ rồi tô theo màu khối khi vẽ để quét xuống điểm Ghost Piece trong 0,20 giây. Bấm ô `FX` hoặc `F4` đổi màu thử giữa màu khối, trắng và xám. Trong 0,24 giây các ô đáp chớp trắng → xanh → cam cùng lúc rung hình. Xóa hàng cũng dùng chuỗi chớp trên hàng vừa xóa. Nhãn menu, Pause và HUD căn giữa theo kích thước font, tự co khi dài; điểm cộng nổi được đặt dưới phần Level/Lines.
+- `StartPreviewMode()` khởi tạo FX TEST với một khối L; `HardDrop()` trong chế độ này kích hoạt hiệu ứng nhưng không khóa khối hoặc tính điểm. Khối được ẩn ngay sau cú thả, rồi `AdvancePreviewBlock()` đưa khối tiếp theo trong chuỗi L/J/I/O/S/T/Z lên sau 0,45 giây. `main.cpp` tách vòng cập nhật FX TEST khỏi trọng lực và ghi High Score; giữ `Space` hoặc bật nút `AUTO DROP` để lặp sau khi khối mới hiện 0,28 giây. Các nút `DROP`, `AUTO DROP`, `FX COLOR`, `BACK TO MENU` đều bấm được bằng chuột.
 - Hold (`C` hoặc `Shift`) lưu khối theo loại và tạo lại tại vị trí sinh; chỉ đổi một lần trước khi khối được khóa.
 - Xoay thử các vị trí dịch ngang/lên khi vị trí ban đầu không hợp lệ; đây là wall kick đơn giản, chưa phải SRS chuẩn.
 - Giữ trái/phải: di chuyển ngay, trễ ban đầu 0.17 giây, lặp mỗi 0.045 giây. Giữ xuống: lặp mỗi 0.045 giây và cộng điểm chỉ khi rơi thật.

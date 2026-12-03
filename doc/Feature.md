@@ -26,11 +26,12 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 | **Trải nghiệm** | Sảnh chờ và hướng dẫn phím | ✅ Đã có | `DrawStartMenu()` trong `src/main.cpp`; `Enter` bắt đầu ván |
 | **Trải nghiệm** | Hiệu ứng khi xóa hàng | ✅ Đã có | Chớp sáng tại hàng xóa và hiện điểm cộng trong `Game::Draw()` |
 | **Extended** | Âm thanh (nhạc nền + hiệu ứng xoay/xóa hàng) | 🟢 Đã làm ~80% | `Sounds/music.mp3`, `rotate.mp3`, `clear.mp3` trong `Game` |
-| **Extended** | Tạm dừng/Tiếp tục (`P` hoặc `F1`) | ✅ Đã có | `Game::HandleInput()` dừng điều khiển và nhạc; `main.cpp` dừng nhịp rơi, hiện `PAUSED` |
+| **Extended** | Tạm dừng/Tiếp tục (`Esc`, `P` hoặc `F1`) | ✅ Đã có | `main.cpp` mở menu Pause bằng icon; `Game` dừng điều khiển và nhạc, nhịp rơi được đặt lại |
 | **Gameplay** | Ghost Piece, Hold, wall kick và giữ phím | ✅ Đã có trên nhánh `codex/ghost-hold-wall-kick-repeat` | `Game::Draw()`, `HoldBlock()`, `RotateBlock()`, `HandleInput()` |
-| **Extended** | Chọn chế độ và độ khó trong Menu | ⬜ Chưa triển khai | Sảnh chờ hiện chỉ có bắt đầu ván đơn |
-| **Extended** | Độ khó (Dễ / Trung bình / Khó) & tăng tốc theo Level | ⬜ Chưa triển khai | Một tốc độ cố định `INITIAL_DROP_INTERVAL = 0.7` giây/ô |
-| **Extended** | High Score & Bảng xếp hạng (lưu file) | ⬜ Chưa triển khai | Mới lưu `score` trong RAM |
+| **Extended** | Chọn độ khó trong Menu | ✅ Có trên nhánh `codex/difficulty-level-scores` | Bấm chuột vào Easy/Normal/Hard rồi `START`; phím mũi tên/số và `Enter` vẫn dùng được |
+| **Extended** | Level tăng tốc | ✅ Có trên nhánh `codex/difficulty-level-scores` | Mỗi 10 hàng xóa tăng Level; nhịp rơi nhân `0.85`, sàn `0.08s` |
+| **Extended** | High Score & Bảng xếp hạng | ✅ Có trên nhánh `codex/difficulty-level-scores` | Trong ván hiện vương miện + điểm cao; Top 10 xem từ nút `HIGHSCORES` ở menu |
+| **Extended** | Bật/tắt tiếng | ✅ Có trên nhánh `codex/difficulty-level-scores` | Nút ở sảnh chờ/menu Pause hoặc `M`/`F3` đổi `SetMasterVolume(0/1)` |
 | **Extended** | Chơi với máy (AI — 2 màn hình song song) | ⬜ Chưa triển khai | Cần chuẩn hóa tọa độ vẽ lưới trước khi nhân bản `Game` |
 | **Extended** | Đổi hình dạng/màu khối theo điểm, Theme, Particle | ⬜ Chưa triển khai | Đã có chớp sáng khi xóa hàng; chưa có đổi màu theo mốc điểm hoặc hệ Particle |
 | **Extended** | Chế độ nhiều người chơi (Multiplayer) | ⬜ Chưa triển khai | Giai đoạn cuối sau khi ổn định Core & AI |
@@ -43,7 +44,7 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 
 - **Đặc tả:** Vẽ khu vực bảng chơi, khung khối tiếp theo, bảng điểm.
 - **Hiện trạng trong code:**
-  - Cửa sổ kích thước `700 × 620` px, `60 FPS`, tiêu đề `"raylib Tetris"`, dùng font pixel `Font/monogram.ttf` (`LoadFontEx(..., 64, 0, 0)`), nền `darkBlue` (`{44, 44, 127, 255}`).
+  - Cửa sổ kích thước `700 × 620` px, `60 FPS`, tiêu đề `"Tetris - Difficulty and High Scores (clickable)"`, dùng font pixel `Font/monogram.ttf` (`LoadFontEx(..., 64, 0, 0)`), nền `darkBlue` (`{44, 44, 127, 255}`).
   - **Bảng chơi (Board):** Lưới `20 hàng × 10 cột`, mỗi ô `30 × 30` px (vẽ `29 × 29` để tạo viền lưới `1` px), đặt tại tọa độ `(11, 11)`. Dùng `BeginScissorMode(11, 11, 10 * cellSize, 20 * cellSize)` trong `Game::Draw()` để cắt phần khối tràn lên phía trên lưới.
   - **Bảng điểm (`Score`):** Khung bo góc `lightBlue` tại `{320, 55, 170, 60}`, chữ `"Score"` ở `{355, 15}` và giá trị điểm căn giữa tự động bằng `MeasureTextEx()`.
   - **Khung khối tiếp theo (`Next`):** Khung bo góc `lightBlue` tại `{320, 215, 170, 180}`, chữ `"Next"` ở `{370, 175}`.
@@ -119,9 +120,9 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 | `↑` | `↑` hoặc `W` | Xoay khối (`RotateBlock()`) | ✅ Đã có |
 | `C` hoặc `Shift` | `C` hoặc `Shift` | Cất/đổi khối trong Hold, một lần mỗi khối | ✅ Đã có |
 | `Space` | `Space` | Thả khối xuống vị trí thấp nhất, khóa ngay và cộng `+2` điểm/hàng rơi | ✅ Đã có |
-| *(Bổ sung)* | `P` hoặc `F1` | Tạm dừng / tiếp tục, kể cả nhạc nền | ✅ Đã có |
+| *(Bổ sung)* | `Esc`, `P` hoặc `F1` | Mở/đóng menu Pause, tạm dừng / tiếp tục cả nhạc nền | ✅ Đã có |
 | *(Bổ sung)* | `Enter` | Chơi lại khi `gameOver == true` (`Reset()`) | ✅ Đã có |
-| *(Bổ sung)* | `Esc` | Đóng cửa sổ game theo mặc định của Raylib | ✅ Đã có |
+| *(Bổ sung)* | `Esc` tại sảnh chờ | Thoát game; trên bảng điểm trở về sảnh chờ | ✅ Đã có |
 
 - Giữ trái/phải sẽ di chuyển ngay, chờ `0.17s` rồi lặp mỗi `0.045s`; giữ xuống lặp mỗi `0.045s`. Tạm dừng hoặc đổi Hold đặt lại nhịp phím. Ghost Piece hiện viền trắng mờ ở vị trí đáp, không xuất hiện khi Game Over.
 
@@ -146,7 +147,7 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
   - Hiệu ứng âm thanh khi xoay khối (`Sounds/rotate.mp3`) và khi xóa hàng (`Sounds/clear.mp3`).
 - **Phần cần hoàn thiện thêm:**
   - Thêm hiệu ứng âm thanh **Game Over** và **Hard Drop / Lock Block**.
-  - Thêm phím tắt bật/tắt tiếng nhanh (`M` — `SetMasterVolume(0.0f / 1.0f)`) và thanh chỉnh âm lượng nhạc nền / SFX riêng (`SetMusicVolume`, `SetSoundVolume`).
+  - `M` hoặc `F3` hiện bật/tắt toàn bộ nhạc nền và SFX. Thanh chỉnh âm lượng nhạc nền / SFX riêng (`SetMusicVolume`, `SetSoundVolume`) vẫn chưa có.
 
 ### 3.2. Hoàn thiện & Cải tiến Gameplay cốt lõi (Ưu tiên triển khai ngay)
 
@@ -154,32 +155,25 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
 |---|---|---|
 | **Khối bóng (Ghost Piece)** | ✅ Đã có | Sao chép khối, dò vị trí đáp và vẽ viền trắng mờ bên dưới khối hiện tại. |
 | **Giữ khối (Hold Piece — `C`/`Shift`)** | ✅ Đã có | Lưu khối trong ô Hold; đổi một lần cho tới khi khối được khóa. UI hiện `EMPTY`, `READY` hoặc `USED - DROP FIRST` để người chơi biết khi nào đổi tiếp được. |
-| **Cấp độ (Level) & Tốc độ rơi động** | Càng xóa nhiều hàng, tốc độ rơi càng nhanh | Đưa biến `dropInterval` và `linesCleared` vào `Game` thay cho hằng `INITIAL_DROP_INTERVAL` trong `main.cpp`. |
+| **Cấp độ (Level) & Tốc độ rơi động** | ✅ Đã có | `Game` đếm hàng xóa và tính nhịp rơi theo độ khó/Level. |
 | **Giữ phím liên tục (DAS / ARR)** | ✅ Đã có | `IsKeyDown()` + DAS `0.17s`, ARR `0.045s`; Soft Drop `0.045s`. |
 | **Wall Kick đơn giản** | ✅ Đã có | Thử lệch ngang 1–2 ô và lên trên 1–2 ô; chưa dùng bảng SRS chuẩn. |
 
 ### 3.3. Sảnh chờ & Tạm dừng / Tiếp tục (`Pause / Resume`)
 
-- **Đã có Pause/Resume:** `P` hoặc `F1` đổi cờ `Game::paused`; khi tạm dừng, game không nhận phím điều khiển và không gọi `MoveBlockDown()`, nhạc nền tạm dừng, giao diện hiện `PAUSED`. Bộ đếm rơi được đặt lại khi tạm dừng hoặc tiếp tục.
+- **Đã có Pause/Resume:** `Esc`/`P`/`F1` đổi cờ `Game::paused`; khi tạm dừng, game không nhận phím điều khiển và không gọi `MoveBlockDown()`, nhạc nền tạm dừng, bộ đếm rơi được đặt lại. Menu Pause có icon Play, Retry, Sound, Shake và Menu. Sound/Shake hiện gạch chéo khi tắt. Shake là rung hình ngắn sau Hard Drop hoặc xóa hàng, không phải rung thiết bị.
 - **Đã có sảnh chờ:** mở game thấy tên game, hướng dẫn phím; nhấn `Enter` để bắt đầu. Nhạc nền tạm dừng khi ở sảnh chờ.
-- **Còn thiếu chọn chế độ/độ khó:** sảnh chờ hiện chỉ bắt đầu ván chơi đơn, chưa có màn hình chọn chế độ hoặc mức khó.
+- **Đã có chọn độ khó:** bấm chuột vào ba ô và nút `START`, hoặc dùng `←`/`→`, `1`/`2`/`3`, `Enter`. Icon Menu trong Pause hoặc `F2` trở về sảnh chờ. Trong lúc chơi không hiện nút Retry/Sound; khi Game Over menu icon hiện lại. Chưa có màn hình chọn chế độ chơi.
 
 ### 3.4. Chế độ chơi & Độ khó (`Dễ / Trung bình / Khó`)
 
-- **Thực tế trên `main`:** Chỉ có 1 chế độ chơi đơn và 1 tốc độ cố định `0.7s/ô` (khoảng `1.4 ô/giây`).
-- **Phương án kỹ thuật:**
-  - Tạo `enum class Difficulty { EASY, MEDIUM, HARD }` gắn với tốc độ rơi ban đầu hợp lý hơn:
-    - **Dễ:** `0.50s / ô` (tăng dần nhẹ theo level)
-    - **Trung bình:** `0.28s / ô`
-    - **Khó:** `0.12s / ô`
-  - Cho phép chọn độ khó ngay trên màn hình `MENU` trước khi bắt đầu ván mới.
+- **Trên nhánh này:** vẫn là chơi đơn, có ba mức tốc độ ban đầu: Easy `0.7s/ô` (giữ tốc độ cũ), Normal `0.5s/ô`, Hard `0.3s/ô`.
+- `Level = 1 + floor(linesCleared / 10)`. Mỗi Level nhân nhịp rơi với `0.85`, nhanh nhất `0.08s/ô`; chơi lại đặt Level về 1 và giữ độ khó cũ.
 
 ### 3.5. Bảng điểm cao (`High Score`) & Bảng xếp hạng
 
-- **Thực tế hiện tại:** Điểm `score` chỉ lưu tạm trong RAM, tắt game là mất. Đây cũng là tính năng được **khuyến khích cộng điểm** trong tài liệu đồ án `SS004`.
-- **Phương án kỹ thuật:**
-  - Lưu điểm cao nhất hoặc Top 5–10 điểm cao kèm tên người chơi / thời gian vào file cục bộ (`data/highscore.txt` hoặc `data/leaderboard.json`) bằng `std::ifstream` / `std::ofstream`.
-  - Tự động đọc file khi khởi tạo `Game`, cập nhật và ghi file ngay tại thời điểm `gameOver = true`, hiển thị thêm ô `BEST` bên dưới ô `Score`.
+- `ScoreStore` đọc `data/highscores.txt` lúc mở game, bỏ qua dòng sai định dạng, xếp Top 10 theo điểm giảm dần và ghi khi ván Game Over với điểm dương. Mỗi dòng gồm điểm, số hàng đã xóa, mã độ khó và thời điểm Unix; chưa có tên người chơi.
+- Trong ván chỉ hiển thị biểu tượng vương miện và điểm cao ở góc phải bảng chơi. Nút `HIGHSCORES` ở menu mở màn Top 10, có điểm, độ khó, số hàng và ngày; bấm `BACK TO MENU` để trở lại. Nếu ghi file lỗi, Game Over hiện `SAVE FAILED`. Thoát bằng `F2` trước Game Over không ghi ván đang chơi.
 
 ### 3.6. Chế độ chơi với máy (`AI` — 2 màn hình song song)
 
@@ -204,7 +198,8 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
 - **Đổi giao diện (Theme) theo màn / điểm:**
   - Tách bảng màu trong `src/colors.cpp` thành `Theme` (Neon, Pastel, Retro Classic) thay vì `const Color` toàn cục để chuyển theme tức thì khi lên cấp.
 - **Hiệu ứng Particle (khuyến khích trong đồ án SS004):**
-  - Đã có chớp sáng hàng xóa và điểm cộng nổi ngắn. Nếu muốn mở rộng, tạo struct/class `Particle` cho hạt vỡ màu sắc hoặc rung nhẹ màn hình khi xóa 4 hàng (Tetris).
+  - Đã có chớp sáng hàng xóa, điểm cộng nổi ngắn và rung hình ngắn có thể bật/tắt sau Hard Drop hoặc xóa hàng. Hard Drop dùng asset PNG tia sét do người dùng cung cấp, chuyển sang thang xám lúc nạp để tô theo màu khối; bấm ô `FX` hoặc `F4` cho xem trắng/xám. Asset quét xuống điểm đáp trong 0,20 giây, các ô đáp lóe trắng → xanh → cam; xóa hàng chớp trên các ô hàng vừa xóa. Chưa có âm thanh riêng cho Hard Drop. Nhãn menu/HUD căn theo kích thước font và tự giảm cỡ để không tràn khung. Nếu muốn mở rộng, tạo struct/class `Particle` cho hạt vỡ màu sắc.
+  - Chế độ `FX TEST` mở từ sảnh chờ: mỗi lượt một khối, có nút `DROP` để thử riêng, giữ `Space` hoặc bật `AUTO DROP` để thả liên tục. Khối ẩn sau cú thả; khối kế tiếp trong chuỗi L/J/I/O/S/T/Z hiện sau 0,45 giây và tự thả sau khoảng nghỉ 0,28 giây. Bảng chơi luôn trống, không tăng điểm hay ghi High Score. Có nút đổi màu thử và về menu.
 
 ### 3.8. Chế độ nhiều người chơi (`Multiplayer`)
 
@@ -223,7 +218,7 @@ Kiến trúc hiện tại (`Position` → `Block`/`L..ZBlock` + `Grid` → `Game
 |:---:|---|---|---|
 | 1 | `src/Game.h` | Đang `#include "Blocks.cpp"` trực tiếp trong file header | Tách khai báo ra `Blocks.h` và phần cài đặt sang `Blocks.cpp` theo chuẩn C++. |
 | 2 | `src/Game.cpp` & `src/Grid.cpp` | Tọa độ vẽ lưới bị hardcode `11, 11` ở nhiều nơi | Truyền `offsetX, offsetY` vào constructor `Grid` và `Game` để tái sử dụng cho chế độ 2 màn hình (AI / 2P). |
-| 3 | `src/main.cpp` | Tốc độ rơi cố định `0.7s/ô` và UI `Score`/`Next` nằm trong `main()` | Đưa logic bộ đếm thời gian rơi và vẽ UI hoàn toàn vào lớp `Game` (hoặc lớp `UIRenderer`). |
+| 3 | `src/main.cpp` | Bộ đếm thời gian rơi và UI vẫn nằm trong `main()` | Cân nhắc tách UI sang `UIRenderer` khi mở rộng chế độ chơi. |
 | 4 | `src/Grid.h` | Khai báo mảng `int grid[20][20]` trong khi chỉ dùng `20 × 10` | Thu gọn về `grid[20][10]` (hoặc `std::array<std::array<int, 10>, 20>`) cho khớp kích thước thực tế. |
 | 5 | `src/colors.h` / `colors.cpp` | `colors.h` khai báo `darkGray`, `colors.cpp` định nghĩa `darkGrey` | Thống nhất lại tên biến `darkGrey` (hoặc `darkGray`) giữa `.h` và `.cpp`. |
 
@@ -236,8 +231,8 @@ Các ý tưởng trong trao đổi nhóm được xếp theo phần người ch�
 | Khâu | Đã có | Nên làm tiếp | Ưu tiên |
 |---|---|---|:---:|
 | **Gameplay** | 7 khối, Soft/Hard Drop, Pause, Ghost Piece, Hold, wall kick, giữ phím | Nếu cần chuẩn thi đấu: bảng SRS chuẩn, khóa khối có độ trễ | 2 |
-| **Trải nghiệm** | Sảnh chờ `Enter` để bắt đầu; chớp sáng hàng xóa và hiện điểm | Chọn độ khó trong sảnh chờ, Level và tốc độ tăng dần, bật/tắt tiếng | 1 |
-| **Điểm & lưu trữ** | Điểm trong ván | Lưu High Score/bảng xếp hạng vào file cục bộ | 2 |
+| **Trải nghiệm** | Chọn Easy/Normal/Hard, Level tăng tốc, `M` tắt tiếng; hiệu ứng xóa hàng | Điều chỉnh âm lượng riêng nhạc/SFX, xem lại nhịp tăng tốc khi playtest | 2 |
+| **Điểm & lưu trữ** | Vương miện + điểm cao trong ván; Top 10 ở menu | Tên người chơi và lọc bảng điểm theo độ khó nếu nhóm cần | 2 |
 | **Chế độ chơi** | Chơi một mình | Chơi với máy (AI), rồi 2 người trên hai bàn chơi cùng máy; chơi qua mạng để sau | 3 |
 | **Hình ảnh sáng tạo** | Màu cố định cho 7 khối, hiệu ứng xóa hàng cơ bản | Đổi màu khối theo mốc điểm, Theme, Particle; cân nhắc khối hình dạng mới | 4 |
 

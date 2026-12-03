@@ -29,10 +29,14 @@
 - **Màn hình Game Over & Chơi lại nhanh** bằng phím `Enter`; **Hard Drop** bằng `Space` và **Pause/Resume** bằng `P` hoặc `F1`.
 - **Sảnh chờ:** mở game vào màn hình hướng dẫn phím, nhấn `Enter` để bắt đầu; nhạc nền chỉ chạy khi vào ván.
 - **Gameplay mở rộng:** Ghost Piece báo vị trí đáp, Hold bằng `C` hoặc `Shift` (một lần mỗi khối), xoay sát tường bằng wall kick, giữ phím để di chuyển/rơi liên tục.
-- **Phản hồi xóa hàng:** hàng vừa xóa chớp sáng ngắn và hiện số điểm nhận được.
+- **Phản hồi Hard Drop và xóa hàng:** Space tạo tia sét từ asset theo màu khối lao xuống Ghost Piece, lóe ở điểm đáp và rung hình; hàng vừa xóa chớp sáng ngắn và hiện điểm nhận được. Bấm ô `FX` hoặc `F4` để thử màu sét theo khối / trắng / xám.
+- **FX TEST:** nút riêng ở sảnh chờ để thử Hard Drop liên tục. Giữ `Space` hoặc bật nút `AUTO DROP` để lặp tự động; có thể bấm `DROP` từng lần. Khối biến mất sau khi thả, khối kế tiếp xuất hiện theo thứ tự L/J/I/O/S/T/Z. Không có trọng lực, khóa khối, điểm hay lưu High Score trong chế độ này.
+- **Độ khó và Level:** bấm chuột chọn `EASY / NORMAL / HARD` ở sảnh chờ hoặc dùng phím; mỗi 10 hàng xóa tăng một Level và tăng tốc rơi.
+- **Điểm cao:** tự lưu 10 ván điểm cao nhất vào `data/highscores.txt` khi Game Over. Trong ván chỉ hiện biểu tượng vương miện và điểm cao; chọn `HIGHSCORES` ở menu để xem Top 10.
+- **Âm thanh:** bấm nút `SOUND` hoặc nhấn `M`/`F3` để bật/tắt toàn bộ nhạc và hiệu ứng âm thanh.
 
 ### Định hướng mở rộng tiếp theo
-- Việc cần làm tiếp: **3 mức độ khó / Level**, **High Score / Bảng xếp hạng**, **Chơi với AI (2 màn hình)**, **đổi màu khối theo mốc điểm / Theme / Particle** và **Multiplayer**.
+- Việc cần làm tiếp: **Chơi với AI (2 màn hình)**, **đổi màu khối theo mốc điểm / Theme / Particle** và **Multiplayer**.
 - Chi tiết đối chiếu tiến độ và lộ trình xem tại [doc/Feature.md](doc/Feature.md).
 
 ---
@@ -58,10 +62,11 @@
 | `LBlock`..`ZBlock` | `src/Blocks.cpp` | 7 lớp con **kế thừa** từ `Block`, định nghĩa tọa độ 4 trạng thái xoay (`OBlock` 1 trạng thái) và vị trí spawn riêng cho từng khối. |
 | `Grid` | `src/Grid.h`, `src/Grid.cpp` | Quản lý bảng chơi `20 × 10`: khởi tạo lưới, vẽ ô, kiểm tra biên (`IsCellOutside`), kiểm tra ô trống (`IsCellEmpty`), xóa hàng đầy và dồn hàng (`ClearFullRows`). |
 | `Game` | `src/Game.h`, `src/Game.cpp` | Bộ điều phối trung tâm (**Composition** sở hữu `Grid` và `Block`): sinh khối 7-Bag, xử lý bàn phím, kiểm tra va chạm, khóa khối, tính điểm, reset ván chơi và quản lý vòng đời âm thanh (**RAII**). |
+| `ScoreStore` | `src/ScoreStore.h`, `src/ScoreStore.cpp` | Đọc và lưu Top 10 điểm vào file cục bộ; bỏ qua hàng dữ liệu không hợp lệ. |
 | `colors` | `src/colors.h`, `src/colors.cpp` | Bảng màu RGBA chuẩn hóa và hàm `GetCellColors()` ánh xạ theo chỉ số `0..7`. |
 
 ### Kỹ thuật lập trình nổi bật trong mã nguồn
-- **Game Loop tách nhịp rơi (`60 FPS` + `EventTriggered`):** Cửa sổ vẽ và nhận phím liên tục ở `60 FPS`, còn tốc độ rơi tự động tách riêng bằng bộ đếm `GetTime()` (`0.7s/bước`), không làm giật khung hình.
+- **Game Loop tách nhịp rơi (`60 FPS` + `EventTriggered`):** Cửa sổ vẽ và nhận phím liên tục ở `60 FPS`; nhịp rơi lấy từ độ khó và Level (`0.7/0.5/0.3s` ban đầu, nhân `0.85` mỗi Level, tối thiểu `0.08s`).
 - **Thuật toán 7-Bag với `std::mt19937`:** Sinh số ngẫu nhiên chất lượng cao từ `random_device`, rút dần từng khối khỏi vector túi 7 khối rồi mới nạp lại.
 - **Cắt vùng vẽ (`BeginScissorMode`):** Giới hạn vùng vẽ lưới đúng `300 × 600` px tại `(11, 11)` để khi khối xuất hiện hoặc tràn lên đỉnh lúc Game Over không vẽ đè ra ngoài khung.
 - **Xóa và dồn hàng 1 lượt (`O(R × C)`):** `Grid::ClearFullRows()` duyệt từ đáy lên đỉnh, vừa đếm số hàng đã xóa vừa dồn trực tiếp các hàng chưa đầy xuống đúng `completed` bậc.
@@ -91,6 +96,7 @@ Game_Tetris/
 ├── src/
 │   ├── main.cpp                 # Điểm vào chương trình, Game Loop & vẽ UI khung phụ
 │   ├── Game.h / Game.cpp        # Lớp điều phối chính (logic, input, điểm, âm thanh)
+│   ├── ScoreStore.h / ScoreStore.cpp # Lưu bảng điểm cao cục bộ
 │   ├── Grid.h / Grid.cpp        # Lớp lưới chơi 20x10 & xử lý xóa hàng
 │   ├── Block.h / Block.cpp      # Lớp cơ sở cho khối Tetromino
 │   ├── Blocks.cpp               # 7 lớp khối kế thừa (L, J, I, O, S, T, Z)
@@ -162,10 +168,10 @@ cd Game_Tetris
    pacman -Syu
    pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-raylib
    ```
-2. Mở terminal tại thư mục gốc `Game_Tetris/` và biên dịch (liệt kê các file `.cpp` trừ `Blocks.cpp` vì `Game.h` đang `#include "Blocks.cpp"`):
+2. Mở terminal tại thư mục gốc `Game_Tetris/` và biên dịch (liệt kê các file `.cpp` trừ `Blocks.cpp` vì `Game.h` đang `#include "Blocks.cpp"`). Trên PowerShell, chạy `./scripts/build-windows.ps1`; script đóng bản game cũ, build vào **một tên cố định** `build/tetris.exe` và chép DLL cần thiết. Hoặc dùng lệnh thủ công trong MSYS2 UCRT64:
    ```bash
    mkdir -p build
-   g++ -std=c++17 src/main.cpp src/Game.cpp src/Grid.cpp src/Block.cpp src/colors.cpp src/position.cpp -Isrc -o build/tetris.exe -lraylib -lopengl32 -lgdi32 -lwinmm
+   g++ -std=c++17 src/main.cpp src/Game.cpp src/Grid.cpp src/Block.cpp src/ScoreStore.cpp src/colors.cpp src/position.cpp -Isrc -o build/tetris.exe -lraylib -lopengl32 -lgdi32 -lwinmm
    ./build/tetris.exe
    ```
    *(Hoặc dùng bộ cài Raylib chính thức từ raylib.com cho Notepad++ / MinGW nếu không dùng MSYS2.)*
@@ -191,7 +197,7 @@ cd Game_Tetris
 2. Biên dịch và chạy từ thư mục gốc `Game_Tetris/`:
    ```bash
    mkdir -p build
-   g++ -std=c++17 src/main.cpp src/Game.cpp src/Grid.cpp src/Block.cpp src/colors.cpp src/position.cpp -Isrc -o build/tetris -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+   g++ -std=c++17 src/main.cpp src/Game.cpp src/Grid.cpp src/Block.cpp src/ScoreStore.cpp src/colors.cpp src/position.cpp -Isrc -o build/tetris -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
    ./build/tetris
    ```
 
@@ -228,11 +234,17 @@ cd Game_Tetris
 | `↑` hoặc `W` | Xoay khối theo chiều kim đồng hồ |
 | `C` hoặc `Shift` | Cất/đổi khối trong ô Hold, tối đa một lần trước khi khối hiện tại khóa |
 | `Space` | Thả khối xuống ngay (**Hard Drop**, `+2` điểm mỗi hàng rơi) |
-| `P` hoặc `F1` | Tạm dừng / tiếp tục; `F1` tiện dùng khi đang bật gõ tiếng Việt |
+| `Esc`, `P` hoặc `F1` | Mở/đóng menu tạm dừng khi đang chơi; `F1` tiện dùng khi đang bật gõ tiếng Việt |
+| `M` hoặc `F3` | Bật/tắt toàn bộ âm thanh, kể cả ở sảnh chờ và khi tạm dừng; `F3` dùng được khi bộ gõ chặn phím chữ |
+| `F4` hoặc bấm ô `FX` | Đổi màu tia sét Hard Drop: theo màu khối → trắng → xám |
+| `FX TEST` ở sảnh chờ | Vào chế độ thử hiệu ứng; giữ `Space` hoặc bật `AUTO DROP` để thả liên tục, bấm `DROP` để thả từng khối, `FX COLOR`/`F4` đổi màu, `Esc` hoặc `BACK TO MENU` để thoát |
+| `F2` | Trở về sảnh chờ để chọn lại độ khó; ván đang chơi sẽ kết thúc mà không lưu điểm |
 | `Enter` | Bắt đầu từ sảnh chờ hoặc chơi lại khi **GAME OVER** |
-| `ESC` | Thoát trò chơi |
+| `Esc` | Trong ván: mở/đóng menu Pause; ở bảng điểm: về sảnh chờ; tại sảnh chờ: thoát game |
 
 Khi UniKey/EVKey ở chế độ **V**, hãy ưu tiên phím mũi tên, `Space`, `F1`, `Enter` và `Esc`. Các phím chữ `W/A/S/D/P` vẫn dùng được khi bộ gõ không chặn phím; có thể chuyển sang **E** nếu muốn dùng chúng. Có thể dùng `Shift` để Hold khi bộ gõ chặn phím `C`. Ô Hold bên phải ban đầu hiện `EMPTY`; bấm `C`/`Shift` để cất khối đang rơi, khối trong ô `Next` sẽ vào bàn. Sau đó ô Hold hiện `USED - DROP FIRST`; thả khối hiện tại bằng `Space` hoặc để nó chạm đáy thì Hold mới hiện `READY` và dùng tiếp được. Viền trắng mờ trên bảng là vị trí Ghost Piece.
+
+Ở sảnh chờ, bấm chuột vào ô Easy/Normal/Hard rồi bấm `START`; có thể dùng `←`/`→` hoặc số `1`/`2`/`3` và `Enter`. Bấm `HIGHSCORES` để xem Top 10, rồi `BACK TO MENU` (hoặc `F2`/`Backspace`) để quay lại. Trong lúc chơi không có nút Retry/Sound. Bấm `Esc`/`P`/`F1` để mở menu Pause với năm icon: Play tiếp tục, mũi tên tròn chơi lại cùng độ khó, loa bật/tắt tiếng (gạch chéo khi tắt), màn hình bật/tắt rung hình khi Hard Drop hoặc xóa hàng (gạch chéo khi tắt), và ba gạch về sảnh chờ. Hard Drop vẽ tia sét từ `Effects/block_lightning_sprite_sheet.png` theo màu khối trong 0,20 giây; bấm ô `FX` hoặc `F4` để đổi sang trắng hoặc xám. Các ô tại vị trí Ghost Piece chớp trắng, xanh, cam trong 0,24 giây; xóa hàng cũng chớp trên hàng bị xóa. Khi Game Over, menu này hiện lại để chơi lại hoặc về sảnh. `M`/`F3` vẫn bật/tắt tiếng bằng bàn phím. Điểm của ván chỉ được ghi khi Game Over và lớn hơn 0; bảng lưu Top 10 theo điểm, gồm điểm, số hàng, độ khó và thời điểm. Cần chạy game từ thư mục gốc dự án để đọc font/âm thanh, asset và lưu tại `data/highscores.txt`.
 
 ### 5.4. Cách tính điểm (`Game::UpdateScore()`)
 

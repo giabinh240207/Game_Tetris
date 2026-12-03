@@ -3,6 +3,8 @@
 #include <ctime>
 #include <random>
 #include <string>
+#include <algorithm>
+#include <cmath>
 
 const int GRID_X = 11;   // lề trái của lưới
 const int GRID_Y = 11;   // lề trên của lưới
@@ -11,6 +13,7 @@ constexpr double CLEAR_SCORE_SECONDS = 0.85;
 constexpr double DAS_SECONDS = 0.17;
 constexpr double ARR_SECONDS = 0.045;
 constexpr double SOFT_DROP_SECONDS = 0.045;
+constexpr double LIGHTNING_SECONDS = 0.20;
 
 using namespace std;
 
@@ -29,6 +32,13 @@ Game::Game()
     PlayMusicStream(music);
     rotateSound = LoadSound("Sounds/rotate.mp3");
     clearSound = LoadSound("Sounds/clear.mp3");
+    Image sheet = LoadImage("Effects/block_lightning_sprite_sheet.png");
+    if (sheet.data)
+    {
+        ImageColorGrayscale(&sheet);
+        lightningTexture = LoadTextureFromImage(sheet);
+        UnloadImage(sheet);
+    }
 
 }
 
@@ -36,7 +46,70 @@ Game::~Game(){
     UnloadMusicStream(music);
     UnloadSound(rotateSound);
     UnloadSound(clearSound);
+    if (lightningTexture.id != 0) UnloadTexture(lightningTexture);
     CloseAudioDevice();
+}
+
+void Game::StartNewGame(Difficulty selected)
+{
+    previewMode = false;
+    previewBlockHidden = false;
+    difficulty = selected;
+    gameOver = false;
+    Reset();
+}
+
+void Game::StartPreviewMode()
+{
+    Reset();
+    gameOver = false;
+    previewMode = true;
+    previewBlockHidden = false;
+    previewBlockIndex = 0;
+    currentBlock = GetAllBlocks()[previewBlockIndex];
+}
+
+void Game::AdvancePreviewBlock()
+{
+    if (!previewMode || !previewBlockHidden) return;
+    previewBlockIndex = (previewBlockIndex + 1) % 7;
+    currentBlock = GetAllBlocks()[previewBlockIndex];
+    previewBlockHidden = false;
+    grid.Initialize();
+    impactCells.clear();
+    impactStartTime = -1.0;
+    lightningStartTime = -1.0;
+}
+
+void Game::TogglePause()
+{
+    if (gameOver) return;
+    paused = !paused;
+    if (paused) PauseMusicStream(music);
+    else ResumeMusicStream(music);
+}
+
+double Game::GetDropInterval() const
+{
+    const double base[] = {0.7, 0.5, 0.3};
+    int index = std::clamp(static_cast<int>(difficulty), 0, 2);
+    return std::max(0.08, base[index] * std::pow(0.85, GetLevel() - 1));
+}
+
+Vector2 Game::GetShakeOffset() const
+{
+    if (impactStartTime < 0.0) return {0, 0};
+    double elapsed = GetTime() - impactStartTime;
+    if (elapsed < 0.0 || elapsed >= 0.28) return {0, 0};
+    float strength = impactStrength * static_cast<float>(1.0 - elapsed / 0.28);
+    return {strength * static_cast<float>(std::sin(elapsed * 105.0)),
+            strength * 0.6f * static_cast<float>(std::cos(elapsed * 83.0))};
+}
+
+void Game::CycleLightningColorMode()
+{
+    lightningColorMode = static_cast<LightningColorMode>(
+        (static_cast<int>(lightningColorMode) + 1) % 3);
 }
 
 Block Game::GetRandomBlock(){
@@ -51,14 +124,14 @@ Block Game::GetRandomBlock(){
 }
 
 vector<Block> Game::GetAllBlocks(){
-    return  {IBlock(), JBlock(), LBlock(), OBlock(), SBlock(), TBlock(), ZBlock()};
+    return  {LBlock(), JBlock(), IBlock(), OBlock(), SBlock(), TBlock(), ZBlock()};
 }
 
 void Game::Draw()
 {
     BeginScissorMode(GRID_X,GRID_Y,10*grid.getCellSize(),20*grid.getCellSize());  // niêm phong không cho vẽ ra ngoài viền trò chơi 
     grid.Draw();
-    if (!gameOver)
+    if (!gameOver && !previewBlockHidden)
     {
         Block ghost = currentBlock;
         while (true)
@@ -72,7 +145,31 @@ void Game::Draw()
                                   float(grid.getCellSize() - 1), float(grid.getCellSize() - 1)},
                                  2, Fade(WHITE, 0.55f));
     }
-    currentBlock.Draw(11,11);
+    if (!previewBlockHidden) currentBlock.Draw(11,11);
+    if (lightningTexture.id != 0 && lightningStartTime >= 0.0 &&
+        lightningEndRow > lightningStartRow)
+    {
+        double elapsed = GetTime() - lightningStartTime;
+        if (elapsed >= 0.0 && elapsed < LIGHTNING_SECONDS)
+        {
+            float progress = static_cast<float>(elapsed / LIGHTNING_SECONDS);
+            float top = GRID_Y + lightningStartRow * grid.getCellSize();
+            float bottom = GRID_Y + (lightningEndRow + 1) * grid.getCellSize();
+            float travel = bottom - top;
+            float height = std::min(250.0f, std::max(100.0f, travel * 0.48f));
+            float head = top + progress * travel;
+            float left = GRID_X + (lightningCenterCol + 0.5f) * grid.getCellSize() - 63;
+            Rectangle source = {float((lightningBlockId % 4) * 362), 0, 362, 740};
+            Rectangle destination = {left, head - height, 126, height};
+            Color tint = lightningColorMode == LightningColorMode::White ? WHITE :
+                         lightningColorMode == LightningColorMode::Gray ? LIGHTGRAY :
+                         GetCellColors()[lightningBlockId];
+            tint.a = static_cast<unsigned char>(255 * (1.0f - progress * progress));
+            BeginBlendMode(BLEND_ADDITIVE);
+            DrawTexturePro(lightningTexture, source, destination, {0, 0}, 0, tint);
+            EndBlendMode();
+        }
+    }
     if (clearEffectStartTime >= 0.0)
     {
         double elapsed = GetTime() - clearEffectStartTime;
@@ -84,13 +181,39 @@ void Game::Draw()
                               10 * grid.getCellSize(), grid.getCellSize(), Fade(WHITE, alpha));
         }
     }
+    if (impactStartTime >= 0.0)
+    {
+        double elapsed = GetTime() - impactStartTime;
+        if (elapsed >= 0.0 && elapsed < 0.24)
+        {
+            float fade = static_cast<float>(1.0 - elapsed / 0.24);
+            Color flash = elapsed < 0.08 ? WHITE : elapsed < 0.16 ? SKYBLUE : ORANGE;
+            for (Position tile : impactCells)
+            {
+                if (tile.row < 0 || tile.row >= 20 || tile.col < 0 || tile.col >= 10) continue;
+                float x = float(GRID_X + tile.col * grid.getCellSize());
+                float y = float(GRID_Y + tile.row * grid.getCellSize());
+                float size = float(grid.getCellSize());
+                DrawRectangleRec({x, y, size - 1, size - 1}, Fade(flash, 0.48f * fade));
+                DrawRectangleLinesEx({x + 1, y + 1, size - 3, size - 3}, 3,
+                                     Fade(WHITE, fade));
+                DrawLineEx({x + size * 0.15f, y - 5}, {x + size * 0.55f, y + size * 0.3f},
+                           3, Fade(WHITE, fade));
+                DrawLineEx({x + size * 0.55f, y + size * 0.3f},
+                           {x + size * 0.4f, y + size + 5}, 3, Fade(flash, fade));
+            }
+        }
+    }
     EndScissorMode(); // hàm End của niêm phng 
 
-    if(nextBlock.id==3) nextBlock.Draw(255,290);
-    else if(nextBlock.id==4) nextBlock.Draw(255,280);    
-    else nextBlock.Draw(270,270);
+    if (!previewMode)
+    {
+        if(nextBlock.id==3) nextBlock.Draw(255,290);
+        else if(nextBlock.id==4) nextBlock.Draw(255,280);
+        else nextBlock.Draw(270,270);
+    }
 
-    if (hasHold)
+    if (hasHold && !previewMode)
     {
         Block preview = heldBlock;
         int previewX = preview.id == 3 ? 445 : preview.id == 4 ? 445 : 460;
@@ -98,13 +221,13 @@ void Game::Draw()
         preview.Draw(previewX, previewY);
     }
 
-    if (clearEffectStartTime >= 0.0)
+    if (clearEffectStartTime >= 0.0 && !previewMode)
     {
         double elapsed = GetTime() - clearEffectStartTime;
         if (elapsed < CLEAR_SCORE_SECONDS)
         {
             string bonus = "+" + to_string(clearEffectPoints);
-            DrawText(bonus.c_str(), 350, 410, 28, WHITE);
+            DrawText(bonus.c_str(), 350, 480, 28, WHITE);
         }
         else
         {
@@ -120,12 +243,6 @@ void Game::HandleInput(){
     {
         gameOver = false;
         Reset();
-    }
-    if (!gameOver && (IsKeyPressed(KEY_P) || IsKeyPressed(KEY_F1)))
-    {
-        paused = !paused;
-        if (paused) PauseMusicStream(music);
-        else ResumeMusicStream(music);
     }
     if (paused || gameOver)
     {
@@ -231,8 +348,10 @@ bool Game::MoveBlockDown()
 
 void Game::HardDrop()
 {
-    if (gameOver || paused) return;
+    if (gameOver || paused || previewBlockHidden) return;
 
+    vector<Position> departure = currentBlock.GetCellPosition();
+    int droppedBlockId = currentBlock.id;
     int rowsDropped = 0;
     while (true)
     {
@@ -244,8 +363,24 @@ void Game::HardDrop()
         }
         ++rowsDropped;
     }
-    score += 2 * rowsDropped;
-    LockBlock();
+    if (!previewMode) score += 2 * rowsDropped;
+    lightningStartTime = rowsDropped > 0 ? GetTime() : -1.0;
+    lightningBlockId = droppedBlockId;
+    lightningStartRow = 20;
+    lightningEndRow = -1;
+    float columnSum = 0;
+    for (Position tile : departure)
+    {
+        lightningStartRow = std::min(lightningStartRow, tile.row);
+        lightningEndRow = std::max(lightningEndRow, tile.row + rowsDropped);
+        columnSum += tile.col;
+    }
+    lightningCenterCol = columnSum / departure.size();
+    impactStartTime = GetTime();
+    impactStrength = 3.0f;
+    impactCells = currentBlock.GetCellPosition();
+    if (previewMode) previewBlockHidden = true;
+    else LockBlock();
 }
 
 bool Game::IsBlockOutSide(){
@@ -276,12 +411,25 @@ void Game::RotateBlock(){
 
 void Game::LockBlock(){
     vector<Position> tiles = currentBlock.GetCellPosition();
+    for (Position item : tiles)
+        if (item.row < 0)
+        {
+            gameOver = true;
+            return;
+        }
     for (Position item : tiles){
         grid.grid[item.row][item.col] = currentBlock.id;
     }
     vector<int> clearedRows;
     int LineClear = grid.ClearFullRows(&clearedRows);
     if(LineClear>0){
+        impactStartTime = GetTime();
+        impactStrength = static_cast<float>(4 + 2 * LineClear);
+        impactCells.clear();
+        for (int row : clearedRows)
+            for (int col = 0; col < 10; ++col)
+                impactCells.push_back({row, col});
+        linesCleared += LineClear;
         int previousScore = score;
         UpdateScore(LineClear,0);
         clearEffectRows = clearedRows;
@@ -318,11 +466,16 @@ void Game::Reset()
     paused = false;
     hasHold = false;
     canHold = true;
+    linesCleared = 0;
     repeatDirection = 0;
     nextSoftDropRepeat = 0;
     clearEffectRows.clear();
     clearEffectStartTime = -1.0;
     clearEffectPoints = 0;
+    impactStartTime = -1.0;
+    impactStrength = 0.0f;
+    impactCells.clear();
+    lightningStartTime = -1.0;
     grid.Initialize();
     blocks = GetAllBlocks();
     currentBlock = GetRandomBlock();
