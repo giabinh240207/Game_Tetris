@@ -24,13 +24,12 @@
 - **7 loại khối Tetromino chuẩn** (`I`, `J`, `L`, `O`, `S`, `Z`, `T`) với bảng màu riêng biệt và **cơ chế sinh khối ngẫu nhiên 7-Bag** (đảm bảo đủ 7 khối mới lặp vòng).
 - **Xoay khối & kiểm tra va chạm** theo biên lưới và các ô đã khóa (tự động hoàn tác nếu xoay bị vướng).
 - **Xem trước khối tiếp theo (`Next`)** được căn giữa tự động trong khung riêng.
-- **Xóa hàng đầy & dồn hàng trên xuống** trong một lần quét, kèm **tính điểm liên tục** (xóa 1/2/3 hàng và Soft Drop).
+- **Xóa hàng đầy & dồn hàng trên xuống** trong một lần quét, kèm **tính điểm liên tục** (xóa 1/2/3/4 hàng, Soft Drop và Hard Drop).
 - **Âm thanh cơ bản** gồm nhạc nền lặp (`Sounds/music.mp3`) và hiệu ứng xoay khối (`Sounds/rotate.mp3`), xóa hàng (`Sounds/clear.mp3`).
 - **Màn hình Game Over & Chơi lại nhanh** bằng phím `Enter`; **Hard Drop** bằng `Space` và **Pause/Resume** bằng `P` hoặc `F1`.
 
 ### Định hướng mở rộng tiếp theo
-- Việc cần làm trước: **tính điểm khi xóa 4 hàng (Tetris)** và rà lại điểm Soft Drop khi khối không còn rơi được.
-- Mở rộng tiếp: **Ghost Piece**, **Hold (`C`)**, **Menu**, **3 mức độ khó / Level**, **High Score / Bảng xếp hạng**, **Chơi với AI (2 màn hình)**, **đổi khối / Theme / Particle** và **Multiplayer**.
+- Việc cần làm tiếp: **Ghost Piece**, **Hold (`C`)**, **Menu**, **3 mức độ khó / Level**, **High Score / Bảng xếp hạng**, **Chơi với AI (2 màn hình)**, **đổi khối / Theme / Particle** và **Multiplayer**.
 - Chi tiết đối chiếu tiến độ và lộ trình xem tại [doc/Feature.md](doc/Feature.md).
 
 ---
@@ -237,7 +236,9 @@ Khi UniKey/EVKey ở chế độ **V**, hãy ưu tiên phím mũi tên, `Space`,
 | Xóa **1 hàng** | `+100` điểm |
 | Xóa **2 hàng** cùng lúc | `+300` điểm |
 | Xóa **3 hàng** cùng lúc | `+500` điểm |
-| Nhấn xuống nhanh (**Soft Drop**) | `+1` điểm / mỗi bước |
+| Xóa **4 hàng** cùng lúc (**Tetris**) | `+800` điểm |
+| Nhấn xuống nhanh (**Soft Drop**) | `+1` điểm / mỗi hàng khối thật sự rơi |
+| Thả khối ngay (**Hard Drop**) | `+2` điểm / mỗi hàng khối rơi |
 
 ### 5.5. Một số mẹo chơi cơ bản
 - **Quan sát khung `Next`:** Dự tính trước vị trí đặt khối đang rơi dựa vào khối tiếp theo sắp xuất hiện.

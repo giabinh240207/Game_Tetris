@@ -13,7 +13,7 @@ class Game{
         void HandleInput();
         void MoveBlockLeft();
         void MoveBlockRight();
-        void MoveBlockDown();
+        bool MoveBlockDown();
         void HardDrop();
         bool gameOver = false;
         bool paused = false;

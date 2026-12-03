@@ -83,7 +83,7 @@ classDiagram
         +HandleInput() void
         +MoveBlockLeft() void
         +MoveBlockRight() void
-        +MoveBlockDown() void
+        +MoveBlockDown() bool
         -RotateBlock() void
         -IsBlockOutSide() bool
         -LockBlock() void
@@ -146,10 +146,10 @@ Trong `while (WindowShouldClose() == false)` thực hiện tuần tự 3 pha m�
 - **Xử lý đầu vào (`Game::HandleInput()`):** Hỗ trợ cả cụm phím mũi tên và `WASD`:
   - `KEY_LEFT` / `KEY_A` → `MoveBlockLeft()` (`Move(0, -1)`)
   - `KEY_RIGHT` / `KEY_D` → `MoveBlockRight()` (`Move(0, 1)`)
-  - `KEY_DOWN` / `KEY_S` → `MoveBlockDown()` (`Move(1, 0)`) và cộng điểm Soft Drop `UpdateScore(0, 1)`
-- `KEY_SPACE` → `HardDrop()`: đưa khối xuống vị trí thấp nhất hợp lệ, cộng `+2` điểm cho mỗi hàng rơi rồi khóa khối.
-- `KEY_P` / `KEY_F1` → tạm dừng hoặc tiếp tục; khi tạm dừng không xử lý các phím di chuyển/xoay/rơi.
-- **Mẫu di chuyển an toàn (Try-and-Rollback):** Mỗi hàm `MoveBlock*()` di chuyển thử 1 bước; nếu chạm biên hoặc đè ô đã có gạch (`IsBlockOutSide() || !BlockFits()`), lập tức dịch ngược lại để hủy bước đi không hợp lệ. Riêng `MoveBlockDown()` khi chạm đáy sẽ gọi `LockBlock()` để cố định khối xuống lưới.
+  - `KEY_DOWN` / `KEY_S` → `MoveBlockDown()` (`Move(1, 0)`); chỉ cộng điểm Soft Drop `UpdateScore(0, 1)` khi hàm trả về `true`.
+  - `KEY_SPACE` → `HardDrop()`: đưa khối xuống vị trí thấp nhất hợp lệ, cộng `+2` điểm cho mỗi hàng rơi rồi khóa khối.
+  - `KEY_P` / `KEY_F1` → tạm dừng hoặc tiếp tục; khi tạm dừng không xử lý các phím di chuyển/xoay/rơi.
+- **Mẫu di chuyển an toàn (Try-and-Rollback):** Mỗi hàm `MoveBlock*()` di chuyển thử 1 bước; nếu chạm biên hoặc đè ô đã có gạch (`IsBlockOutSide() || !BlockFits()`), lập tức dịch ngược lại để hủy bước đi không hợp lệ. Riêng `MoveBlockDown()` khi chạm đáy sẽ gọi `LockBlock()` để cố định khối xuống lưới và trả về `false`; chỉ trả về `true` khi khối thực sự rơi thêm một hàng.
 
 ---
 
@@ -216,9 +216,9 @@ Khi một khối chạm đáy trong `Game::LockBlock()`:
   - Xóa 1 hàng: `+100` điểm
   - Xóa 2 hàng: `+300` điểm
   - Xóa 3 hàng: `+500` điểm
-  - Nhấn xuống nhanh (`↓` / `S`): `+1` điểm mỗi bước (`UpdateScore(0, 1)`).
+  - Xóa 4 hàng (Tetris): `+800` điểm
+  - Nhấn xuống nhanh (`↓` / `S`): `+1` điểm mỗi hàng thực sự rơi (`UpdateScore(0, 1)`).
   - Hard Drop (`Space`): `+2` điểm mỗi hàng rơi.
-  - *(Ghi chú: cần bổ sung thêm `case 4:` cho trường hợp xóa 4 hàng cùng lúc.)*
 - **Căn giữa văn bản động:** Trong `main.cpp`, chuyển `game.score` sang `std::string`, dùng `MeasureTextEx(font, scoreText.c_str(), 38, 2)` để tính bề rộng chuỗi và căn giữa vào khung `Score` theo công thức `x = 320 + (170 - textSize.x) / 2`.
 
 ---

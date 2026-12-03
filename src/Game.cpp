@@ -81,8 +81,7 @@ void Game::HandleInput(){
     if (IsKeyPressed(KEY_LEFT)||IsKeyPressed(KEY_A))  MoveBlockLeft();   // sang trái: cột -1
     if (IsKeyPressed(KEY_RIGHT)||IsKeyPressed(KEY_D)) MoveBlockRight();    // sang phải: cột +1
     if (IsKeyPressed(KEY_DOWN)||IsKeyPressed(KEY_S)){
-        MoveBlockDown(); //xuong hang mot dong 
-        UpdateScore(0,1); //tang 1 diem 
+        if (MoveBlockDown()) UpdateScore(0,1); // chi cong diem neu khoi da roi 1 hang
     }   
     if (IsKeyPressed(KEY_UP)||IsKeyPressed(KEY_W)) RotateBlock(); //Gọi hàm xoay khối
 }
@@ -109,17 +108,18 @@ void Game::MoveBlockRight()
         }
     }
 }
-void Game::MoveBlockDown()
+bool Game::MoveBlockDown()
 {
-   if (!gameOver && !paused)
+    if (gameOver || paused) return false;
+
+    currentBlock.Move(1, 0);
+    if (IsBlockOutSide() || BlockFits() == false)
     {
-        currentBlock.Move(1, 0);
-        if (IsBlockOutSide() || BlockFits() == false)
-        {
-            currentBlock.Move(-1, 0);
-            LockBlock();
-        }
+        currentBlock.Move(-1, 0);
+        LockBlock();
+        return false;
     }
+    return true;
 }
 
 void Game::HardDrop()
@@ -208,6 +208,9 @@ void Game::UpdateScore(int LineClear, int moveBlockDown){
         break;
     case 3:
         score +=500;
+        break;
+    case 4:
+        score +=800;
         break;
     default:
         break;
