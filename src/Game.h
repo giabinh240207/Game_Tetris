@@ -61,7 +61,4 @@ class Game{
         double impactStartTime = -1.0;
         float impactStrength = 0.0f;
         vector<Position> impactCells;
-        vector<Position> dropTrailColumns;
-        int dropTrailRows = 0;
-        double dropTrailStartTime = -1.0;
 };
