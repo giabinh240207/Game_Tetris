@@ -1,0 +1,12 @@
+{
+    "C_Cpp.default.includePath": [
+        "${workspaceFolder}/**",
+        "${workspaceFolder}/src",
+        "/usr/local/include",
+        "/opt/homebrew/include"
+    ],
+    "code-runner.executorMap": {
+        "cpp": "cd $workspaceRoot && make run"
+    },
+    "C_Cpp.errorSquiggles": "enabled"
+}
