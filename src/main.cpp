@@ -19,6 +19,7 @@ constexpr Rectangle OVERLAY_RESTART = {175, 260, 90, 90};
 constexpr Rectangle OVERLAY_SOUND = {290, 260, 90, 90};
 constexpr Rectangle OVERLAY_SHAKE = {405, 260, 90, 90};
 constexpr Rectangle OVERLAY_HOME = {520, 260, 90, 90};
+constexpr Rectangle GAME_FX = {510, 340, 180, 38};
 
 enum class OverlayAction { None, Resume, Restart, Sound, Shake, Home };
 
@@ -306,6 +307,9 @@ int main()
         }
         bool wasPaused = game.paused;
         bool wasGameOver = game.gameOver;
+        if (IsKeyPressed(KEY_F4) ||
+            (clicked && !game.paused && !game.gameOver && CheckCollisionPointRec(mouse, GAME_FX)))
+            game.CycleLightningColorMode();
         if (game.gameOver && IsKeyPressed(KEY_ESCAPE))
         {
             inMenu = true;
@@ -361,6 +365,7 @@ int main()
         DrawRectangleRounded({510, 55, 180, 150}, 0.3, 6, lightBlue);
         DrawRectangleRounded({510, 215, 180, 115}, 0.2f, 6, lightBlue);
         DrawRectangleRounded({320, 400, 170, 75}, 0.2f, 6, lightBlue);
+        DrawButton(GAME_FX, lightBlue);
         DrawFittedText(font,"Hold",{510,10,180,45},38,WHITE);
         if (!game.HasHeldBlock())
             DrawFittedText(font,"EMPTY",{510,85,180,95},30,WHITE);
@@ -369,6 +374,11 @@ int main()
         DrawFittedText(font, game.CanHoldBlock() ? "READY" : "USED - DROP FIRST",
                        {510,284,180,35}, game.CanHoldBlock() ? 28 : 19,
                        game.CanHoldBlock() ? GREEN : LIGHTGRAY);
+        const char* lightningMode = game.GetLightningColorMode() == LightningColorMode::Block
+                                        ? "FX BLOCK / F4" :
+                                    game.GetLightningColorMode() == LightningColorMode::White
+                                        ? "FX WHITE / F4" : "FX GRAY / F4";
+        DrawFittedText(font, lightningMode, {510, 340, 180, 38}, 19, WHITE);
 
         DrawFittedText(font,"Score",{320,10,170,45},38,WHITE);
 

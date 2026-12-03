@@ -3,6 +3,7 @@
 #include "Blocks.cpp"
 
 enum class Difficulty { Easy = 0, Normal = 1, Hard = 2 };
+enum class LightningColorMode { Block = 0, White = 1, Gray = 2 };
 
 class Game{
     public:
@@ -27,6 +28,8 @@ class Game{
         int GetLevel() const { return 1 + linesCleared / 10; }
         double GetDropInterval() const;
         Vector2 GetShakeOffset() const;
+        void CycleLightningColorMode();
+        LightningColorMode GetLightningColorMode() const { return lightningColorMode; }
         bool gameOver = false;
         bool paused = false;
         bool holdActivated = false;
@@ -61,4 +64,11 @@ class Game{
         double impactStartTime = -1.0;
         float impactStrength = 0.0f;
         vector<Position> impactCells;
+        Texture2D lightningTexture = {};
+        LightningColorMode lightningColorMode = LightningColorMode::Block;
+        int lightningBlockId = 0;
+        int lightningStartRow = 0;
+        int lightningEndRow = 0;
+        float lightningCenterCol = 0;
+        double lightningStartTime = -1.0;
 };
