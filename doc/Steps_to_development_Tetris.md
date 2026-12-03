@@ -192,7 +192,7 @@ Khi một khối chạm đáy trong `Game::LockBlock()`:
   - Gán `gameOver = true`.
   - Đẩy `currentBlock` lên từng dòng (`while (BlockFits() == false) currentBlock.Move(-1, 0);`) để không vẽ đè lên khối đã khóa, đồng thời kết hợp `BeginScissorMode(GRID_X, GRID_Y, 10 * cellSize, 20 * cellSize)` trong `Game::Draw()` để phần khối nhô ra ngoài viền trên bị cắt gọn gàng.
 - **Hiển thị & Chơi lại:**
-- `main.cpp` hiển thị `GAME OVER`, `Enter: retry` và `F2: menu` khi `game.gameOver == true`.
+- `main.cpp` hiện menu Game Over với icon Retry, Sound, Shake và Menu khi `game.gameOver == true`; `Enter` vẫn chơi lại, `F2` vẫn về sảnh chờ.
   - Trong `Game::HandleInput()`, khi `gameOver && IsKeyPressed(KEY_ENTER)` → đặt `gameOver = false` và gọi `Reset()` để khởi tạo lại bảng chơi, túi khối mới, `currentBlock` / `nextBlock` và đặt lại `score = 0`.
 
 ---
@@ -207,7 +207,7 @@ Khi một khối chạm đáy trong `Game::LockBlock()`:
     - Nhãn `"Score"` ở `{355, 15}` và khung điểm `{320, 55, 170, 60}`.
     - Nhãn `"Next"` ở `{370, 175}` và khung xem trước khối tiếp theo `{320, 215, 170, 180}`.
     - Thông báo `"GAME OVER"` ở `{320, 450}` khi thua.
-    - Thông báo `"PAUSED"` và gợi ý `F1 / P: resume` khi tạm dừng.
+    - `Esc`/`P`/`F1` mở menu Pause với icon Play, Retry, Sound, Shake và Menu. Trong lúc chơi không hiện Retry/Sound; icon Sound/Shake có gạch chéo khi tắt.
 - **Hiệu ứng xóa hàng:** `Game::Draw()` chớp sáng các hàng vừa xóa trong `0.45s`, đồng thời hiện điểm cộng trong `0.85s`.
 - **Font chữ:** Dùng `Font/monogram.ttf` (`size = 38`, `spacing = 2`) giúp đồng bộ phong cách pixel retro.
 
@@ -259,7 +259,7 @@ Khi một khối chạm đáy trong `Game::LockBlock()`:
 
 - Sảnh chờ chọn Easy/Normal/Hard bằng chuột hoặc `←`/`→`/`1`/`2`/`3`; bấm `START`/`Enter` để bắt đầu, `MENU`/`F2` để trở về sảnh chờ. Tốc độ khởi đầu lần lượt `0.7/0.5/0.3s` mỗi hàng.
 - `Game` đếm số hàng xóa; cứ 10 hàng tăng một Level. Nhịp rơi = `max(0.08, base * 0.85^(Level-1))` giây/hàng. Chơi lại giữ độ khó, đặt lại số hàng.
-- Nút `SOUND` hoặc `M`/`F3` dùng `SetMasterVolume` để bật/tắt toàn bộ âm thanh ở sảnh chờ hoặc trong ván.
+- Nút `SOUND` tại sảnh chờ, icon loa trong menu Pause hoặc `M`/`F3` dùng `SetMasterVolume` để bật/tắt toàn bộ âm thanh. Icon Shake bật/tắt rung hình ngắn sau Hard Drop hoặc xóa hàng; đây là hiệu ứng hình ảnh, không phải rung thiết bị.
 - `ScoreStore` lưu Top 10 ván điểm dương vào `data/highscores.txt` khi Game Over. File gồm điểm, số hàng, mã độ khó và thời điểm. Trong ván chỉ có vương miện và điểm cao; màn `HIGHSCORES` ở menu hiển thị Top 10 và có nút quay lại. File dữ liệu người chơi được bỏ qua bởi Git.
 - **Quản lý tài nguyên (RAII):** Khởi tạo và thu hồi tài nguyên âm thanh Raylib gắn trực tiếp với constructor `Game()` và destructor `~Game()`.
 

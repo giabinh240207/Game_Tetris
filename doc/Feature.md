@@ -26,12 +26,12 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 | **Trải nghiệm** | Sảnh chờ và hướng dẫn phím | ✅ Đã có | `DrawStartMenu()` trong `src/main.cpp`; `Enter` bắt đầu ván |
 | **Trải nghiệm** | Hiệu ứng khi xóa hàng | ✅ Đã có | Chớp sáng tại hàng xóa và hiện điểm cộng trong `Game::Draw()` |
 | **Extended** | Âm thanh (nhạc nền + hiệu ứng xoay/xóa hàng) | 🟢 Đã làm ~80% | `Sounds/music.mp3`, `rotate.mp3`, `clear.mp3` trong `Game` |
-| **Extended** | Tạm dừng/Tiếp tục (`P` hoặc `F1`) | ✅ Đã có | `Game::HandleInput()` dừng điều khiển và nhạc; `main.cpp` dừng nhịp rơi, hiện `PAUSED` |
+| **Extended** | Tạm dừng/Tiếp tục (`Esc`, `P` hoặc `F1`) | ✅ Đã có | `main.cpp` mở menu Pause bằng icon; `Game` dừng điều khiển và nhạc, nhịp rơi được đặt lại |
 | **Gameplay** | Ghost Piece, Hold, wall kick và giữ phím | ✅ Đã có trên nhánh `codex/ghost-hold-wall-kick-repeat` | `Game::Draw()`, `HoldBlock()`, `RotateBlock()`, `HandleInput()` |
 | **Extended** | Chọn độ khó trong Menu | ✅ Có trên nhánh `codex/difficulty-level-scores` | Bấm chuột vào Easy/Normal/Hard rồi `START`; phím mũi tên/số và `Enter` vẫn dùng được |
 | **Extended** | Level tăng tốc | ✅ Có trên nhánh `codex/difficulty-level-scores` | Mỗi 10 hàng xóa tăng Level; nhịp rơi nhân `0.85`, sàn `0.08s` |
 | **Extended** | High Score & Bảng xếp hạng | ✅ Có trên nhánh `codex/difficulty-level-scores` | Trong ván hiện vương miện + điểm cao; Top 10 xem từ nút `HIGHSCORES` ở menu |
-| **Extended** | Bật/tắt tiếng | ✅ Có trên nhánh `codex/difficulty-level-scores` | Nút `SOUND` hoặc `M`/`F3` đổi `SetMasterVolume(0/1)` ở menu và trong ván |
+| **Extended** | Bật/tắt tiếng | ✅ Có trên nhánh `codex/difficulty-level-scores` | Nút ở sảnh chờ/menu Pause hoặc `M`/`F3` đổi `SetMasterVolume(0/1)` |
 | **Extended** | Chơi với máy (AI — 2 màn hình song song) | ⬜ Chưa triển khai | Cần chuẩn hóa tọa độ vẽ lưới trước khi nhân bản `Game` |
 | **Extended** | Đổi hình dạng/màu khối theo điểm, Theme, Particle | ⬜ Chưa triển khai | Đã có chớp sáng khi xóa hàng; chưa có đổi màu theo mốc điểm hoặc hệ Particle |
 | **Extended** | Chế độ nhiều người chơi (Multiplayer) | ⬜ Chưa triển khai | Giai đoạn cuối sau khi ổn định Core & AI |
@@ -120,9 +120,9 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 | `↑` | `↑` hoặc `W` | Xoay khối (`RotateBlock()`) | ✅ Đã có |
 | `C` hoặc `Shift` | `C` hoặc `Shift` | Cất/đổi khối trong Hold, một lần mỗi khối | ✅ Đã có |
 | `Space` | `Space` | Thả khối xuống vị trí thấp nhất, khóa ngay và cộng `+2` điểm/hàng rơi | ✅ Đã có |
-| *(Bổ sung)* | `P` hoặc `F1` | Tạm dừng / tiếp tục, kể cả nhạc nền | ✅ Đã có |
+| *(Bổ sung)* | `Esc`, `P` hoặc `F1` | Mở/đóng menu Pause, tạm dừng / tiếp tục cả nhạc nền | ✅ Đã có |
 | *(Bổ sung)* | `Enter` | Chơi lại khi `gameOver == true` (`Reset()`) | ✅ Đã có |
-| *(Bổ sung)* | `Esc` | Đóng cửa sổ game theo mặc định của Raylib | ✅ Đã có |
+| *(Bổ sung)* | `Esc` tại sảnh chờ | Thoát game; trên bảng điểm trở về sảnh chờ | ✅ Đã có |
 
 - Giữ trái/phải sẽ di chuyển ngay, chờ `0.17s` rồi lặp mỗi `0.045s`; giữ xuống lặp mỗi `0.045s`. Tạm dừng hoặc đổi Hold đặt lại nhịp phím. Ghost Piece hiện viền trắng mờ ở vị trí đáp, không xuất hiện khi Game Over.
 
@@ -161,9 +161,9 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
 
 ### 3.3. Sảnh chờ & Tạm dừng / Tiếp tục (`Pause / Resume`)
 
-- **Đã có Pause/Resume:** `P` hoặc `F1` đổi cờ `Game::paused`; khi tạm dừng, game không nhận phím điều khiển và không gọi `MoveBlockDown()`, nhạc nền tạm dừng, giao diện hiện `PAUSED`. Bộ đếm rơi được đặt lại khi tạm dừng hoặc tiếp tục.
+- **Đã có Pause/Resume:** `Esc`/`P`/`F1` đổi cờ `Game::paused`; khi tạm dừng, game không nhận phím điều khiển và không gọi `MoveBlockDown()`, nhạc nền tạm dừng, bộ đếm rơi được đặt lại. Menu Pause có icon Play, Retry, Sound, Shake và Menu. Sound/Shake hiện gạch chéo khi tắt. Shake là rung hình ngắn sau Hard Drop hoặc xóa hàng, không phải rung thiết bị.
 - **Đã có sảnh chờ:** mở game thấy tên game, hướng dẫn phím; nhấn `Enter` để bắt đầu. Nhạc nền tạm dừng khi ở sảnh chờ.
-- **Đã có chọn độ khó:** bấm chuột vào ba ô và nút `START`, hoặc dùng `←`/`→`, `1`/`2`/`3`, `Enter`. Nút `MENU` hoặc `F2` trở về sảnh chờ. Chưa có màn hình chọn chế độ chơi.
+- **Đã có chọn độ khó:** bấm chuột vào ba ô và nút `START`, hoặc dùng `←`/`→`, `1`/`2`/`3`, `Enter`. Icon Menu trong Pause hoặc `F2` trở về sảnh chờ. Trong lúc chơi không hiện nút Retry/Sound; khi Game Over menu icon hiện lại. Chưa có màn hình chọn chế độ chơi.
 
 ### 3.4. Chế độ chơi & Độ khó (`Dễ / Trung bình / Khó`)
 
@@ -198,7 +198,7 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
 - **Đổi giao diện (Theme) theo màn / điểm:**
   - Tách bảng màu trong `src/colors.cpp` thành `Theme` (Neon, Pastel, Retro Classic) thay vì `const Color` toàn cục để chuyển theme tức thì khi lên cấp.
 - **Hiệu ứng Particle (khuyến khích trong đồ án SS004):**
-  - Đã có chớp sáng hàng xóa và điểm cộng nổi ngắn. Nếu muốn mở rộng, tạo struct/class `Particle` cho hạt vỡ màu sắc hoặc rung nhẹ màn hình khi xóa 4 hàng (Tetris).
+  - Đã có chớp sáng hàng xóa, điểm cộng nổi ngắn và rung hình ngắn có thể bật/tắt sau Hard Drop hoặc xóa hàng. Nếu muốn mở rộng, tạo struct/class `Particle` cho hạt vỡ màu sắc.
 
 ### 3.8. Chế độ nhiều người chơi (`Multiplayer`)
 

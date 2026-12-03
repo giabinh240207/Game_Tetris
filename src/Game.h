@@ -26,6 +26,7 @@ class Game{
         int GetLinesCleared() const { return linesCleared; }
         int GetLevel() const { return 1 + linesCleared / 10; }
         double GetDropInterval() const;
+        Vector2 GetShakeOffset() const;
         bool gameOver = false;
         bool paused = false;
         bool holdActivated = false;
@@ -57,4 +58,6 @@ class Game{
         vector<int> clearEffectRows;
         double clearEffectStartTime = -1.0;
         int clearEffectPoints = 0;
+        double impactStartTime = -1.0;
+        float impactStrength = 0.0f;
 };

@@ -233,15 +233,15 @@ cd Game_Tetris
 | `↑` hoặc `W` | Xoay khối theo chiều kim đồng hồ |
 | `C` hoặc `Shift` | Cất/đổi khối trong ô Hold, tối đa một lần trước khi khối hiện tại khóa |
 | `Space` | Thả khối xuống ngay (**Hard Drop**, `+2` điểm mỗi hàng rơi) |
-| `P` hoặc `F1` | Tạm dừng / tiếp tục; `F1` tiện dùng khi đang bật gõ tiếng Việt |
+| `Esc`, `P` hoặc `F1` | Mở/đóng menu tạm dừng khi đang chơi; `F1` tiện dùng khi đang bật gõ tiếng Việt |
 | `M` hoặc `F3` | Bật/tắt toàn bộ âm thanh, kể cả ở sảnh chờ và khi tạm dừng; `F3` dùng được khi bộ gõ chặn phím chữ |
 | `F2` | Trở về sảnh chờ để chọn lại độ khó; ván đang chơi sẽ kết thúc mà không lưu điểm |
 | `Enter` | Bắt đầu từ sảnh chờ hoặc chơi lại khi **GAME OVER** |
-| `ESC` | Thoát trò chơi |
+| `Esc` | Trong ván: mở/đóng menu Pause; ở bảng điểm: về sảnh chờ; tại sảnh chờ: thoát game |
 
 Khi UniKey/EVKey ở chế độ **V**, hãy ưu tiên phím mũi tên, `Space`, `F1`, `Enter` và `Esc`. Các phím chữ `W/A/S/D/P` vẫn dùng được khi bộ gõ không chặn phím; có thể chuyển sang **E** nếu muốn dùng chúng. Có thể dùng `Shift` để Hold khi bộ gõ chặn phím `C`. Ô Hold bên phải ban đầu hiện `EMPTY`; bấm `C`/`Shift` để cất khối đang rơi, khối trong ô `Next` sẽ vào bàn. Sau đó ô Hold hiện `USED - DROP FIRST`; thả khối hiện tại bằng `Space` hoặc để nó chạm đáy thì Hold mới hiện `READY` và dùng tiếp được. Viền trắng mờ trên bảng là vị trí Ghost Piece.
 
-Ở sảnh chờ, bấm chuột vào ô Easy/Normal/Hard rồi bấm `START`; có thể dùng `←`/`→` hoặc số `1`/`2`/`3` và `Enter`. Bấm `HIGHSCORES` để xem Top 10, rồi `BACK TO MENU` (hoặc `F2`/`Backspace`) để quay lại. Trong ván, bấm nút `SOUND` để tắt tiếng, `MENU` để chọn lại độ khó. Khi Game Over, bấm `RETRY` để chơi lại cùng độ khó. Điểm của ván chỉ được ghi khi Game Over và lớn hơn 0; bảng lưu Top 10 theo điểm, gồm điểm, số hàng, độ khó và thời điểm. Cần chạy game từ thư mục gốc dự án để đọc font/âm thanh và lưu tại `data/highscores.txt`.
+Ở sảnh chờ, bấm chuột vào ô Easy/Normal/Hard rồi bấm `START`; có thể dùng `←`/`→` hoặc số `1`/`2`/`3` và `Enter`. Bấm `HIGHSCORES` để xem Top 10, rồi `BACK TO MENU` (hoặc `F2`/`Backspace`) để quay lại. Trong lúc chơi không có nút Retry/Sound. Bấm `Esc`/`P`/`F1` để mở menu Pause với năm icon: Play tiếp tục, mũi tên tròn chơi lại cùng độ khó, loa bật/tắt tiếng (gạch chéo khi tắt), màn hình bật/tắt rung hình khi Hard Drop hoặc xóa hàng (gạch chéo khi tắt), và ba gạch về sảnh chờ. Khi Game Over, menu này hiện lại để chơi lại hoặc về sảnh. `M`/`F3` vẫn bật/tắt tiếng bằng bàn phím. Điểm của ván chỉ được ghi khi Game Over và lớn hơn 0; bảng lưu Top 10 theo điểm, gồm điểm, số hàng, độ khó và thời điểm. Cần chạy game từ thư mục gốc dự án để đọc font/âm thanh và lưu tại `data/highscores.txt`.
 
 ### 5.4. Cách tính điểm (`Game::UpdateScore()`)
 
