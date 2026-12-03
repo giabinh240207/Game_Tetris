@@ -37,6 +37,12 @@ Game::Game()
     popupSound = LoadSound("Sounds/menu_popup.ogg");
     lightningSound = LoadSound("Sounds/hard_drop_lightning.wav");
     landSound = LoadSound("Sounds/block_land.wav");
+    tutorialMoveSound = LoadSound("Sounds/tutorial_move.wav");
+    tutorialRotateSound = LoadSound("Sounds/tutorial_rotate.wav");
+    tutorialDropSound = LoadSound("Sounds/tutorial_drop.wav");
+    tutorialClearSound = LoadSound("Sounds/tutorial_clear.wav");
+    tutorialRewardSound = LoadSound("Sounds/tutorial_reward.wav");
+    tutorialHoldSound = LoadSound("Sounds/tutorial_hold.wav");
     Image sheet = LoadImage("Effects/block_lightning_sprite_sheet.png");
     if (sheet.data)
     {
@@ -55,12 +61,19 @@ Game::~Game(){
     UnloadSound(popupSound);
     UnloadSound(lightningSound);
     UnloadSound(landSound);
+    UnloadSound(tutorialMoveSound);
+    UnloadSound(tutorialRotateSound);
+    UnloadSound(tutorialDropSound);
+    UnloadSound(tutorialClearSound);
+    UnloadSound(tutorialRewardSound);
+    UnloadSound(tutorialHoldSound);
     if (lightningTexture.id != 0) UnloadTexture(lightningTexture);
     CloseAudioDevice();
 }
 
 void Game::StartNewGame(Difficulty selected)
 {
+    tutorialMode = false;
     previewMode = false;
     previewBlockHidden = false;
     difficulty = selected;
@@ -70,12 +83,49 @@ void Game::StartNewGame(Difficulty selected)
 
 void Game::StartPreviewMode()
 {
+    tutorialMode = false;
     Reset();
     gameOver = false;
     previewMode = true;
     previewBlockHidden = false;
     previewBlockIndex = 0;
     currentBlock = GetAllBlocks()[previewBlockIndex];
+}
+
+void Game::PrepareTutorial(int lesson, bool continuation)
+{
+    int previousScore = continuation ? score : 0;
+    int previousLines = continuation ? linesCleared : 0;
+    int previousCombo = continuation ? combo : -1;
+    bool previousBackToBack = continuation && backToBack;
+    Reset();
+    tutorialMode = true;
+    previewMode = false;
+    previewBlockHidden = false;
+    difficulty = Difficulty::Easy;
+    score = previousScore;
+    linesCleared = previousLines;
+    combo = previousCombo;
+    backToBack = previousBackToBack;
+    gameOver = false;
+    nextBlock = OBlock();
+    if (lesson == 0) {
+        currentBlock = TBlock();
+    } else if (lesson == 1) {
+        currentBlock = TBlock();
+        currentBlock.Move(17, 0);
+        for (int col = 0; col < 10; ++col)
+            if (col != 4) grid.grid[19][col] = 2;
+        grid.grid[17][3] = 2;
+    } else {
+        currentBlock = IBlock();
+        currentBlock.Rotate();
+        currentBlock.Move(0, -1);
+        int firstRow = lesson == 3 ? 16 : 19;
+        for (int row = firstRow; row < 20; ++row)
+            for (int col = 0; col < 10; ++col)
+                if (col != 4) grid.grid[row][col] = 2;
+    }
 }
 
 void Game::AdvancePreviewBlock()
@@ -107,6 +157,12 @@ void Game::SetSettings(const Settings& value)
     SetSoundVolume(popupSound, settings.effects ? 0.55f : 0.0f);
     SetSoundVolume(lightningSound, settings.effects ? 0.75f : 0.0f);
     SetSoundVolume(landSound, settings.effects ? 0.7f : 0.0f);
+    SetSoundVolume(tutorialMoveSound, settings.effects ? 0.65f : 0.0f);
+    SetSoundVolume(tutorialRotateSound, settings.effects ? 0.65f : 0.0f);
+    SetSoundVolume(tutorialDropSound, settings.effects ? 0.65f : 0.0f);
+    SetSoundVolume(tutorialClearSound, settings.effects ? 0.65f : 0.0f);
+    SetSoundVolume(tutorialRewardSound, settings.effects ? 0.65f : 0.0f);
+    SetSoundVolume(tutorialHoldSound, settings.effects ? 0.65f : 0.0f);
     SetMusicVolume(music, settings.music ? 0.55f : 0.0f);
 }
 
@@ -239,14 +295,14 @@ void Game::Draw()
     }
     EndScissorMode(); // hàm End của niêm phng 
 
-    if (!previewMode)
+    if (!previewMode && !tutorialMode)
     {
         if(nextBlock.id==3) nextBlock.Draw(255,290);
         else if(nextBlock.id==4) nextBlock.Draw(255,280);
         else nextBlock.Draw(270,270);
     }
 
-    if (hasHold && !previewMode)
+    if (hasHold && !previewMode && !tutorialMode)
     {
         Block preview = heldBlock;
         int previewX = preview.id == 3 ? 445 : preview.id == 4 ? 445 : 460;
@@ -260,8 +316,10 @@ void Game::Draw()
         if (elapsed < CLEAR_SCORE_SECONDS)
         {
             string bonus = "+" + to_string(clearEffectPoints);
-            DrawText(bonus.c_str(), 350, 480, 28, WHITE);
-            if (!clearEffectLabel.empty()) DrawText(clearEffectLabel.c_str(), 320, 510, 19, GOLD);
+            DrawText(bonus.c_str(), tutorialMode ? 370 : 350, tutorialMode ? 444 : 480, 28, WHITE);
+            if (!clearEffectLabel.empty()) DrawText(clearEffectLabel.c_str(),
+                                                   tutorialMode ? 350 : 320,
+                                                   tutorialMode ? 472 : 510, 19, GOLD);
         }
         else
         {
@@ -339,6 +397,7 @@ bool Game::HoldBlock()
     if (!BlockFits()) gameOver = true;
     lockStartTime = -1.0; lockResets = 0;
     lastActionWasRotation = false;
+    if (tutorialMode && settings.effects) PlaySound(tutorialHoldSound);
     return true;
 }
 
@@ -351,7 +410,7 @@ void Game::MoveBlockLeft()
         {
             currentBlock.Move(0, 1);
         }
-        else { lastActionWasRotation = false; OnSuccessfulMove(); }
+        else { lastActionWasRotation = false; OnSuccessfulMove(); if (tutorialMode && settings.effects) PlaySound(tutorialMoveSound); }
     }
 }
 void Game::MoveBlockRight()
@@ -363,7 +422,7 @@ void Game::MoveBlockRight()
         {
             currentBlock.Move(0, -1);
         }
-        else { lastActionWasRotation = false; OnSuccessfulMove(); }
+        else { lastActionWasRotation = false; OnSuccessfulMove(); if (tutorialMode && settings.effects) PlaySound(tutorialMoveSound); }
     }
 }
 bool Game::MoveBlockDown()
@@ -442,11 +501,12 @@ void Game::HardDrop()
     impactColor = GetCellColors()[droppedBlockId];
     if (settings.effects)
     {
+        if (tutorialMode) PlaySound(tutorialDropSound);
         if (rowsDropped > 0) PlaySound(lightningSound);
         PlaySound(landSound);
     }
     if (previewMode) previewBlockHidden = true;
-    else LockBlock(true);
+    else { LockBlock(true); if (tutorialMode) previewBlockHidden = true; }
 }
 
 bool Game::IsBlockOutSide(){
@@ -495,7 +555,7 @@ void Game::RotateBlock(bool clockwise){
         {
             Position kick = kicks[test];
             currentBlock.Move(kick.row, kick.col);
-            if (BlockFits()) { lastActionWasRotation = true; if (settings.effects) PlaySound(rotateSound); OnSuccessfulMove(); return; }
+            if (BlockFits()) { lastActionWasRotation = true; if (settings.effects) PlaySound(tutorialMode ? tutorialRotateSound : rotateSound); OnSuccessfulMove(); return; }
             currentBlock.Move(-kick.row, -kick.col);
         }
         if (clockwise) currentBlock.UndoRotation(); else currentBlock.Rotate();
@@ -539,7 +599,7 @@ void Game::LockBlock(bool hardDropped){
         clearEffectRows = clearedRows;
         clearEffectPoints = score - previousScore;
         clearEffectStartTime = GetTime();
-        if (settings.effects) PlaySound(clearSound);
+        if (settings.effects) PlaySound(tutorialMode ? tutorialClearSound : clearSound);
     } else if (tSpin) {
         clearEffectRows.clear();
         clearEffectPoints = score - previousScore;
@@ -630,6 +690,7 @@ void Game::AwardLockScore(int cleared, bool tSpin)
         backToBack = difficult;
     } else combo = -1;
     score += base + bonus;
+    if (tutorialMode && (cleared > 0 || tSpin) && settings.effects) PlaySound(tutorialRewardSound);
     clearEffectLabel.clear();
     if (tSpin) clearEffectLabel = "T-SPIN";
     else if (cleared == 4) clearEffectLabel = "TETRIS";

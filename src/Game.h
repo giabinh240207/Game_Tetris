@@ -24,6 +24,9 @@ class Game{
         void MoveBlockRight();
         bool MoveBlockDown();
         void HardDrop();
+        void RotateBlock(bool clockwise = true);
+        void PrepareTutorial(int lesson, bool continuation = false);
+        bool InTutorial() const { return tutorialMode; }
         bool HoldBlock();
         bool HasHeldBlock() const { return hasHold; }
         bool CanHoldBlock() const { return canHold && !paused && !gameOver; }
@@ -49,7 +52,6 @@ class Game{
 
 
     private: 
-        void RotateBlock(bool clockwise = true);
         bool IsTSpin() const;
         void AwardLockScore(int cleared, bool tSpin);
         bool IsBlockOutSide();
@@ -75,6 +77,13 @@ class Game{
         Sound popupSound;
         Sound lightningSound;
         Sound landSound;
+        Sound tutorialMoveSound;
+        Sound tutorialRotateSound;
+        Sound tutorialDropSound;
+        Sound tutorialClearSound;
+        Sound tutorialRewardSound;
+        Sound tutorialHoldSound;
+        bool tutorialMode = false;
         double lockStartTime = -1.0;
         int lockResets = 0;
         bool lockTimerPaused = false;
