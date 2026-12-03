@@ -210,7 +210,7 @@ void Game::Draw()
         if (elapsed >= 0.0 && elapsed < 0.24)
         {
             float fade = static_cast<float>(1.0 - elapsed / 0.24);
-            Color flash = elapsed < 0.08 ? WHITE : elapsed < 0.16 ? SKYBLUE : ORANGE;
+            Color flash = elapsed < 0.07 ? ColorBrightness(impactColor, 0.5f) : impactColor;
             for (Position tile : impactCells)
             {
                 if (tile.row < 0 || tile.row >= 20 || tile.col < 0 || tile.col >= 10) continue;
@@ -219,9 +219,9 @@ void Game::Draw()
                 float size = float(grid.getCellSize());
                 DrawRectangleRec({x, y, size - 1, size - 1}, Fade(flash, 0.48f * fade));
                 DrawRectangleLinesEx({x + 1, y + 1, size - 3, size - 3}, 3,
-                                     Fade(WHITE, fade));
+                                     Fade(impactColor, fade));
                 DrawLineEx({x + size * 0.15f, y - 5}, {x + size * 0.55f, y + size * 0.3f},
-                           3, Fade(WHITE, fade));
+                           3, Fade(impactColor, fade));
                 DrawLineEx({x + size * 0.55f, y + size * 0.3f},
                            {x + size * 0.4f, y + size + 5}, 3, Fade(flash, fade));
             }
@@ -424,8 +424,9 @@ void Game::HardDrop()
     impactStartTime = GetTime();
     impactStrength = 3.0f;
     impactCells = currentBlock.GetCellPosition();
+    impactColor = GetCellColors()[droppedBlockId];
     if (previewMode) previewBlockHidden = true;
-    else LockBlock();
+    else LockBlock(true);
 }
 
 bool Game::IsBlockOutSide(){
@@ -467,9 +468,16 @@ void Game::RotateBlock(){
     }
 }
 
-void Game::LockBlock(){
+void Game::LockBlock(bool hardDropped){
     lockStartTime = -1.0; lockResets = 0;
     vector<Position> tiles = currentBlock.GetCellPosition();
+    if (!hardDropped)
+    {
+        impactStartTime = GetTime();
+        impactStrength = 1.5f;
+        impactCells = tiles;
+        impactColor = GetCellColors()[currentBlock.id];
+    }
     for (Position item : tiles)
         if (item.row < 0)
         {
@@ -484,6 +492,7 @@ void Game::LockBlock(){
     if(LineClear>0){
         impactStartTime = GetTime();
         impactStrength = static_cast<float>(4 + 2 * LineClear);
+        impactColor = GetCellColors()[currentBlock.id];
         impactCells.clear();
         for (int row : clearedRows)
             for (int col = 0; col < 10; ++col)

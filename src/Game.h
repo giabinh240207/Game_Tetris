@@ -61,7 +61,7 @@ class Game{
         int repeatDirection = 0;
         double nextHorizontalRepeat = 0.0;
         double nextSoftDropRepeat = 0.0;
-        void LockBlock();
+        void LockBlock(bool hardDropped = false);
         bool BlockFits();
         bool BlockFits(Block block);
         void Reset();
@@ -81,6 +81,7 @@ class Game{
         double impactStartTime = -1.0;
         float impactStrength = 0.0f;
         vector<Position> impactCells;
+        Color impactColor = WHITE;
         Texture2D lightningTexture = {};
         LightningColorMode lightningColorMode = LightningColorMode::Block;
         bool previewMode = false;
