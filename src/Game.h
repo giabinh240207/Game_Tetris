@@ -33,4 +33,7 @@ class Game{
         void UpdateScore(int LineClear, int moveBlockDown); // Cập nhật điểm khi có số dòng bị xoá và số khối block khi rơi xuống 
         Sound rotateSound;
         Sound clearSound;
+        vector<int> clearEffectRows;
+        double clearEffectStartTime = -1.0;
+        int clearEffectPoints = 0;
 };
