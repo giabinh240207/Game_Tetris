@@ -21,9 +21,10 @@ constexpr Rectangle OVERLAY_SOUND = {290, 260, 90, 90};
 constexpr Rectangle OVERLAY_SHAKE = {405, 260, 90, 90};
 constexpr Rectangle OVERLAY_HOME = {520, 260, 90, 90};
 constexpr Rectangle GAME_FX = {510, 340, 180, 38};
-constexpr Rectangle PREVIEW_DROP = {340, 250, 320, 55};
-constexpr Rectangle PREVIEW_COLOR = {340, 320, 320, 55};
-constexpr Rectangle PREVIEW_MENU = {340, 390, 320, 55};
+constexpr Rectangle PREVIEW_DROP = {340, 235, 320, 55};
+constexpr Rectangle PREVIEW_AUTO = {340, 300, 320, 55};
+constexpr Rectangle PREVIEW_COLOR = {340, 365, 320, 55};
+constexpr Rectangle PREVIEW_MENU = {340, 430, 320, 55};
 
 enum class OverlayAction { None, Resume, Restart, Sound, Shake, Home };
 
@@ -237,7 +238,7 @@ void DrawStartMenu(Font font, Difficulty selected, bool muted)
     DrawFittedText(font, "ESC - EXIT", {205, 531, 290, 30}, 20, WHITE);
 }
 
-void DrawFxPreviewScreen(Font font, Game& game, bool shakeEnabled)
+void DrawFxPreviewScreen(Font font, Game& game, bool shakeEnabled, bool autoDrop)
 {
     ClearBackground(darkBlue);
     Vector2 shake = shakeEnabled ? game.GetShakeOffset() : Vector2{0, 0};
@@ -258,6 +259,9 @@ void DrawFxPreviewScreen(Font font, Game& game, bool shakeEnabled)
     DrawButton(PREVIEW_DROP, lightBlue);
     DrawFittedText(font, game.PreviewBlockHidden() ? "DROPPING..." : "DROP / SPACE",
                    PREVIEW_DROP, 29, game.PreviewBlockHidden() ? LIGHTGRAY : WHITE);
+    DrawButton(PREVIEW_AUTO, autoDrop ? GREEN : lightBlue);
+    DrawFittedText(font, autoDrop ? "AUTO DROP: ON" : "AUTO DROP: OFF",
+                   PREVIEW_AUTO, 27, WHITE);
     DrawButton(PREVIEW_COLOR, lightBlue);
     const char* tintName = game.GetLightningColorMode() == LightningColorMode::Block ? "BLOCK" :
                            game.GetLightningColorMode() == LightningColorMode::White ? "WHITE" : "GRAY";
@@ -265,8 +269,8 @@ void DrawFxPreviewScreen(Font font, Game& game, bool shakeEnabled)
                    PREVIEW_COLOR, 27, WHITE);
     DrawButton(PREVIEW_MENU, lightBlue);
     DrawFittedText(font, "BACK TO MENU", PREVIEW_MENU, 27, WHITE);
-    DrawFittedText(font, "CLICK OR PRESS SPACE TO DROP", {325, 478, 355, 45}, 21, WHITE);
-    DrawFittedText(font, "F4: COLOR     ESC: MENU", {325, 520, 355, 42}, 21, LIGHTGRAY);
+    DrawFittedText(font, "HOLD SPACE FOR REPEATED DROPS", {325, 508, 355, 37}, 19, WHITE);
+    DrawFittedText(font, "F4: COLOR     ESC: MENU", {325, 543, 355, 37}, 19, LIGHTGRAY);
 }
 
 int main()
@@ -281,6 +285,8 @@ int main()
     bool showScores = false;
     bool fxPreview = false;
     double previewNextAt = -1.0;
+    double previewAutoAt = 0.0;
+    bool previewAutoDrop = false;
     bool muted = false;
     bool shakeEnabled = true;
     bool saveFailed = false;
@@ -329,9 +335,11 @@ int main()
                 fxPreview = true;
                 inMenu = false;
                 previewNextAt = -1.0;
+                previewAutoAt = GetTime();
+                previewAutoDrop = false;
                 PauseMusicStream(game.music);
                 BeginDrawing();
-                DrawFxPreviewScreen(font, game, shakeEnabled);
+                DrawFxPreviewScreen(font, game, shakeEnabled, previewAutoDrop);
                 EndDrawing();
                 continue;
             }
@@ -368,16 +376,28 @@ int main()
             }
             if (IsKeyPressed(KEY_F4) || (clicked && CheckCollisionPointRec(mouse, PREVIEW_COLOR)))
                 game.CycleLightningColorMode();
-            if (!game.PreviewBlockHidden() &&
-                (IsKeyPressed(KEY_SPACE) || (clicked && CheckCollisionPointRec(mouse, PREVIEW_DROP))))
+            double now = GetTime();
+            if (clicked && CheckCollisionPointRec(mouse, PREVIEW_AUTO))
+            {
+                previewAutoDrop = !previewAutoDrop;
+                previewAutoAt = now + 0.15;
+            }
+            if (game.PreviewBlockHidden() && now >= previewNextAt)
+            {
+                game.AdvancePreviewBlock();
+                previewAutoAt = now + 0.28;
+            }
+            bool manualDrop = IsKeyPressed(KEY_SPACE) ||
+                              (clicked && CheckCollisionPointRec(mouse, PREVIEW_DROP));
+            bool repeatedDrop = (previewAutoDrop || IsKeyDown(KEY_SPACE)) && now >= previewAutoAt;
+            if (!game.PreviewBlockHidden() && (manualDrop || repeatedDrop))
             {
                 game.HardDrop();
-                previewNextAt = GetTime() + 0.65;
+                previewNextAt = now + 0.45;
+                previewAutoAt = previewNextAt + 0.28;
             }
-            if (game.PreviewBlockHidden() && GetTime() >= previewNextAt)
-                game.AdvancePreviewBlock();
             BeginDrawing();
-            DrawFxPreviewScreen(font, game, shakeEnabled);
+            DrawFxPreviewScreen(font, game, shakeEnabled, previewAutoDrop);
             EndDrawing();
             continue;
         }
