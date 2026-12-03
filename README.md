@@ -31,7 +31,7 @@
 - **Gameplay mở rộng:** Ghost Piece báo vị trí đáp, Hold bằng `C` hoặc `Shift` (một lần mỗi khối), xoay sát tường bằng wall kick, giữ phím để di chuyển/rơi liên tục.
 - **Phản hồi xóa hàng:** hàng vừa xóa chớp sáng ngắn và hiện số điểm nhận được.
 - **Độ khó và Level:** bấm chuột chọn `EASY / NORMAL / HARD` ở sảnh chờ hoặc dùng phím; mỗi 10 hàng xóa tăng một Level và tăng tốc rơi.
-- **Điểm cao:** tự lưu 10 ván điểm cao nhất vào `data/highscores.txt` khi Game Over; hiển thị Best và 6 vị trí đầu trên màn chơi.
+- **Điểm cao:** tự lưu 10 ván điểm cao nhất vào `data/highscores.txt` khi Game Over. Trong ván chỉ hiện biểu tượng vương miện và điểm cao; chọn `HIGHSCORES` ở menu để xem Top 10.
 - **Âm thanh:** bấm nút `SOUND` hoặc nhấn `M`/`F3` để bật/tắt toàn bộ nhạc và hiệu ứng âm thanh.
 
 ### Định hướng mở rộng tiếp theo
@@ -241,7 +241,7 @@ cd Game_Tetris
 
 Khi UniKey/EVKey ở chế độ **V**, hãy ưu tiên phím mũi tên, `Space`, `F1`, `Enter` và `Esc`. Các phím chữ `W/A/S/D/P` vẫn dùng được khi bộ gõ không chặn phím; có thể chuyển sang **E** nếu muốn dùng chúng. Có thể dùng `Shift` để Hold khi bộ gõ chặn phím `C`. Ô Hold bên phải ban đầu hiện `EMPTY`; bấm `C`/`Shift` để cất khối đang rơi, khối trong ô `Next` sẽ vào bàn. Sau đó ô Hold hiện `USED - DROP FIRST`; thả khối hiện tại bằng `Space` hoặc để nó chạm đáy thì Hold mới hiện `READY` và dùng tiếp được. Viền trắng mờ trên bảng là vị trí Ghost Piece.
 
-Ở sảnh chờ, bấm chuột vào ô Easy/Normal/Hard rồi bấm `START`; có thể dùng `←`/`→` hoặc số `1`/`2`/`3` và `Enter`. Trong ván, bấm nút `SOUND` để tắt tiếng, `MENU` để chọn lại độ khó. Khi Game Over, bấm `RETRY` để chơi lại cùng độ khó. Điểm của ván chỉ được ghi khi Game Over và lớn hơn 0; bảng lưu Top 10 theo điểm, gồm điểm, số hàng, độ khó và thời điểm. Cần chạy game từ thư mục gốc dự án để đọc font/âm thanh và lưu tại `data/highscores.txt`.
+Ở sảnh chờ, bấm chuột vào ô Easy/Normal/Hard rồi bấm `START`; có thể dùng `←`/`→` hoặc số `1`/`2`/`3` và `Enter`. Bấm `HIGHSCORES` để xem Top 10, rồi `BACK TO MENU` (hoặc `F2`/`Backspace`) để quay lại. Trong ván, bấm nút `SOUND` để tắt tiếng, `MENU` để chọn lại độ khó. Khi Game Over, bấm `RETRY` để chơi lại cùng độ khó. Điểm của ván chỉ được ghi khi Game Over và lớn hơn 0; bảng lưu Top 10 theo điểm, gồm điểm, số hàng, độ khó và thời điểm. Cần chạy game từ thư mục gốc dự án để đọc font/âm thanh và lưu tại `data/highscores.txt`.
 
 ### 5.4. Cách tính điểm (`Game::UpdateScore()`)
 

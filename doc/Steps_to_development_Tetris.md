@@ -260,7 +260,7 @@ Khi một khối chạm đáy trong `Game::LockBlock()`:
 - Sảnh chờ chọn Easy/Normal/Hard bằng chuột hoặc `←`/`→`/`1`/`2`/`3`; bấm `START`/`Enter` để bắt đầu, `MENU`/`F2` để trở về sảnh chờ. Tốc độ khởi đầu lần lượt `0.7/0.5/0.3s` mỗi hàng.
 - `Game` đếm số hàng xóa; cứ 10 hàng tăng một Level. Nhịp rơi = `max(0.08, base * 0.85^(Level-1))` giây/hàng. Chơi lại giữ độ khó, đặt lại số hàng.
 - Nút `SOUND` hoặc `M`/`F3` dùng `SetMasterVolume` để bật/tắt toàn bộ âm thanh ở sảnh chờ hoặc trong ván.
-- `ScoreStore` lưu Top 10 ván điểm dương vào `data/highscores.txt` khi Game Over. File gồm điểm, số hàng, mã độ khó và thời điểm; bảng trên màn hiển thị Top 6. File dữ liệu người chơi được bỏ qua bởi Git.
+- `ScoreStore` lưu Top 10 ván điểm dương vào `data/highscores.txt` khi Game Over. File gồm điểm, số hàng, mã độ khó và thời điểm. Trong ván chỉ có vương miện và điểm cao; màn `HIGHSCORES` ở menu hiển thị Top 10 và có nút quay lại. File dữ liệu người chơi được bỏ qua bởi Git.
 - **Quản lý tài nguyên (RAII):** Khởi tạo và thu hồi tài nguyên âm thanh Raylib gắn trực tiếp với constructor `Game()` và destructor `~Game()`.
 
 
