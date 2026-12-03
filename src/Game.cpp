@@ -3,7 +3,6 @@
 #include <ctime>
 #include <random>
 
-
 const int GRID_X = 11;   // lề trái của lưới
 const int GRID_Y = 11;   // lề trên của lưới
 
@@ -36,10 +35,14 @@ vector<Block> Game::GetAllBlocks(){
 
 void Game::Draw()
 {
-    BeginScissorMode(GRID_X,GRID_Y,10*grid.getCellSize(),20*grid.getCellSize());
+    BeginScissorMode(GRID_X,GRID_Y,10*grid.getCellSize(),20*grid.getCellSize());  // niêm phong không cho vẽ ra ngoài viền trò chơi 
     grid.Draw();
-    currentBlock.Draw();
-    EndScissorMode();
+    currentBlock.Draw(11,11);
+    EndScissorMode(); // hàm End của niêm phng 
+
+    if(nextBlock.id==3) nextBlock.Draw(255,290);
+    else if(nextBlock.id==4) nextBlock.Draw(255,280);    
+    else nextBlock.Draw(270,270);
 }
 
 void Game::HandleInput(){

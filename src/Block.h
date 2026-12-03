@@ -6,11 +6,12 @@
 
 
 using namespace std;
+
 class Block
 {
     public:
         Block();
-        void Draw();
+        void Draw(int offSetX , int offSetY);
         void Move(int row, int col);
         vector<Position> GetCellPosition();
         int id; // ma dinh danh phan biet cac khoi khac nhau

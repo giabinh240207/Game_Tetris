@@ -44,8 +44,9 @@ int main()
         // Ô điểm số: x = 320, y = 55, rộng 170, cao 60 (thay bằng số của bạn)
         DrawTextEx(font, scoreText.c_str(),{320 + (170 - textSize.x) / 2, 65}, 38, 2, WHITE);
         // ve diem len o vuong 
-        
+
         DrawTextEx(font,"Next",{370,175},38,2,WHITE);
+        
         if(game.gameOver){
             DrawTextEx(font,"GAME OVER",{320,450},38,2,WHITE);
        }

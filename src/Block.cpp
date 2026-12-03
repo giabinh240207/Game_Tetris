@@ -10,11 +10,15 @@ Block::Block(){
     colOffset =0;
 }
 
-void Block::Draw(){
-    vector<Position> tiles = GetCellPosition();
-    for(Position item: tiles){
-        DrawRectangle(item.col*cellSize+11, item.row * cellSize +11, cellSize -1 , cellSize -1 , colors[id]);
-
+void Block::Draw(int offsetX, int offsetY)
+{
+    std::vector<Position> tiles = GetCellPosition();
+    for (Position item : tiles)
+    {
+        DrawRectangle(item.col * cellSize + offsetX,
+                      item.row * cellSize + offsetY,
+                      cellSize - 1, cellSize - 1,
+                      colors[id]);
     }
 }
 void Block::Move(int row, int col){
