@@ -5,12 +5,15 @@
 #include<iostream>
 #include<string>
 #include <algorithm>
+#include <ctime>
 
 
 using namespace std;
 
 constexpr Rectangle MENU_START = {205, 350, 290, 55};
 constexpr Rectangle MENU_SOUND = {75, 414, 230, 48};
+constexpr Rectangle MENU_SCORES = {350, 414, 270, 48};
+constexpr Rectangle SCORES_BACK = {205, 500, 290, 52};
 constexpr Rectangle GAME_SOUND = {510, 315, 180, 52};
 constexpr Rectangle GAME_ACTION = {320, 510, 170, 45};
 constexpr Rectangle GAME_MENU = {320, 560, 170, 45};
@@ -51,21 +54,54 @@ const char* DifficultyName(Difficulty difficulty)
     return names[static_cast<int>(difficulty)];
 }
 
-void DrawLeaderboard(Font font, const ScoreStore& scores, int x, int y)
+void DrawHighScoresPage(Font font, const ScoreStore& scores)
 {
-    DrawTextEx(font, "TOP SCORES", {float(x), float(y)}, 29, 2, WHITE);
+    ClearBackground(darkBlue);
+    DrawRectangleRounded({40, 45, 620, 530}, 0.12f, 8, lightBlue);
+    DrawRectangleRounded({55, 60, 590, 98}, 0.18f, 8, darkBlue);
+    DrawTextEx(font, "HIGHSCORES", {160, 86}, 56, 2, WHITE);
+    DrawTextEx(font, "#", {83, 178}, 25, 2, WHITE);
+    DrawTextEx(font, "SCORE", {155, 178}, 25, 2, WHITE);
+    DrawTextEx(font, "MODE", {327, 178}, 25, 2, WHITE);
+    DrawTextEx(font, "LINES", {445, 178}, 25, 2, WHITE);
+    DrawTextEx(font, "DATE", {562, 178}, 25, 2, WHITE);
     const auto& entries = scores.Entries();
     if (entries.empty())
-        DrawTextEx(font, "NO SCORES YET", {float(x), float(y + 42)}, 22, 2, LIGHTGRAY);
-    for (std::size_t i = 0; i < entries.size() && i < 6; ++i)
+        DrawTextEx(font, "NO SCORES YET", {225, 285}, 28, 2, LIGHTGRAY);
+    for (std::size_t i = 0; i < entries.size() && i < 10; ++i)
     {
-        const char* labels[] = {"E", "N", "H"};
-        string row = to_string(i + 1) + ". " + to_string(entries[i].score) + " " + labels[entries[i].difficulty];
-        DrawTextEx(font, row.c_str(), {float(x), float(y + 40 + int(i) * 27)}, 23, 2, WHITE);
+        float y = 215.0f + float(i) * 26.0f;
+        Color color = i == 0 ? GOLD : WHITE;
+        DrawTextEx(font, to_string(i + 1).c_str(), {83, y}, 23, 2, color);
+        DrawTextEx(font, to_string(entries[i].score).c_str(), {155, y}, 23, 2, color);
+        DrawTextEx(font, DifficultyName(static_cast<Difficulty>(entries[i].difficulty)),
+                   {327, y}, 23, 2, color);
+        DrawTextEx(font, to_string(entries[i].lines).c_str(), {450, y}, 23, 2, color);
+        std::time_t time = static_cast<std::time_t>(entries[i].timestamp);
+        std::tm* date = std::localtime(&time);
+        char dateText[16] = "--/--";
+        if (date) std::strftime(dateText, sizeof(dateText), "%d/%m", date);
+        DrawTextEx(font, dateText, {562, y}, 23, 2, color);
     }
+    DrawButton(SCORES_BACK, darkBlue);
+    DrawTextEx(font, "BACK TO MENU", {237, 511}, 30, 2, WHITE);
+    DrawTextEx(font, "F2 / BACKSPACE", {230, 563}, 20, 2, WHITE);
 }
 
-void DrawStartMenu(Font font, Difficulty selected, bool muted, const ScoreStore& scores)
+void DrawHighScoreBadge(Font font, int best)
+{
+    DrawRectangleRounded({320, 125, 170, 45}, 0.25f, 6, lightBlue);
+    DrawLineEx({331, 150}, {331, 138}, 3, GOLD);
+    DrawLineEx({331, 138}, {341, 145}, 3, GOLD);
+    DrawLineEx({341, 145}, {349, 132}, 3, GOLD);
+    DrawLineEx({349, 132}, {358, 145}, 3, GOLD);
+    DrawLineEx({358, 145}, {369, 138}, 3, GOLD);
+    DrawLineEx({369, 138}, {369, 150}, 3, GOLD);
+    DrawRectangle(331, 150, 38, 7, GOLD);
+    DrawTextEx(font, to_string(best).c_str(), {380, 134}, 27, 2, WHITE);
+}
+
+void DrawStartMenu(Font font, Difficulty selected, bool muted)
 {
     ClearBackground(darkBlue);
     DrawRectangleRounded({40, 45, 620, 530}, 0.12f, 8, lightBlue);
@@ -87,8 +123,9 @@ void DrawStartMenu(Font font, Difficulty selected, bool muted, const ScoreStore&
     DrawButton(MENU_SOUND, darkBlue);
     DrawTextEx(font, "SOUND", {87, 425}, 25, 2, WHITE);
     DrawTextEx(font, muted ? "OFF" : "ON", {225, 425}, 25, 2, muted ? LIGHTGRAY : GREEN);
-    DrawTextEx(font, "F2 - MENU / ESC - EXIT", {88, 480}, 24, 2, WHITE);
-    DrawTextEx(font, ("BEST  " + to_string(scores.Best())).c_str(), {390, 428}, 26, 2, WHITE);
+    DrawButton(MENU_SCORES, darkBlue);
+    DrawTextEx(font, "HIGHSCORES", {372, 425}, 26, 2, WHITE);
+    DrawTextEx(font, "ESC - EXIT", {245, 480}, 24, 2, WHITE);
 }
 
 int main()
@@ -99,6 +136,7 @@ int main()
     Game game = Game();
     ScoreStore scores;
     bool inMenu = true;
+    bool showScores = false;
     bool muted = false;
     bool saveFailed = false;
     Difficulty selected = Difficulty::Easy;
@@ -109,7 +147,7 @@ int main()
         UpdateMusicStream(game.music);
         bool clicked = IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
         Vector2 mouse = GetMousePosition();
-        bool soundClick = clicked && CheckCollisionPointRec(mouse,
+        bool soundClick = !showScores && clicked && CheckCollisionPointRec(mouse,
                                                            inMenu ? MENU_SOUND : GAME_SOUND);
         if (IsKeyPressed(KEY_M) || IsKeyPressed(KEY_F3) || soundClick)
         {
@@ -118,6 +156,25 @@ int main()
         }
         if (inMenu)
         {
+            if (showScores)
+            {
+                if (IsKeyPressed(KEY_F2) || IsKeyPressed(KEY_BACKSPACE) ||
+                    (clicked && CheckCollisionPointRec(mouse, SCORES_BACK)))
+                    showScores = false;
+                BeginDrawing();
+                if (showScores) DrawHighScoresPage(font, scores);
+                else DrawStartMenu(font, selected, muted);
+                EndDrawing();
+                continue;
+            }
+            if (clicked && CheckCollisionPointRec(mouse, MENU_SCORES))
+            {
+                showScores = true;
+                BeginDrawing();
+                DrawHighScoresPage(font, scores);
+                EndDrawing();
+                continue;
+            }
             if (IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A))
                 selected = static_cast<Difficulty>(std::max(0, static_cast<int>(selected) - 1));
             if (IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D))
@@ -136,7 +193,7 @@ int main()
                 lastUpdateTime = GetTime();
             }
             BeginDrawing();
-            DrawStartMenu(font, selected, muted, scores);
+            DrawStartMenu(font, selected, muted);
             EndDrawing();
             continue;
         }
@@ -145,7 +202,7 @@ int main()
             inMenu = true;
             PauseMusicStream(game.music);
             BeginDrawing();
-            DrawStartMenu(font, selected, muted, scores);
+            DrawStartMenu(font, selected, muted);
             EndDrawing();
             continue;
         }
@@ -191,8 +248,7 @@ int main()
         Vector2 textSize = MeasureTextEx(font, scoreText.c_str(), 38, 2);
         // Ô điểm số: x = 320, y = 55, rộng 170, cao 60 (thay bằng số của bạn)
         DrawTextEx(font, scoreText.c_str(),{320 + (170 - textSize.x) / 2, 65}, 38, 2, WHITE);
-        DrawTextEx(font, ("BEST " + to_string(std::max(scores.Best(), game.score))).c_str(),
-                   {325, 125}, 25, 2, WHITE);
+        DrawHighScoreBadge(font, std::max(scores.Best(), game.score));
         DrawTextEx(font, (string(DifficultyName(game.GetDifficulty())) + "  LV " +
                    to_string(game.GetLevel())).c_str(), {325, 405}, 27, 2, WHITE);
         if (!saveFailed)
@@ -202,8 +258,6 @@ int main()
         DrawTextEx(font, muted ? "SOUND OFF" : "SOUND ON",
                    {525, 322}, 25, 2, muted ? LIGHTGRAY : WHITE);
         DrawTextEx(font, "M / F3", {555, 348}, 17, 2, WHITE);
-        DrawRectangleRounded({510, 390, 180, 220}, 0.12f, 6, lightBlue);
-        DrawLeaderboard(font, scores, 520, 400);
         // ve diem len o vuong 
 
         DrawTextEx(font,"Next",{370,175},38,2,WHITE);

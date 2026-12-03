@@ -30,7 +30,7 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 | **Gameplay** | Ghost Piece, Hold, wall kick và giữ phím | ✅ Đã có trên nhánh `codex/ghost-hold-wall-kick-repeat` | `Game::Draw()`, `HoldBlock()`, `RotateBlock()`, `HandleInput()` |
 | **Extended** | Chọn độ khó trong Menu | ✅ Có trên nhánh `codex/difficulty-level-scores` | Bấm chuột vào Easy/Normal/Hard rồi `START`; phím mũi tên/số và `Enter` vẫn dùng được |
 | **Extended** | Level tăng tốc | ✅ Có trên nhánh `codex/difficulty-level-scores` | Mỗi 10 hàng xóa tăng Level; nhịp rơi nhân `0.85`, sàn `0.08s` |
-| **Extended** | High Score & Bảng xếp hạng | ✅ Có trên nhánh `codex/difficulty-level-scores` | `ScoreStore` lưu Top 10 vào `data/highscores.txt` khi Game Over |
+| **Extended** | High Score & Bảng xếp hạng | ✅ Có trên nhánh `codex/difficulty-level-scores` | Trong ván hiện vương miện + điểm cao; Top 10 xem từ nút `HIGHSCORES` ở menu |
 | **Extended** | Bật/tắt tiếng | ✅ Có trên nhánh `codex/difficulty-level-scores` | Nút `SOUND` hoặc `M`/`F3` đổi `SetMasterVolume(0/1)` ở menu và trong ván |
 | **Extended** | Chơi với máy (AI — 2 màn hình song song) | ⬜ Chưa triển khai | Cần chuẩn hóa tọa độ vẽ lưới trước khi nhân bản `Game` |
 | **Extended** | Đổi hình dạng/màu khối theo điểm, Theme, Particle | ⬜ Chưa triển khai | Đã có chớp sáng khi xóa hàng; chưa có đổi màu theo mốc điểm hoặc hệ Particle |
@@ -173,7 +173,7 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
 ### 3.5. Bảng điểm cao (`High Score`) & Bảng xếp hạng
 
 - `ScoreStore` đọc `data/highscores.txt` lúc mở game, bỏ qua dòng sai định dạng, xếp Top 10 theo điểm giảm dần và ghi khi ván Game Over với điểm dương. Mỗi dòng gồm điểm, số hàng đã xóa, mã độ khó và thời điểm Unix; chưa có tên người chơi.
-- Trong ván hiển thị `BEST` và 6 vị trí cao nhất; file lưu tối đa 10. Nếu ghi file lỗi, Game Over hiện `SAVE FAILED`. Thoát bằng `F2` trước Game Over không ghi ván đang chơi.
+- Trong ván chỉ hiển thị biểu tượng vương miện và điểm cao ở góc phải bảng chơi. Nút `HIGHSCORES` ở menu mở màn Top 10, có điểm, độ khó, số hàng và ngày; bấm `BACK TO MENU` để trở lại. Nếu ghi file lỗi, Game Over hiện `SAVE FAILED`. Thoát bằng `F2` trước Game Over không ghi ván đang chơi.
 
 ### 3.6. Chế độ chơi với máy (`AI` — 2 màn hình song song)
 
@@ -231,7 +231,7 @@ Các ý tưởng trong trao đổi nhóm được xếp theo phần người ch�
 |---|---|---|:---:|
 | **Gameplay** | 7 khối, Soft/Hard Drop, Pause, Ghost Piece, Hold, wall kick, giữ phím | Nếu cần chuẩn thi đấu: bảng SRS chuẩn, khóa khối có độ trễ | 2 |
 | **Trải nghiệm** | Chọn Easy/Normal/Hard, Level tăng tốc, `M` tắt tiếng; hiệu ứng xóa hàng | Điều chỉnh âm lượng riêng nhạc/SFX, xem lại nhịp tăng tốc khi playtest | 2 |
-| **Điểm & lưu trữ** | Best và Top 10 cục bộ, Top 6 hiển thị trong game | Tên người chơi và lọc bảng điểm theo độ khó nếu nhóm cần | 2 |
+| **Điểm & lưu trữ** | Vương miện + điểm cao trong ván; Top 10 ở menu | Tên người chơi và lọc bảng điểm theo độ khó nếu nhóm cần | 2 |
 | **Chế độ chơi** | Chơi một mình | Chơi với máy (AI), rồi 2 người trên hai bàn chơi cùng máy; chơi qua mạng để sau | 3 |
 | **Hình ảnh sáng tạo** | Màu cố định cho 7 khối, hiệu ứng xóa hàng cơ bản | Đổi màu khối theo mốc điểm, Theme, Particle; cân nhắc khối hình dạng mới | 4 |
 
