@@ -22,6 +22,10 @@ class Game{
         bool HasHeldBlock() const { return hasHold; }
         bool CanHoldBlock() const { return canHold && !paused && !gameOver; }
         void StartNewGame(Difficulty selected);
+        void StartPreviewMode();
+        void AdvancePreviewBlock();
+        bool PreviewBlockHidden() const { return previewBlockHidden; }
+        int PreviewBlockId() const { return currentBlock.id; }
         void TogglePause();
         Difficulty GetDifficulty() const { return difficulty; }
         int GetLinesCleared() const { return linesCleared; }
@@ -66,6 +70,9 @@ class Game{
         vector<Position> impactCells;
         Texture2D lightningTexture = {};
         LightningColorMode lightningColorMode = LightningColorMode::Block;
+        bool previewMode = false;
+        bool previewBlockHidden = false;
+        int previewBlockIndex = 0;
         int lightningBlockId = 0;
         int lightningStartRow = 0;
         int lightningEndRow = 0;
