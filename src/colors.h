@@ -13,6 +13,8 @@ extern const Color green   ;
 extern const Color red     ;
 extern const Color blue   ;
 extern const Color orange  ;
+extern const Color lightBlue ; 
+extern const Color darkBlue ;
 
 vector<Color> GetCellColors();
 
