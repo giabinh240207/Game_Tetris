@@ -105,7 +105,7 @@ classDiagram
 - Nạp font chữ pixel `Font/monogram.ttf` qua `LoadFontEx("Font/monogram.ttf", 64, 0, 0)`.
 - Khởi tạo đối tượng điều phối chính `Game game = Game();`.
 - Hiển thị sảnh chờ bằng `DrawStartMenu(font)`; `Enter` bắt đầu ván và tiếp tục nhạc nền, `Esc` thoát. Nhịp rơi chưa chạy khi ở sảnh chờ.
-- Định nghĩa hàm `EventTriggered(double interval)` sử dụng `GetTime()` và biến `lastUpdateTime` để kích hoạt rơi khối tự động theo chu kỳ `interval = 0.7` giây mà không làm đóng băng vòng lặp vẽ 60 FPS.
+- Định nghĩa hàm `EventTriggered(double interval)` sử dụng `GetTime()` và biến `lastUpdateTime` để kích hoạt rơi khối tự động theo `Game::GetDropInterval()` mà không làm đóng băng vòng lặp vẽ 60 FPS.
 
 ### Vòng lặp chính (`Game loop`)
 Trong `while (WindowShouldClose() == false)`, nếu còn ở sảnh chờ thì vẽ menu và bỏ qua cập nhật gameplay. Sau khi bắt đầu, thực hiện tuần tự 3 pha mỗi frame:
@@ -192,7 +192,7 @@ Khi một khối chạm đáy trong `Game::LockBlock()`:
   - Gán `gameOver = true`.
   - Đẩy `currentBlock` lên từng dòng (`while (BlockFits() == false) currentBlock.Move(-1, 0);`) để không vẽ đè lên khối đã khóa, đồng thời kết hợp `BeginScissorMode(GRID_X, GRID_Y, 10 * cellSize, 20 * cellSize)` trong `Game::Draw()` để phần khối nhô ra ngoài viền trên bị cắt gọn gàng.
 - **Hiển thị & Chơi lại:**
-  - `main.cpp` hiển thị chữ `"GAME OVER"` tại `{320, 450}` cùng gợi ý `Enter to retry` khi `game.gameOver == true`.
+- `main.cpp` hiển thị `GAME OVER`, `Enter: retry` và `F2: menu` khi `game.gameOver == true`.
   - Trong `Game::HandleInput()`, khi `gameOver && IsKeyPressed(KEY_ENTER)` → đặt `gameOver = false` và gọi `Reset()` để khởi tạo lại bảng chơi, túi khối mới, `currentBlock` / `nextBlock` và đặt lại `score = 0`.
 
 ---
@@ -254,6 +254,13 @@ Khi một khối chạm đáy trong `Game::LockBlock()`:
 - **Tính đóng gói (Encapsulation):** Dữ liệu nội bộ như ma trận `cells`, `rotationState`, `rowOffset`, `colOffset` trong `Block`, các hàm kiểm tra/xóa hàng (`IsRowFull`, `ClearRow`, `MoveRowDown`) trong `Grid`, và logic điều khiển/va chạm/âm thanh trong `Game` đều được đặt `private`, chỉ mở giao diện công khai cần thiết (`public`).
 - **Tính kế thừa (Inheritance):** 7 loại khối (`LBlock`, `JBlock`, `IBlock`, `OBlock`, `SBlock`, `TBlock`, `ZBlock`) kế thừa toàn bộ logic vẽ, di chuyển, xoay và lấy tọa độ từ lớp cha `Block`, giúp tránh lặp code và dễ mở rộng thêm hình dạng khối mới.
 - **Tính trừu tượng & Module hóa (Abstraction & Modularity):** Tách rõ trách nhiệm từng lớp (`Position` cho tọa độ, `Grid` cho bàn cờ, `Block` cho mảnh ghép, `Game` cho luật chơi & âm thanh, `main.cpp` cho vòng lặp cửa sổ), thuận lợi để nhân bản hoặc nâng cấp thành chế độ 2 người chơi / đấu với AI.
+
+## Bổ sung: độ khó, Level, âm thanh và điểm cao
+
+- Sảnh chờ chọn Easy/Normal/Hard bằng chuột hoặc `←`/`→`/`1`/`2`/`3`; bấm `START`/`Enter` để bắt đầu, `MENU`/`F2` để trở về sảnh chờ. Tốc độ khởi đầu lần lượt `0.7/0.5/0.3s` mỗi hàng.
+- `Game` đếm số hàng xóa; cứ 10 hàng tăng một Level. Nhịp rơi = `max(0.08, base * 0.85^(Level-1))` giây/hàng. Chơi lại giữ độ khó, đặt lại số hàng.
+- Nút `SOUND` hoặc `M`/`F3` dùng `SetMasterVolume` để bật/tắt toàn bộ âm thanh ở sảnh chờ hoặc trong ván.
+- `ScoreStore` lưu Top 10 ván điểm dương vào `data/highscores.txt` khi Game Over. File gồm điểm, số hàng, mã độ khó và thời điểm; bảng trên màn hiển thị Top 6. File dữ liệu người chơi được bỏ qua bởi Git.
 - **Quản lý tài nguyên (RAII):** Khởi tạo và thu hồi tài nguyên âm thanh Raylib gắn trực tiếp với constructor `Game()` và destructor `~Game()`.
 
 

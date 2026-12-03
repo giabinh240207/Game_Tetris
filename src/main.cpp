@@ -1,13 +1,39 @@
 #include <raylib.h>
 #include "Game.h"
 #include "colors.h"
+#include "ScoreStore.h"
 #include<iostream>
 #include<string>
+#include <algorithm>
 
 
 using namespace std;
 
-constexpr double INITIAL_DROP_INTERVAL = 0.7; // seconds per row
+constexpr Rectangle MENU_START = {205, 350, 290, 55};
+constexpr Rectangle MENU_SOUND = {75, 414, 230, 48};
+constexpr Rectangle GAME_SOUND = {510, 315, 180, 52};
+constexpr Rectangle GAME_ACTION = {320, 510, 170, 45};
+constexpr Rectangle GAME_MENU = {320, 560, 170, 45};
+
+Rectangle DifficultyButton(int index)
+{
+    return {float(77 + index * 185), 265, 170, 68};
+}
+
+Difficulty DifficultyFromClick(Vector2 point, Difficulty current)
+{
+    for (int i = 0; i < 3; ++i)
+        if (CheckCollisionPointRec(point, DifficultyButton(i)))
+            return static_cast<Difficulty>(i);
+    return current;
+}
+
+void DrawButton(Rectangle rect, Color color)
+{
+    bool hover = CheckCollisionPointRec(GetMousePosition(), rect);
+    DrawRectangleRounded(rect, 0.2f, 6, hover ? ColorBrightness(color, 0.18f) : color);
+}
+
 double lastUpdateTime = 0; //Bien theo doi thoi gian cap nhat cuoi cung cua tro choi
 bool EventTriggered(double interval) // ham kiem tra xem mot khoan thoi gian nao do da troi qua hay chua 
 {
@@ -19,53 +45,128 @@ bool EventTriggered(double interval) // ham kiem tra xem mot khoan thoi gian nao
     return false;
 }
 
-void DrawStartMenu(Font font)
+const char* DifficultyName(Difficulty difficulty)
+{
+    const char* names[] = {"EASY", "NORMAL", "HARD"};
+    return names[static_cast<int>(difficulty)];
+}
+
+void DrawLeaderboard(Font font, const ScoreStore& scores, int x, int y)
+{
+    DrawTextEx(font, "TOP SCORES", {float(x), float(y)}, 29, 2, WHITE);
+    const auto& entries = scores.Entries();
+    if (entries.empty())
+        DrawTextEx(font, "NO SCORES YET", {float(x), float(y + 42)}, 22, 2, LIGHTGRAY);
+    for (std::size_t i = 0; i < entries.size() && i < 6; ++i)
+    {
+        const char* labels[] = {"E", "N", "H"};
+        string row = to_string(i + 1) + ". " + to_string(entries[i].score) + " " + labels[entries[i].difficulty];
+        DrawTextEx(font, row.c_str(), {float(x), float(y + 40 + int(i) * 27)}, 23, 2, WHITE);
+    }
+}
+
+void DrawStartMenu(Font font, Difficulty selected, bool muted, const ScoreStore& scores)
 {
     ClearBackground(darkBlue);
-    DrawRectangleRounded({40, 55, 420, 510}, 0.12f, 8, lightBlue);
-    DrawRectangleRounded({55, 75, 390, 130}, 0.18f, 8, darkBlue);
-    DrawTextEx(font, "TETRIS", {105, 100}, 72, 2, WHITE);
-    DrawTextEx(font, "ENTER - START", {117, 240}, 36, 2, WHITE);
-    DrawTextEx(font, "ARROWS - MOVE / ROTATE", {92, 330}, 25, 2, WHITE);
-    DrawTextEx(font, "SPACE - HARD DROP", {105, 372}, 25, 2, WHITE);
-    DrawTextEx(font, "P / F1 - PAUSE", {140, 414}, 25, 2, WHITE);
-    DrawTextEx(font, "C / SHIFT - HOLD", {125, 456}, 25, 2, WHITE);
-    DrawTextEx(font, "ESC - EXIT", {160, 498}, 25, 2, WHITE);
+    DrawRectangleRounded({40, 45, 620, 530}, 0.12f, 8, lightBlue);
+    DrawRectangleRounded({55, 60, 590, 110}, 0.18f, 8, darkBlue);
+    DrawTextEx(font, "TETRIS", {215, 77}, 68, 2, WHITE);
+    DrawTextEx(font, "SELECT DIFFICULTY", {183, 185}, 29, 2, WHITE);
+    DrawTextEx(font, "LEFT / RIGHT OR 1-3", {170, 220}, 23, 2, WHITE);
+    const char* names[] = {"EASY", "NORMAL", "HARD"};
+    for (int i = 0; i < 3; ++i)
+    {
+        int x = 77 + i * 185;
+        bool active = static_cast<int>(selected) == i;
+        DrawButton(DifficultyButton(i), active ? darkBlue : Fade(darkBlue, 0.45f));
+        DrawTextEx(font, names[i], {float(x + (i == 1 ? 23 : 38)), 280}, 32, 2,
+                   active ? WHITE : LIGHTGRAY);
+    }
+    DrawButton(MENU_START, darkBlue);
+    DrawTextEx(font, "START / ENTER", {233, 363}, 32, 2, WHITE);
+    DrawButton(MENU_SOUND, darkBlue);
+    DrawTextEx(font, "SOUND", {87, 425}, 25, 2, WHITE);
+    DrawTextEx(font, muted ? "OFF" : "ON", {225, 425}, 25, 2, muted ? LIGHTGRAY : GREEN);
+    DrawTextEx(font, "F2 - MENU / ESC - EXIT", {88, 480}, 24, 2, WHITE);
+    DrawTextEx(font, ("BEST  " + to_string(scores.Best())).c_str(), {390, 428}, 26, 2, WHITE);
 }
 
 int main()
 {
-    InitWindow(700, 620, "raylib Tetris");
+    InitWindow(700, 620, "Tetris - Difficulty and High Scores (clickable)");
     SetTargetFPS(60); //số khung hình trên giây
     Font font = LoadFontEx("Font/monogram.ttf",64,0,0);
     Game game = Game();
+    ScoreStore scores;
     bool inMenu = true;
+    bool muted = false;
+    bool saveFailed = false;
+    Difficulty selected = Difficulty::Easy;
     PauseMusicStream(game.music);
 
     while(WindowShouldClose()==false)
     {
         UpdateMusicStream(game.music);
+        bool clicked = IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
+        Vector2 mouse = GetMousePosition();
+        bool soundClick = clicked && CheckCollisionPointRec(mouse,
+                                                           inMenu ? MENU_SOUND : GAME_SOUND);
+        if (IsKeyPressed(KEY_M) || IsKeyPressed(KEY_F3) || soundClick)
+        {
+            muted = !muted;
+            SetMasterVolume(muted ? 0.0f : 1.0f);
+        }
         if (inMenu)
         {
-            if (IsKeyPressed(KEY_ENTER))
+            if (IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A))
+                selected = static_cast<Difficulty>(std::max(0, static_cast<int>(selected) - 1));
+            if (IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D))
+                selected = static_cast<Difficulty>(std::min(2, static_cast<int>(selected) + 1));
+            if (IsKeyPressed(KEY_ONE)) selected = Difficulty::Easy;
+            if (IsKeyPressed(KEY_TWO)) selected = Difficulty::Normal;
+            if (IsKeyPressed(KEY_THREE)) selected = Difficulty::Hard;
+            if (clicked) selected = DifficultyFromClick(mouse, selected);
+            if (IsKeyPressed(KEY_ENTER) ||
+                (clicked && CheckCollisionPointRec(mouse, MENU_START)))
             {
+                game.StartNewGame(selected);
                 inMenu = false;
+                saveFailed = false;
                 ResumeMusicStream(game.music);
                 lastUpdateTime = GetTime();
             }
             BeginDrawing();
-            DrawStartMenu(font);
+            DrawStartMenu(font, selected, muted, scores);
+            EndDrawing();
+            continue;
+        }
+        if (IsKeyPressed(KEY_F2) || (clicked && CheckCollisionPointRec(mouse, GAME_MENU)))
+        {
+            inMenu = true;
+            PauseMusicStream(game.music);
+            BeginDrawing();
+            DrawStartMenu(font, selected, muted, scores);
             EndDrawing();
             continue;
         }
         bool wasPaused = game.paused;
+        bool wasGameOver = game.gameOver;
+        if (clicked && CheckCollisionPointRec(mouse, GAME_ACTION))
+        {
+            if (game.gameOver) { game.StartNewGame(game.GetDifficulty()); saveFailed = false; }
+            else if (game.paused) game.TogglePause();
+        }
         bool hardDropPressed = !game.paused && !game.gameOver && IsKeyPressed(KEY_SPACE);
         game.HandleInput();
         // Restart the fall interval after pause, resume, or hard drop.
-        if(game.paused || wasPaused != game.paused || hardDropPressed || game.holdActivated)
+        if(game.paused || wasPaused != game.paused || hardDropPressed || game.holdActivated ||
+           (wasGameOver && !game.gameOver))
             lastUpdateTime = GetTime();
-        else if(EventTriggered(INITIAL_DROP_INTERVAL))
+        else if(EventTriggered(game.GetDropInterval()))
             game.MoveBlockDown();
+        if (!wasGameOver && game.gameOver && game.score > 0)
+            saveFailed = !scores.Add(game.score, game.GetLinesCleared(),
+                                     static_cast<int>(game.GetDifficulty()));
         BeginDrawing();
         ClearBackground(darkBlue);
         // ve o nen 
@@ -90,22 +191,41 @@ int main()
         Vector2 textSize = MeasureTextEx(font, scoreText.c_str(), 38, 2);
         // Ô điểm số: x = 320, y = 55, rộng 170, cao 60 (thay bằng số của bạn)
         DrawTextEx(font, scoreText.c_str(),{320 + (170 - textSize.x) / 2, 65}, 38, 2, WHITE);
+        DrawTextEx(font, ("BEST " + to_string(std::max(scores.Best(), game.score))).c_str(),
+                   {325, 125}, 25, 2, WHITE);
+        DrawTextEx(font, (string(DifficultyName(game.GetDifficulty())) + "  LV " +
+                   to_string(game.GetLevel())).c_str(), {325, 405}, 27, 2, WHITE);
+        if (!saveFailed)
+            DrawTextEx(font, ("LINES " + to_string(game.GetLinesCleared())).c_str(),
+                       {325, 435}, 23, 2, WHITE);
+        DrawButton(GAME_SOUND, lightBlue);
+        DrawTextEx(font, muted ? "SOUND OFF" : "SOUND ON",
+                   {525, 322}, 25, 2, muted ? LIGHTGRAY : WHITE);
+        DrawTextEx(font, "M / F3", {555, 348}, 17, 2, WHITE);
+        DrawRectangleRounded({510, 390, 180, 220}, 0.12f, 6, lightBlue);
+        DrawLeaderboard(font, scores, 520, 400);
         // ve diem len o vuong 
 
         DrawTextEx(font,"Next",{370,175},38,2,WHITE);
         
         if(game.gameOver){
-            DrawTextEx(font,"GAME OVER",{320,450},38,2,WHITE);
-            DrawTextEx(font,"Enter to retry",{320,490},23,2,WHITE);
+            DrawTextEx(font,"GAME OVER",{320,480},32,2,WHITE);
+            DrawButton(GAME_ACTION, lightBlue);
+            DrawTextEx(font,"RETRY / ENTER",{328,520},22,2,WHITE);
+            if (saveFailed) DrawTextEx(font,"SAVE FAILED",{320,435},20,2,RED);
        }
         else if(game.paused){
-            DrawTextEx(font,"PAUSED",{345,450},38,2,WHITE);
-            DrawTextEx(font,"F1 / P: resume",{320,490},23,2,WHITE);
+            DrawTextEx(font,"PAUSED",{345,480},38,2,WHITE);
+            DrawButton(GAME_ACTION, lightBlue);
+            DrawTextEx(font,"RESUME / F1",{329,520},22,2,WHITE);
         }
+        DrawButton(GAME_MENU, lightBlue);
+        DrawTextEx(font,"MENU / F2",{340,570},23,2,WHITE);
         game.Draw();
         EndDrawing();
     }
 
     UnloadFont(font);
     CloseWindow();
+    return 0;
 }
