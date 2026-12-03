@@ -13,16 +13,17 @@
 using namespace std;
 
 constexpr Rectangle MENU_START = {205, 344, 290, 50};
-constexpr Rectangle MENU_SETTINGS = {75, 407, 230, 45};
+constexpr Rectangle MENU_SETTINGS = {75, 407, 270, 45};
 constexpr Rectangle MENU_SCORES = {350, 407, 270, 45};
-constexpr Rectangle MENU_FX_TEST = {205, 466, 290, 45};
+constexpr Rectangle MENU_TUTORIAL = {75, 466, 270, 45};
+constexpr Rectangle MENU_FX_TEST = {350, 466, 270, 45};
 constexpr Rectangle MENU_NAME = {75, 160, 400, 48};
 constexpr Rectangle MENU_NAME_SAVE = {490, 160, 130, 48};
 constexpr Rectangle SCORES_BACK = {205, 540, 290, 48};
 constexpr Rectangle SETTINGS_BACK = {205, 574, 290, 40};
 
-Rectangle SettingsKeyButton(int index) { return {355, float(142 + index * 43), 255, 38}; }
-Rectangle SettingsOptionButton(int index) { return {float(75 + index * 190), 467, 170, 45}; }
+Rectangle SettingsKeyButton(int index) { return {355, float(136 + index * 38), 255, 34}; }
+Rectangle SettingsOptionButton(int index) { return {float(75 + index * 190), 454, 170, 45}; }
 Rectangle ScoreFilterButton(int index) { return {float(65 + index * 145), 174, 135, 38}; }
 constexpr Rectangle OVERLAY_RESUME = {60, 260, 90, 90};
 constexpr Rectangle OVERLAY_RESTART = {175, 260, 90, 90};
@@ -34,6 +35,8 @@ constexpr Rectangle PREVIEW_DROP = {340, 235, 320, 55};
 constexpr Rectangle PREVIEW_AUTO = {340, 300, 320, 55};
 constexpr Rectangle PREVIEW_COLOR = {340, 365, 320, 55};
 constexpr Rectangle PREVIEW_MENU = {340, 430, 320, 55};
+constexpr Rectangle TUTORIAL_BACK = {350, 548, 320, 48};
+Rectangle TutorialChoice(int index) { return {float(337 + (index % 2) * 166), float(133 + (index / 2) * 49), 158, 42}; }
 
 enum class OverlayAction { None, Resume, Restart, Sound, Shake, Home };
 
@@ -64,6 +67,38 @@ void DrawButton(Rectangle rect, Color color)
 {
     bool hover = CheckCollisionPointRec(GetMousePosition(), rect);
     DrawRectangleRounded(rect, 0.2f, 6, hover ? ColorBrightness(color, 0.18f) : color);
+}
+
+void DrawMenuIcon(int kind, Vector2 center)
+{
+    if (kind == 0) {
+        DrawCircleLines(int(center.x), int(center.y), 14, WHITE);
+        DrawCircleLines(int(center.x), int(center.y), 5, WHITE);
+        for (int i = 0; i < 8; ++i) {
+            float angle = float(i) * 0.785398f;
+            DrawLineEx({center.x + 18 * cosf(angle), center.y + 18 * sinf(angle)},
+                       {center.x + 23 * cosf(angle), center.y + 23 * sinf(angle)}, 3, WHITE);
+        }
+    } else if (kind == 1) {
+        DrawLineEx({center.x - 19, center.y + 14}, {center.x + 19, center.y + 14}, 4, WHITE);
+        DrawLineEx({center.x - 19, center.y + 11}, {center.x - 19, center.y - 12}, 3, WHITE);
+        DrawLineEx({center.x - 19, center.y - 12}, {center.x - 8, center.y - 2}, 3, WHITE);
+        DrawLineEx({center.x - 8, center.y - 2}, {center.x, center.y - 18}, 3, WHITE);
+        DrawLineEx({center.x, center.y - 18}, {center.x + 8, center.y - 2}, 3, WHITE);
+        DrawLineEx({center.x + 8, center.y - 2}, {center.x + 19, center.y - 12}, 3, WHITE);
+        DrawLineEx({center.x + 19, center.y - 12}, {center.x + 19, center.y + 11}, 3, WHITE);
+    } else if (kind == 2) {
+        DrawRectangleLinesEx({center.x - 19, center.y - 16, 18, 31}, 3, WHITE);
+        DrawRectangleLinesEx({center.x + 1, center.y - 16, 18, 31}, 3, WHITE);
+        DrawLineEx({center.x, center.y - 15}, {center.x, center.y + 17}, 2, WHITE);
+        DrawLineEx({center.x - 15, center.y - 9}, {center.x - 5, center.y - 9}, 2, WHITE);
+        DrawLineEx({center.x + 5, center.y - 9}, {center.x + 15, center.y - 9}, 2, WHITE);
+    } else {
+        DrawLineEx({center.x + 5, center.y - 20}, {center.x - 12, center.y + 1}, 5, WHITE);
+        DrawLineEx({center.x - 12, center.y + 1}, {center.x + 3, center.y + 1}, 5, WHITE);
+        DrawLineEx({center.x + 3, center.y + 1}, {center.x - 5, center.y + 20}, 5, WHITE);
+        DrawLineEx({center.x - 5, center.y + 20}, {center.x + 15, center.y - 5}, 5, WHITE);
+    }
 }
 
 void DrawFittedText(Font font, const char* value, Rectangle bounds,
@@ -215,7 +250,7 @@ void DrawSettingsPage(Font font, const Settings& settings, int capturing, const 
     ClearBackground(darkBlue);
     DrawRectangleRounded({40, 25, 620, 590}, 0.09f, 8, lightBlue);
     DrawFittedText(font, "SETTINGS", {55, 35, 590, 63}, 48, WHITE);
-    DrawFittedText(font, "CLICK A KEY, THEN PRESS A NEW KEY", {65, 96, 570, 38}, 21, WHITE);
+    DrawFittedText(font, "CLICK A KEY, THEN PRESS A NEW KEY", {65, 96, 570, 34}, 21, WHITE);
     for (int i = 0; i < static_cast<int>(Action::Count); ++i) {
         Rectangle row = SettingsKeyButton(i);
         DrawFittedText(font, Settings::ActionName(static_cast<Action>(i)), {85, row.y, 260, row.height}, 24, WHITE);
@@ -290,19 +325,78 @@ void DrawStartMenu(Font font, Difficulty selected, const string& profileName,
     DrawFittedText(font, profileName.empty() || editingName ? "SAVE NAME FIRST" : "START / ENTER",
                    MENU_START, 29, WHITE);
     DrawButton(MENU_SETTINGS, darkBlue);
-    DrawCircleLines(112, 430, 15, WHITE);
-    DrawCircleLines(112, 430, 6, WHITE);
-    for (int i = 0; i < 8; ++i) {
-        float angle = float(i) * 0.785398f;
-        DrawLineEx({112 + 18 * cosf(angle), 430 + 18 * sinf(angle)},
-                   {112 + 23 * cosf(angle), 430 + 23 * sinf(angle)}, 3, WHITE);
-    }
-    DrawFittedText(font, "SETTINGS", {142, 407, 155, 45}, 25, WHITE);
+    DrawMenuIcon(0, {112, 429});
+    DrawFittedText(font, "SETTINGS", {143, 407, 154, 45}, 25, WHITE);
     DrawButton(MENU_SCORES, darkBlue);
-    DrawFittedText(font, "HIGHSCORES", MENU_SCORES, 26, WHITE);
+    DrawMenuIcon(1, {386, 429});
+    DrawFittedText(font, "HIGHSCORES", {416, 407, 196, 45}, 25, WHITE);
+    DrawButton(MENU_TUTORIAL, darkBlue);
+    DrawMenuIcon(2, {112, 488});
+    DrawFittedText(font, "HOW TO PLAY", {143, 466, 194, 45}, 25, WHITE);
     DrawButton(MENU_FX_TEST, darkBlue);
-    DrawFittedText(font, "FX TEST", MENU_FX_TEST, 28, WHITE);
+    DrawMenuIcon(3, {386, 488});
+    DrawFittedText(font, "FX TEST", {416, 466, 196, 45}, 25, WHITE);
     DrawFittedText(font, "ESC - EXIT", {205, 523, 290, 30}, 20, WHITE);
+}
+
+void DrawTutorialScreen(Font font, Game& game, const Settings& settings,
+                        int lesson, int step, double progress)
+{
+    ClearBackground(darkBlue);
+    DrawRectangleRounded({325, 15, 360, 590}, 0.10f, 8, lightBlue);
+    Vector2 shake = settings.shake ? game.GetShakeOffset() : Vector2{0, 0};
+    Camera2D camera = {shake, {0, 0}, 0, 1};
+    BeginMode2D(camera);
+    game.Draw();
+    EndMode2D();
+    DrawFittedText(font, "HOW TO PLAY", {335, 27, 340, 52}, 42, WHITE);
+    DrawFittedText(font, "WATCH THE GAME PLAY", {335, 80, 340, 34}, 21, WHITE);
+    const char* names[] = {"CONTROLS", "T-SPIN", "COMBO", "BACK-TO-BACK"};
+    for (int i = 0; i < 4; ++i) {
+        Rectangle button = TutorialChoice(i);
+        DrawButton(button, i == lesson ? darkBlue : Fade(darkBlue, 0.55f));
+        DrawFittedText(font, names[i], button, 21, WHITE);
+    }
+    const char* instructions[][3] = {
+        {"MOVE, ROTATE, HOLD", "THEN HARD DROP", "ALL KEYS CAN BE CHANGED"},
+        {"ROTATE T INTO A SLOT", "3 CORNERS MUST BE BLOCKED", "T-SPIN SINGLE: +800"},
+        {"CLEAR LINES WITH", "CONSECUTIVE PIECES", "2ND CLEAR: +50 BONUS"},
+        {"CLEAR 4 LINES TWICE", "WITHOUT A NORMAL CLEAR", "2ND TETRIS: +50%"}
+    };
+    for (int line = 0; line < 3; ++line)
+        DrawFittedText(font, instructions[lesson][line],
+                       {337, float(238 + line * 30), 336, 28}, 23, WHITE);
+    string sequence = lesson == 0 ?
+        Settings::KeyName(settings.keys[static_cast<int>(Action::Left)]) + " > " +
+        Settings::KeyName(settings.keys[static_cast<int>(Action::RotateLeft)]) + " > " +
+        Settings::KeyName(settings.keys[static_cast<int>(Action::Rotate)]) + " > " +
+        Settings::KeyName(settings.keys[static_cast<int>(Action::Hold)]) + " > " +
+        Settings::KeyName(settings.keys[static_cast<int>(Action::Drop)]) :
+        lesson == 1 ?
+        Settings::KeyName(settings.keys[static_cast<int>(Action::Rotate)]) + " > " +
+        Settings::KeyName(settings.keys[static_cast<int>(Action::Drop)]) :
+        Settings::KeyName(settings.keys[static_cast<int>(Action::Drop)]) + " > " +
+        Settings::KeyName(settings.keys[static_cast<int>(Action::Drop)]);
+    DrawFittedText(font, sequence.c_str(), {340, 326, 330, 27}, 19, GOLD);
+    string action;
+    if (lesson == 0) {
+        const char* labels[] = {"MOVE LEFT", "ROTATE LEFT", "ROTATE RIGHT", "HOLD", "HARD DROP"};
+        const Action keys[] = {Action::Left, Action::RotateLeft, Action::Rotate, Action::Hold, Action::Drop};
+        int shown = std::min(step, 4);
+        action = string(labels[shown]) + " / " + Settings::KeyName(settings.keys[static_cast<int>(keys[shown])]);
+    } else if (lesson == 1)
+        action = step == 0 ? "ROTATE / " + Settings::KeyName(settings.keys[static_cast<int>(Action::Rotate)]) :
+                             "DROP / " + Settings::KeyName(settings.keys[static_cast<int>(Action::Drop)]);
+    else action = "DROP / " + Settings::KeyName(settings.keys[static_cast<int>(Action::Drop)]);
+    DrawRectangleRounded({340, 356, 330, 51}, 0.18f, 6, darkBlue);
+    DrawFittedText(font, action.c_str(), {345, 360, 320, 43}, 23, WHITE);
+    DrawFittedText(font, ("DEMO SCORE  " + to_string(game.score)).c_str(),
+                   {340, 412, 330, 39}, 25, GOLD);
+    DrawFittedText(font, "AUTO REPLAY - NO SCORE SAVED", {340, 496, 330, 30}, 19, WHITE);
+    DrawRectangle(350, 533, 320, 5, Fade(WHITE, 0.25f));
+    DrawRectangle(350, 533, int(320 * std::clamp(progress, 0.0, 1.0)), 5, GOLD);
+    DrawButton(TUTORIAL_BACK, darkBlue);
+    DrawFittedText(font, "BACK / ESC", TUTORIAL_BACK, 25, WHITE);
 }
 
 void DrawFxPreviewScreen(Font font, Game& game, bool shakeEnabled, bool autoDrop)
@@ -352,6 +446,10 @@ int main()
     ScoreStore scores;
     bool inMenu = true;
     bool showScores = false;
+    bool showTutorial = false;
+    int tutorialLesson = 0;
+    int tutorialStep = 0;
+    double tutorialStartedAt = 0.0;
     bool fxPreview = false;
     double previewNextAt = -1.0;
     double previewAutoAt = 0.0;
@@ -367,6 +465,7 @@ int main()
     string nameDraft;
     string nameMessage;
     bool editingName = false;
+    bool escapeReturnedToMenu = false;
     bool saveFailed = false;
     Difficulty selected = Difficulty::Easy;
     PauseMusicStream(game.music);
@@ -375,24 +474,87 @@ int main()
     while(WindowShouldClose()==false)
     {
         UpdateMusicStream(game.music);
+        if (!IsKeyDown(KEY_ESCAPE)) escapeReturnedToMenu = false;
         bool clicked = IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
         Vector2 mouse = GetMousePosition();
         if (clicked) game.Click();
         if (inMenu)
         {
+            if (showTutorial)
+            {
+                if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_F2) ||
+                    (clicked && CheckCollisionPointRec(mouse, TUTORIAL_BACK))) {
+                    showTutorial = false;
+                    escapeReturnedToMenu = IsKeyDown(KEY_ESCAPE);
+                    game.OpenMenu();
+                    BeginDrawing();
+                    DrawStartMenu(font, selected, profileName, nameDraft, editingName, nameMessage);
+                    EndDrawing();
+                    continue;
+                }
+                for (int i = 0; i < 4; ++i)
+                    if (clicked && CheckCollisionPointRec(mouse, TutorialChoice(i))) {
+                        tutorialLesson = i;
+                        tutorialStep = 0;
+                        tutorialStartedAt = GetTime();
+                        game.PrepareTutorial(i);
+                    }
+                double elapsed = GetTime() - tutorialStartedAt;
+                double length = tutorialLesson == 0 ? 5.4 : tutorialLesson == 1 ? 4.3 : 5.3;
+                if (elapsed >= length) {
+                    tutorialStep = 0;
+                    tutorialStartedAt = GetTime();
+                    game.PrepareTutorial(tutorialLesson);
+                    elapsed = 0.0;
+                }
+                const double controls[] = {0.7, 1.4, 2.1, 2.8, 3.6};
+                const double spin[] = {1.0, 1.9};
+                const double chain[] = {1.0, 2.4, 3.4};
+                const double* times = tutorialLesson == 0 ? controls : tutorialLesson == 1 ? spin : chain;
+                int count = tutorialLesson == 0 ? 5 : tutorialLesson == 1 ? 2 : 3;
+                if (tutorialStep < count && elapsed >= times[tutorialStep]) {
+                    if (tutorialLesson == 0) {
+                        if (tutorialStep == 0) game.MoveBlockLeft();
+                        if (tutorialStep == 1) game.RotateBlock(false);
+                        if (tutorialStep == 2) game.RotateBlock(true);
+                        if (tutorialStep == 3) game.HoldBlock();
+                        if (tutorialStep == 4) game.HardDrop();
+                    } else if (tutorialLesson == 1) {
+                        if (tutorialStep == 0) game.RotateBlock(true);
+                        if (tutorialStep == 1) game.HardDrop();
+                    } else {
+                        if (tutorialStep == 1) game.PrepareTutorial(tutorialLesson, true);
+                        else game.HardDrop();
+                    }
+                    ++tutorialStep;
+                }
+                BeginDrawing();
+                DrawTutorialScreen(font, game, settings, tutorialLesson, tutorialStep, elapsed / length);
+                EndDrawing();
+                continue;
+            }
             if (showSettings)
             {
+                if (IsKeyPressed(KEY_ESCAPE)) {
+                    capturing = -1;
+                    showSettings = false;
+                    escapeReturnedToMenu = true;
+                    game.OpenMenu();
+                    BeginDrawing();
+                    DrawStartMenu(font, selected, profileName, nameDraft, editingName, nameMessage);
+                    EndDrawing();
+                    continue;
+                }
                 if (capturing >= 0) {
                     int key = GetKeyPressed();
-                    if (key == KEY_ESCAPE) capturing = -1;
-                    else if (key != 0) {
+                    if (key != 0) {
                         if (settings.Bind(static_cast<Action>(capturing), key)) {
                             game.SetSettings(settings); settings.Save(); settingsMessage = "KEY SAVED";
                         } else settingsMessage = "KEY RESERVED OR ALREADY USED";
                         capturing = -1;
                     }
                 } else {
-                    if (IsKeyPressed(KEY_ESCAPE) || (clicked && CheckCollisionPointRec(mouse, SETTINGS_BACK)))
+                    if (clicked && CheckCollisionPointRec(mouse, SETTINGS_BACK))
                     { showSettings = false; game.OpenMenu(); }
                     else if (clicked) {
                         for (int i = 0; i < static_cast<int>(Action::Count); ++i)
@@ -413,7 +575,10 @@ int main()
                         }
                     }
                 }
-                BeginDrawing(); DrawSettingsPage(font, settings, capturing, settingsMessage); EndDrawing();
+                BeginDrawing();
+                if (showSettings) DrawSettingsPage(font, settings, capturing, settingsMessage);
+                else DrawStartMenu(font, selected, profileName, nameDraft, editingName, nameMessage);
+                EndDrawing();
                 continue;
             }
             if (showScores)
@@ -426,7 +591,7 @@ int main()
                 if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_F2) ||
                     IsKeyPressed(KEY_BACKSPACE) ||
                     (clicked && CheckCollisionPointRec(mouse, SCORES_BACK)))
-                { showScores = false; game.OpenMenu(); }
+                { showScores = false; escapeReturnedToMenu = IsKeyDown(KEY_ESCAPE); game.OpenMenu(); }
                 BeginDrawing();
                 if (showScores) DrawHighScoresPage(font, scores, scoreFilter);
                 else DrawStartMenu(font, selected, profileName, nameDraft, editingName, nameMessage);
@@ -456,6 +621,10 @@ int main()
                 {
                     editingName = false;
                     nameDraft.clear();
+                    BeginDrawing();
+                    DrawStartMenu(font, selected, profileName, nameDraft, editingName, nameMessage);
+                    EndDrawing();
+                    continue;
                 }
             }
             if ((IsKeyPressed(KEY_ENTER) && editingName) ||
@@ -478,7 +647,7 @@ int main()
                 BeginDrawing(); DrawStartMenu(font, selected, profileName, nameDraft, editingName, nameMessage); EndDrawing();
                 continue;
             }
-            if (IsKeyPressed(KEY_ESCAPE)) break;
+            if (IsKeyPressed(KEY_ESCAPE) && !escapeReturnedToMenu) break;
             if (clicked && CheckCollisionPointRec(mouse, MENU_SETTINGS)) {
                 showSettings = true;
                 game.OpenMenu();
@@ -491,6 +660,20 @@ int main()
                 game.OpenMenu();
                 BeginDrawing();
                 DrawHighScoresPage(font, scores, scoreFilter);
+                EndDrawing();
+                continue;
+            }
+            if (clicked && CheckCollisionPointRec(mouse, MENU_TUTORIAL))
+            {
+                showTutorial = true;
+                tutorialLesson = 0;
+                tutorialStep = 0;
+                tutorialStartedAt = GetTime();
+                game.PrepareTutorial(0);
+                game.OpenMenu();
+                PauseMusicStream(game.music);
+                BeginDrawing();
+                DrawTutorialScreen(font, game, settings, tutorialLesson, tutorialStep, 0.0);
                 EndDrawing();
                 continue;
             }
@@ -541,7 +724,11 @@ int main()
             {
                 fxPreview = false;
                 inMenu = true;
+                escapeReturnedToMenu = IsKeyDown(KEY_ESCAPE);
                 game.OpenMenu();
+                BeginDrawing();
+                DrawStartMenu(font, selected, profileName, nameDraft, editingName, nameMessage);
+                EndDrawing();
                 continue;
             }
             if (IsKeyPressed(KEY_F4) || (clicked && CheckCollisionPointRec(mouse, PREVIEW_COLOR)))

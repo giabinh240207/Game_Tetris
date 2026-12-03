@@ -24,6 +24,7 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 | **Core** | Tính điểm khi xóa hàng & rơi nhanh | ✅ Đã có | Xóa 1/2/3/4 hàng (`100/300/500/800`), Soft Drop (`+1`/hàng rơi thật) và Hard Drop (`+2`/hàng) |
 | **Core** | Phát hiện Game Over & chơi lại (`Enter`) | ✅ Đã hoàn thành | Có `gameOver`, `Enter` → `Reset()` (reset lưới, khối và `score = 0`) |
 | **Trải nghiệm** | Sảnh chờ và hướng dẫn phím | ✅ Đã có | `DrawStartMenu()` trong `src/main.cpp`; `Enter` bắt đầu ván |
+| **Trải nghiệm** | Hướng dẫn tương tác tự chạy | ✅ Trên nhánh `codex/ccw-advanced-scoring` | `DrawTutorialScreen()` trong `src/main.cpp`, `Game::PrepareTutorial()`; bốn bài lặp, đổi bài bằng chuột, `Esc` về menu chính, điểm thưởng hiện trong bảng chơi, không lưu điểm |
 | **Trải nghiệm** | Hiệu ứng khi xóa hàng | ✅ Đã có | Chớp sáng tại hàng xóa và hiện điểm cộng trong `Game::Draw()` |
 | **Extended** | Âm thanh (nhạc nền + hiệu ứng xoay/xóa hàng) | 🟢 Đã làm ~80% | `Sounds/*.ogg`, `menu_click.wav`, `rotate.mp3`, `clear.mp3` trong `Game` |
 | **Extended** | Tạm dừng/Tiếp tục (`Esc`, `P` hoặc `F1`) | ✅ Đã có | `main.cpp` mở menu Pause bằng icon; `Game` dừng điều khiển và nhạc, nhịp rơi được đặt lại |
@@ -93,8 +94,8 @@ Các tính năng của game Tetris được chia thành hai nhóm:
   - `Grid::ClearFullRows()` duyệt từ hàng đáy (`row = 19`) lên đỉnh (`row = 0`) trong một lần quét:
     - Nếu `IsRowFull(row)` đúng → gọi `ClearRow(row)` và tăng biến đếm `completed`.
     - Nếu hàng chưa đầy và `completed > 0` → gọi `MoveRowDown(row, completed)` để kéo hàng xuống đúng `completed` bậc.
-  - Khi `LineClear > 0` trong `Game::LockBlock()`, game gọi `UpdateScore(LineClear, 0)` và phát `clearSound`.
-  - `Grid::ClearFullRows()` cũng có thể trả về danh sách chỉ số hàng vừa xóa. `Game::Draw()` dùng danh sách đó để chớp sáng trong `0.45s` và hiện điểm thưởng trong `0.85s`.
+  - Khi khối khóa, `Game::LockBlock()` gọi `AwardLockScore()` để tính xóa hàng, T-Spin, Combo và Back-to-Back; xóa hàng phát `clearSound`.
+  - `Grid::ClearFullRows()` cũng có thể trả về danh sách chỉ số hàng vừa xóa. `Game::Draw()` dùng danh sách đó để chớp sáng trong `0.45s` và hiện điểm thưởng cùng nhãn T-Spin/Combo/B2B trong `0.85s`.
 
 ### 2.6. Tính điểm (`✅ Đã có 4 hàng và Soft Drop hợp lệ`)
 
@@ -107,6 +108,9 @@ Các tính năng của game Tetris được chia thành hai nhóm:
   - Nhấn xuống nhanh (**Soft Drop**): `+1` điểm mỗi hàng khối thực sự rơi (`UpdateScore(0, 1)`)
   - Nhấn `Space` (**Hard Drop**): `+2` điểm mỗi hàng rơi (`Game::HardDrop()`)
 - `MoveBlockDown()` trả về `true` khi di chuyển thành công; nếu gặp đáy/khối khác, hàm trả `false` và bắt đầu lock delay 0,5 giây; `HardDrop()` vẫn khóa ngay. `HandleInput()` chỉ cộng điểm Soft Drop khi nhận `true`.
+- T-Spin yêu cầu khối T vừa xoay thành công là hành động di chuyển cuối cùng và ít nhất 3/4 góc quanh tâm T bị chắn. Xoay không xóa hàng `+400`; xóa 1/2/3 hàng lần lượt `+800/+1200/+1600`.
+- Back-to-Back thưởng thêm 50% điểm gốc cho Tetris/T-Spin xóa hàng tiếp theo trong chuỗi; lượt không xóa hàng không ngắt chuỗi, xóa hàng thường ngắt. Combo thưởng `50 × (số lượt xóa hàng liên tiếp − 1)`, đặt khối không xóa hàng sẽ reset Combo.
+- Settings lưu phiên bản 2 với 8 phím, thêm xoay trái mặc định `Z`; file phiên bản 1 được nạp và tự bổ sung phím mới.
 
 ### 2.7. Điều khiển (`✅ Đã có Hard Drop, Pause, Hold và giữ phím`)
 
@@ -118,6 +122,7 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 | `←` | `←` mặc định | Di chuyển khối sang trái (`MoveBlockLeft()`) | ✅ Đã có |
 | `↓` | `↓` mặc định | Rơi xuống 1 ô, cộng 1 điểm nếu thật sự di chuyển (Soft Drop) | ✅ Đã có |
 | `↑` | `↑` mặc định | Xoay khối (`RotateBlock()`) | ✅ Đã có |
+| `Z` | `Z` mặc định, đổi được trong Settings | Xoay ngược chiều theo SRS | ✅ Đã có |
 | `C` mặc định | `C` mặc định | Cất/đổi khối trong Hold, một lần mỗi khối | ✅ Đã có |
 | `Space` | `Space` | Thả khối xuống vị trí thấp nhất, khóa ngay và cộng `+2` điểm/hàng rơi | ✅ Đã có |
 | *(Bổ sung)* | `Esc`, `P` hoặc `F1` | Mở/đóng menu Pause, tạm dừng / tiếp tục cả nhạc nền | ✅ Đã có |
