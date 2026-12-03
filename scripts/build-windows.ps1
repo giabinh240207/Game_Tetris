@@ -22,7 +22,8 @@ Get-Process -Name 'tetris*' -ErrorAction SilentlyContinue |
 
 $sourceFiles = @(
     'src/main.cpp', 'src/Game.cpp', 'src/Grid.cpp', 'src/Block.cpp',
-    'src/ScoreStore.cpp', 'src/colors.cpp', 'src/position.cpp'
+    'src/ScoreStore.cpp', 'src/Settings.cpp', 'src/PlayerProfile.cpp',
+    'src/colors.cpp', 'src/position.cpp'
 )
 $arguments = @('-std=c++17', '-Wall', '-Wextra') + $sourceFiles +
     @('-Isrc', '-o', 'build/tetris.exe', '-lraylib', '-lopengl32', '-lgdi32', '-lwinmm')

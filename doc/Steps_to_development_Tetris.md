@@ -239,7 +239,7 @@ Khi một khối chạm đáy trong `Game::LockBlock()`:
 ## 12. Add Sounds (`src/Game.h`, `src/Game.cpp`, `src/main.cpp`, `Sounds/`)
 
 - **Tài nguyên âm thanh:**
-  - `Sounds/music.mp3`: nhạc nền lặp liên tục trong suốt ván chơi.
+  - `Sounds/crazy_chiptune.ogg` hoặc `Sounds/overworld_chiptune.ogg`: nhạc nền CC0 chọn trong Settings.
   - `Sounds/rotate.mp3`: hiệu ứng khi xoay khối thành công trong `Game::RotateBlock()`.
   - `Sounds/clear.mp3`: hiệu ứng khi xóa được ít nhất 1 hàng trong `Game::LockBlock()`.
 - **Quản lý vòng đời theo RAII:**

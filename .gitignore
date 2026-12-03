@@ -2,6 +2,8 @@
 .pdf
 build/
 data/highscores.txt
+data/settings.txt
+data/player.txt
 *.o
 *.d
 *.dSYM/
