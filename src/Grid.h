@@ -9,12 +9,13 @@ class Grid
     public:
         Grid(); 
         void Initialize();
-        void Print();
         void Draw();
         bool IsCellOutside(int row, int column);
         int grid[20][20];
         bool IsCellEmpty(int row, int column);
         int ClearFullRows();
+        // lay gia tri tu private
+        int getCellSize();
     private:
         int numRows, numColumns;
         int cellSize;

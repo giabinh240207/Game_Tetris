@@ -3,6 +3,11 @@
 #include "colors.h"
 using namespace std;
 
+// lay gia tri trong private 
+int Grid::getCellSize(){
+    return cellSize;
+}
+
 Grid::Grid()
 {
     numRows = 20;
@@ -26,7 +31,7 @@ void Grid::Draw()
     for(int row=0; row<numRows ; row++){
         for(int col = 0; col < numColumns ; col ++){
             int cellValue = grid[row][col]; 
-            DrawRectangle(col*cellSize+1,row*cellSize+1,cellSize-1,cellSize-1,colors[cellValue]); // toa do x,y chieu cao h va chieu rong w , mau colors
+            DrawRectangle(col*cellSize+11,row*cellSize+11,cellSize-1,cellSize-1,colors[cellValue]); // toa do x,y chieu cao h va chieu rong w , mau colors
         }
     }
 }

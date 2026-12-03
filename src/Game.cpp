@@ -3,6 +3,10 @@
 #include <ctime>
 #include <random>
 
+
+const int GRID_X = 11;   // lề trái của lưới
+const int GRID_Y = 11;   // lề trên của lưới
+
 using namespace std;
 
 static mt19937 rng(random_device{}()); //ham random
@@ -31,8 +35,10 @@ vector<Block> Game::GetAllBlocks(){
 
 void Game::Draw()
 {
+    BeginScissorMode(GRID_X,GRID_Y,10*grid.getCellSize(),20*grid.getCellSize());
     grid.Draw();
     currentBlock.Draw();
+    EndScissorMode();
 }
 
 void Game::HandleInput(){
