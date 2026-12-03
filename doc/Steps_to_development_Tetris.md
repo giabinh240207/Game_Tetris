@@ -104,7 +104,7 @@ classDiagram
 - Khởi tạo cửa sổ game với kích thước `500 × 620` px và tốc độ khung hình mục tiêu `SetTargetFPS(60)`.
 - Nạp font chữ pixel `Font/monogram.ttf` qua `LoadFontEx("Font/monogram.ttf", 64, 0, 0)`.
 - Khởi tạo đối tượng điều phối chính `Game game = Game();`.
-- Định nghĩa hàm `EventTriggered(double interval)` sử dụng `GetTime()` và biến `lastUpdateTime` để kích hoạt rơi khối tự động theo chu kỳ `interval = 0.3` giây mà không làm đóng băng vòng lặp vẽ 60 FPS.
+- Định nghĩa hàm `EventTriggered(double interval)` sử dụng `GetTime()` và biến `lastUpdateTime` để kích hoạt rơi khối tự động theo chu kỳ `interval = 0.7` giây mà không làm đóng băng vòng lặp vẽ 60 FPS.
 
 ### Vòng lặp chính (`Game loop`)
 Trong `while (WindowShouldClose() == false)` thực hiện tuần tự 3 pha mỗi frame:
