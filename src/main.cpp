@@ -69,6 +69,38 @@ void DrawButton(Rectangle rect, Color color)
     DrawRectangleRounded(rect, 0.2f, 6, hover ? ColorBrightness(color, 0.18f) : color);
 }
 
+void DrawMenuIcon(int kind, Vector2 center)
+{
+    if (kind == 0) {
+        DrawCircleLines(int(center.x), int(center.y), 14, WHITE);
+        DrawCircleLines(int(center.x), int(center.y), 5, WHITE);
+        for (int i = 0; i < 8; ++i) {
+            float angle = float(i) * 0.785398f;
+            DrawLineEx({center.x + 18 * cosf(angle), center.y + 18 * sinf(angle)},
+                       {center.x + 23 * cosf(angle), center.y + 23 * sinf(angle)}, 3, WHITE);
+        }
+    } else if (kind == 1) {
+        DrawLineEx({center.x - 19, center.y + 14}, {center.x + 19, center.y + 14}, 4, WHITE);
+        DrawLineEx({center.x - 19, center.y + 11}, {center.x - 19, center.y - 12}, 3, WHITE);
+        DrawLineEx({center.x - 19, center.y - 12}, {center.x - 8, center.y - 2}, 3, WHITE);
+        DrawLineEx({center.x - 8, center.y - 2}, {center.x, center.y - 18}, 3, WHITE);
+        DrawLineEx({center.x, center.y - 18}, {center.x + 8, center.y - 2}, 3, WHITE);
+        DrawLineEx({center.x + 8, center.y - 2}, {center.x + 19, center.y - 12}, 3, WHITE);
+        DrawLineEx({center.x + 19, center.y - 12}, {center.x + 19, center.y + 11}, 3, WHITE);
+    } else if (kind == 2) {
+        DrawRectangleLinesEx({center.x - 19, center.y - 16, 18, 31}, 3, WHITE);
+        DrawRectangleLinesEx({center.x + 1, center.y - 16, 18, 31}, 3, WHITE);
+        DrawLineEx({center.x, center.y - 15}, {center.x, center.y + 17}, 2, WHITE);
+        DrawLineEx({center.x - 15, center.y - 9}, {center.x - 5, center.y - 9}, 2, WHITE);
+        DrawLineEx({center.x + 5, center.y - 9}, {center.x + 15, center.y - 9}, 2, WHITE);
+    } else {
+        DrawLineEx({center.x + 5, center.y - 20}, {center.x - 12, center.y + 1}, 5, WHITE);
+        DrawLineEx({center.x - 12, center.y + 1}, {center.x + 3, center.y + 1}, 5, WHITE);
+        DrawLineEx({center.x + 3, center.y + 1}, {center.x - 5, center.y + 20}, 5, WHITE);
+        DrawLineEx({center.x - 5, center.y + 20}, {center.x + 15, center.y - 5}, 5, WHITE);
+    }
+}
+
 void DrawFittedText(Font font, const char* value, Rectangle bounds,
                     float preferredSize, Color color, float spacing = 2)
 {
@@ -293,20 +325,17 @@ void DrawStartMenu(Font font, Difficulty selected, const string& profileName,
     DrawFittedText(font, profileName.empty() || editingName ? "SAVE NAME FIRST" : "START / ENTER",
                    MENU_START, 29, WHITE);
     DrawButton(MENU_SETTINGS, darkBlue);
-    DrawCircleLines(112, 430, 15, WHITE);
-    DrawCircleLines(112, 430, 6, WHITE);
-    for (int i = 0; i < 8; ++i) {
-        float angle = float(i) * 0.785398f;
-        DrawLineEx({112 + 18 * cosf(angle), 430 + 18 * sinf(angle)},
-                   {112 + 23 * cosf(angle), 430 + 23 * sinf(angle)}, 3, WHITE);
-    }
-    DrawFittedText(font, "SETTINGS", {142, 407, 155, 45}, 25, WHITE);
+    DrawMenuIcon(0, {112, 429});
+    DrawFittedText(font, "SETTINGS", {143, 407, 154, 45}, 25, WHITE);
     DrawButton(MENU_SCORES, darkBlue);
-    DrawFittedText(font, "HIGHSCORES", MENU_SCORES, 26, WHITE);
+    DrawMenuIcon(1, {386, 429});
+    DrawFittedText(font, "HIGHSCORES", {416, 407, 196, 45}, 25, WHITE);
     DrawButton(MENU_TUTORIAL, darkBlue);
-    DrawFittedText(font, "HOW TO PLAY / F5", MENU_TUTORIAL, 23, WHITE);
+    DrawMenuIcon(2, {112, 488});
+    DrawFittedText(font, "HOW TO PLAY", {143, 466, 194, 45}, 25, WHITE);
     DrawButton(MENU_FX_TEST, darkBlue);
-    DrawFittedText(font, "FX TEST", MENU_FX_TEST, 25, WHITE);
+    DrawMenuIcon(3, {386, 488});
+    DrawFittedText(font, "FX TEST", {416, 466, 196, 45}, 25, WHITE);
     DrawFittedText(font, "ESC - EXIT", {205, 523, 290, 30}, 20, WHITE);
 }
 
@@ -612,7 +641,7 @@ int main()
                 EndDrawing();
                 continue;
             }
-            if (IsKeyPressed(KEY_F5) || (clicked && CheckCollisionPointRec(mouse, MENU_TUTORIAL)))
+            if (clicked && CheckCollisionPointRec(mouse, MENU_TUTORIAL))
             {
                 showTutorial = true;
                 tutorialLesson = 0;
