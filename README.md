@@ -35,6 +35,7 @@
 - **Điểm cao:** chọn profile tên tối đa 12 ký tự trước khi vào ván; Game Over tự lưu điểm theo profile đó. `HIGHSCORES` trong menu có Top 10 chung hoặc theo Easy/Normal/Hard; dữ liệu 4 cột cũ vẫn đọc được với tên `ANON`. Trong ván chỉ có vương miện và điểm cao của profile đang chơi.
 - **Settings (bánh răng):** đổi 8 phím gameplay bằng chuột và phím mới, lưu vào `data/settings.txt`; bật/tắt riêng nhạc, SFX và rung; chuyển giữa hai bản nhạc chiptune CC0. Nút trong Pause vẫn bật/tắt âm thanh và rung. Menu có tiếng click tự tạo cho nút bấm.
 - **SFX mới:** mở menu phát tiếng pop, Hard Drop phát tiếng sét ngắn kèm va chạm, còn khối tự khóa phát tiếng va chạm. Tất cả theo công tắc SFX trong Settings.
+- **HOW TO PLAY:** bấm nút ở sảnh chờ hoặc `F5` để xem bốn bài tự phát và lặp lại: Controls, T-Spin Single, Combo hai lượt, Back-to-Back hai lần Tetris. Bấm chuột đổi bài; màn hình hiện chuỗi phím theo Settings, khối tự thao tác bằng logic game thật, điểm và hiệu ứng tương ứng. Điểm demo không lưu vào bảng điểm. Sáu tiếng pixel riêng cho bài hướng dẫn được tạo bằng `scripts/generate-tutorial-sounds.py`.
 
 ### Định hướng mở rộng tiếp theo
 - Việc cần làm tiếp: **Chơi với AI (2 màn hình)**, **đổi màu khối theo mốc điểm / Theme / Particle** và **Multiplayer**.
