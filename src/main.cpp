@@ -7,6 +7,7 @@
 
 using namespace std;
 
+constexpr double INITIAL_DROP_INTERVAL = 0.7; // seconds per row
 double lastUpdateTime = 0; //Bien theo doi thoi gian cap nhat cuoi cung cua tro choi
 bool EventTriggered(double interval) // ham kiem tra xem mot khoan thoi gian nao do da troi qua hay chua 
 {
@@ -33,7 +34,7 @@ int main()
         // Restart the fall interval after pause, resume, or hard drop.
         if(game.paused || wasPaused != game.paused || hardDropPressed)
             lastUpdateTime = GetTime();
-        else if(EventTriggered(0.1))
+        else if(EventTriggered(INITIAL_DROP_INTERVAL))
             game.MoveBlockDown();
         BeginDrawing();
         ClearBackground(darkBlue);
