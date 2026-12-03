@@ -27,8 +27,14 @@ int main()
     while(WindowShouldClose()==false)
     {
         UpdateMusicStream(game.music);
+        bool wasPaused = game.paused;
+        bool hardDropPressed = !game.paused && !game.gameOver && IsKeyPressed(KEY_SPACE);
         game.HandleInput();
-        if(EventTriggered(0.1))   game.MoveBlockDown(); // xoay mot khoang thoi gian thi khoi se roi xuong 
+        // Restart the fall interval after pause, resume, or hard drop.
+        if(game.paused || wasPaused != game.paused || hardDropPressed)
+            lastUpdateTime = GetTime();
+        else if(EventTriggered(0.1))
+            game.MoveBlockDown();
         BeginDrawing();
         ClearBackground(darkBlue);
         // ve o nen 
@@ -50,6 +56,10 @@ int main()
         if(game.gameOver){
             DrawTextEx(font,"GAME OVER",{320,450},38,2,WHITE);
        }
+        else if(game.paused){
+            DrawTextEx(font,"PAUSED",{345,450},38,2,WHITE);
+            DrawTextEx(font,"P to resume",{320,490},25,2,WHITE);
+        }
         game.Draw();
         EndDrawing();
     }

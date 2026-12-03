@@ -66,6 +66,18 @@ void Game::HandleInput(){
         gameOver = false;
         Reset();
     }
+    if (!gameOver && IsKeyPressed(KEY_P))
+    {
+        paused = !paused;
+        if (paused) PauseMusicStream(music);
+        else ResumeMusicStream(music);
+    }
+    if (paused || gameOver) return;
+    if (IsKeyPressed(KEY_SPACE))
+    {
+        HardDrop();
+        return;
+    }
     if (IsKeyPressed(KEY_LEFT)||IsKeyPressed(KEY_A))  MoveBlockLeft();   // sang trái: cột -1
     if (IsKeyPressed(KEY_RIGHT)||IsKeyPressed(KEY_D)) MoveBlockRight();    // sang phải: cột +1
     if (IsKeyPressed(KEY_DOWN)||IsKeyPressed(KEY_S)){
@@ -77,7 +89,7 @@ void Game::HandleInput(){
 
 void Game::MoveBlockLeft()
 {
-     if (!gameOver)
+     if (!gameOver && !paused)
     {
         currentBlock.Move(0, -1);
         if (IsBlockOutSide() || BlockFits() == false)
@@ -88,7 +100,7 @@ void Game::MoveBlockLeft()
 }
 void Game::MoveBlockRight()
 {
-   if (!gameOver)
+   if (!gameOver && !paused)
     {
         currentBlock.Move(0, 1);
         if (IsBlockOutSide() || BlockFits() == false)
@@ -99,7 +111,7 @@ void Game::MoveBlockRight()
 }
 void Game::MoveBlockDown()
 {
-   if (!gameOver)
+   if (!gameOver && !paused)
     {
         currentBlock.Move(1, 0);
         if (IsBlockOutSide() || BlockFits() == false)
@@ -108,6 +120,25 @@ void Game::MoveBlockDown()
             LockBlock();
         }
     }
+}
+
+void Game::HardDrop()
+{
+    if (gameOver || paused) return;
+
+    int rowsDropped = 0;
+    while (true)
+    {
+        currentBlock.Move(1, 0);
+        if (IsBlockOutSide() || !BlockFits())
+        {
+            currentBlock.Move(-1, 0);
+            break;
+        }
+        ++rowsDropped;
+    }
+    score += 2 * rowsDropped;
+    LockBlock();
 }
 
 bool Game::IsBlockOutSide(){
@@ -120,7 +151,7 @@ bool Game::IsBlockOutSide(){
 }
 
 void Game::RotateBlock(){
-    if(!gameOver){
+    if(!gameOver && !paused){
         currentBlock.Rotate();
         if(IsBlockOutSide()||BlockFits()==false) currentBlock.UndoRotation(); // neu ma out thi dung viec xoay khoi 
         else PlaySound(rotateSound);
@@ -157,6 +188,7 @@ bool Game::BlockFits(){
 
 void Game::Reset()
 {
+    paused = false;
     grid.Initialize();
     blocks = GetAllBlocks();
     currentBlock = GetRandomBlock();
