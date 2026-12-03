@@ -146,7 +146,7 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
   - Phát nhạc CC0 đã chọn (`Sounds/*.ogg` qua `UpdateMusicStream(game.music)` trong `main.cpp`).
   - Hiệu ứng âm thanh khi xoay khối (`Sounds/rotate.mp3`) và khi xóa hàng (`Sounds/clear.mp3`).
 - **Phần cần hoàn thiện thêm:**
-  - Thêm hiệu ứng âm thanh **Game Over** và **Hard Drop / Lock Block**.
+  - Hiện đã có âm thanh Hard Drop và Lock Block; Game Over dùng tiếng pop khi mở menu kết thúc, có thể bổ sung âm riêng sau.
   - Settings bật/tắt riêng MUSIC/SFX/SHAKE, chọn hai track CC0 và lưu cấu hình; menu Pause có nút Sound/Shake.
 
 ### 3.2. Hoàn thiện & Cải tiến Gameplay cốt lõi (Ưu tiên triển khai ngay)
@@ -198,7 +198,7 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
 - **Đổi giao diện (Theme) theo màn / điểm:**
   - Tách bảng màu trong `src/colors.cpp` thành `Theme` (Neon, Pastel, Retro Classic) thay vì `const Color` toàn cục để chuyển theme tức thì khi lên cấp.
 - **Hiệu ứng Particle (khuyến khích trong đồ án SS004):**
-  - Đã có chớp sáng hàng xóa, điểm cộng nổi ngắn và rung hình ngắn có thể bật/tắt sau Hard Drop hoặc xóa hàng. Hard Drop dùng asset PNG tia sét do người dùng cung cấp, chuyển sang thang xám lúc nạp để tô theo màu khối; bấm ô `FX` hoặc `F4` cho xem trắng/xám. Asset quét xuống điểm đáp trong 0,20 giây, các ô đáp lóe theo màu khối vừa rơi; xóa hàng chớp trên các ô hàng vừa xóa. Chưa có âm thanh riêng cho Hard Drop. Nhãn menu/HUD căn theo kích thước font và tự giảm cỡ để không tràn khung. Nếu muốn mở rộng, tạo struct/class `Particle` cho hạt vỡ màu sắc.
+  - Đã có chớp sáng hàng xóa, điểm cộng nổi ngắn và rung hình ngắn có thể bật/tắt sau Hard Drop hoặc xóa hàng. Hard Drop dùng asset PNG tia sét do người dùng cung cấp, chuyển sang thang xám lúc nạp để tô theo màu khối; bấm ô `FX` hoặc `F4` cho xem trắng/xám. Asset quét xuống điểm đáp trong 0,20 giây, các ô đáp lóe theo màu khối vừa rơi; xóa hàng chớp trên các ô hàng vừa xóa. Hard Drop đã có tiếng sét và va chạm riêng. Nhãn menu/HUD căn theo kích thước font và tự giảm cỡ để không tràn khung. Nếu muốn mở rộng, tạo struct/class `Particle` cho hạt vỡ màu sắc.
   - Chế độ `FX TEST` mở từ sảnh chờ: mỗi lượt một khối, có nút `DROP` để thử riêng, giữ `Space` hoặc bật `AUTO DROP` để thả liên tục. Khối ẩn sau cú thả; khối kế tiếp trong chuỗi L/J/I/O/S/T/Z hiện sau 0,45 giây và tự thả sau khoảng nghỉ 0,28 giây. Bảng chơi luôn trống, không tăng điểm hay ghi High Score. Có nút đổi màu thử và về menu.
 
 ### 3.8. Chế độ nhiều người chơi (`Multiplayer`)
@@ -253,6 +253,7 @@ Các ý tưởng trong trao đổi nhóm được xếp theo phần người ch�
 | Profile tên và Top 10 theo độ khó | Đã cài đặt, cần playtest UI | Lưu tên trước START; mỗi tên có điểm cao riêng, giữ 10 bản ghi/profile/độ khó; menu có ALL/EASY/NORMAL/HARD |
 | Đổi phím từ Settings | Đã cài đặt, cần thử với UniKey/EVKey | 7 action, lưu file cục bộ, chặn trùng/phím menu, Reset Keys |
 | Music/SFX/Shake và nhạc CC0 | Đã cài đặt, cần nghe trực tiếp | Hai track CC0, click tự tổng hợp; Settings giữ trạng thái qua khởi động |
+| Popup, sét và va chạm | Đã cài đặt, cần nghe trong ván | Pop khi mở menu; sét + va chạm khi Hard Drop; va chạm nhẹ khi khối tự khóa; SFX có thể tắt |
 | Xoay SRS và lock delay | Đã cài đặt, cần playtest cảm giác | Xoay CW theo bảng SRS; 0,5 giây, tối đa 15 lần reset |
 
 Nguồn bảng kick: [TetrisWiki SRS](https://tetris.wiki/SRS). Lock delay chọn theo [TetrisWiki Guideline](https://tetris.wiki/Tetris_Guideline). Đây là implementation riêng của đồ án, không tự nhận tuân thủ toàn bộ Guideline.
@@ -262,3 +263,7 @@ Nguồn bảng kick: [TetrisWiki SRS](https://tetris.wiki/SRS). Lock delay chọ
 Ô tên ở sảnh chờ có placeholder `EX: BINH`; bấm để nhập với con trỏ nhấp nháy, rồi SAVE hoặc Enter. Phải lưu tên trước khi START. Tên chuẩn hóa chữ hoa, tối đa 12 ký tự ASCII; cùng tên dùng lại profile cũ, tên khác tạo profile điểm cao riêng. `data/player.txt` giữ profile đang chọn, `data/highscores.txt` giữ tối đa 10 ván mỗi profile và độ khó; bảng xếp hạng vẫn hiển thị Top 10 chung hoặc theo độ khó. Game Over tự lưu điểm, không hỏi tên lần nữa.
 
 Hiệu ứng chớp/rung tại ô đáp dùng màu của khối vừa khóa, cả khi Hard Drop và khi chạm đáy theo trọng lực/Soft Drop. Xóa hàng vẫn tăng cường độ rung, nhưng màu lấy từ khối tạo ra lượt xóa.
+
+### Âm thanh và gói Windows portable
+
+SFX bổ sung lấy từ các nguồn CC0 ghi trong `Sounds/ASSET_SOURCES.md`. Menu/Pause phát `menu_popup.ogg`; Hard Drop phát `hard_drop_lightning.wav` (đoạn 0,55 giây) và `block_land.wav`; khối tự khóa phát `block_land.wav`. Công tắc SFX trong Settings tắt cả ba. `scripts/package-windows.ps1` build và tạo `build/Tetris-Windows-Portable.zip` gồm EXE, DLL và toàn bộ asset cần để chơi trên máy Windows khác.
