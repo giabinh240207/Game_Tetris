@@ -103,10 +103,150 @@ Game_Tetris/
 ---
 
 ## 4. Hướng dẫn cài đặt & Build trên máy khác
-*(Đang cập nhật...)*
+
+### Yêu cầu chung
+- **Git** để clone mã nguồn.
+- **Trình biên dịch C++17:** `clang++` (macOS) hoặc `g++` (Windows MinGW-w64 / Linux).
+- **Thư viện Raylib** (khuyên dùng phiên bản `5.0` trở lên; dự án đã kiểm thử ổn định với `6.2`).
+
+```bash
+git clone https://github.com/giabinh240207/Game_Tetris.git
+cd Game_Tetris
+```
+
+> ⚠️ **Lưu ý quan trọng khi chạy:** Luôn chạy file thực thi từ **thư mục gốc của dự án** (`Game_Tetris/`) để game nạp đúng đường dẫn tương đối `Font/monogram.ttf` và `Sounds/*.mp3`.
+
+---
+
+### 4.1. Trên macOS (Intel `x86_64` & Apple Silicon `arm64`)
+
+1. **Cài đặt công cụ biên dịch (nếu chưa có):**
+   ```bash
+   xcode-select --install
+   ```
+2. **Cài đặt Raylib:**
+   - **Cách nhanh (macOS mới còn hỗ trợ Homebrew bottle):**
+     ```bash
+     brew install raylib
+     ```
+   - **Nếu máy chạy macOS cũ (như macOS 12 Monterey) không có bottle `cmake`:** Biên dịch trực tiếp thư viện tĩnh từ mã nguồn chính thức `raysan5/raylib` bằng `make` (~15 giây):
+     ```bash
+     git clone --depth 1 --branch 6.2 https://github.com/raysan5/raylib.git /tmp/raylib-build
+     make -C /tmp/raylib-build/src PLATFORM=PLATFORM_DESKTOP RAYLIB_LIBTYPE=STATIC -j4
+     mkdir -p /usr/local/include /usr/local/lib
+     cp /tmp/raylib-build/src/{raylib.h,raymath.h,rlgl.h} /usr/local/include/
+     cp /tmp/raylib-build/src/libraylib.a /usr/local/lib/
+     rm -rf /tmp/raylib-build
+     ```
+3. **Biên dịch và chạy bằng `Makefile`:**
+   ```bash
+   make run        # Biên dịch (bản debug) và mở cửa sổ game ngay
+   make debug      # Chỉ biên dịch với ký hiệu debug (-g -O0) -> build/tetris
+   make release    # Biên dịch tối ưu (-O2) -> build/tetris
+   make clean      # Xóa thư mục build/
+   ```
+4. **Hoặc dùng trực tiếp trong Visual Studio Code:**
+   - Cài extension được gợi ý: **C/C++ (`ms-vscode.cpptools`)** (xem `.vscode/extensions.json`).
+   - Build nhanh: nhấn **`Cmd + Shift + B`** (chạy task `Build Tetris`).
+   - Chạy & Debug với LLDB: nhấn **`F5`**.
+   - Hoặc bấm nút **▶ (Run Code)** nếu có extension Code Runner (`.vscode/settings.json` đã trỏ sẵn sang `make run`).
+
+---
+
+### 4.2. Trên Windows (MSYS2 / MinGW-w64)
+
+1. Tải và cài đặt **MSYS2**, sau đó mở terminal **MSYS2 UCRT64** và cài `gcc` + `raylib`:
+   ```bash
+   pacman -Syu
+   pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-raylib
+   ```
+2. Mở terminal tại thư mục gốc `Game_Tetris/` và biên dịch (liệt kê các file `.cpp` trừ `Blocks.cpp` vì `Game.h` đang `#include "Blocks.cpp"`):
+   ```bash
+   mkdir -p build
+   g++ -std=c++17 src/main.cpp src/Game.cpp src/Grid.cpp src/Block.cpp src/colors.cpp src/position.cpp -Isrc -o build/tetris.exe -lraylib -lopengl32 -lgdi32 -lwinmm
+   ./build/tetris.exe
+   ```
+   *(Hoặc dùng bộ cài Raylib chính thức từ raylib.com cho Notepad++ / MinGW nếu không dùng MSYS2.)*
+
+---
+
+### 4.3. Trên Linux (Ubuntu / Debian)
+
+1. Cài đặt công cụ biên dịch và `raylib` (hoặc các thư viện phụ thuộc X11/OpenGL nếu build từ nguồn):
+   ```bash
+   sudo apt update
+   sudo apt install -y build-essential git libasound2-dev libx11-dev libxrandr-dev libxi-dev libgl1-mesa-dev libglu1-mesa-dev libxcursor-dev libxinerama-dev libwayland-dev libxkbcommon-dev
+   ```
+   - Nếu distro hỗ trợ gói sẵn: `sudo apt install -y libraylib-dev`.
+   - Nếu chưa có gói sẵn, build từ nguồn tương tự macOS:
+     ```bash
+     git clone --depth 1 --branch 6.2 https://github.com/raysan5/raylib.git /tmp/raylib-build
+     make -C /tmp/raylib-build/src PLATFORM=PLATFORM_DESKTOP -j$(nproc)
+     sudo make -C /tmp/raylib-build/src install
+     sudo ldconfig
+     rm -rf /tmp/raylib-build
+     ```
+2. Biên dịch và chạy từ thư mục gốc `Game_Tetris/`:
+   ```bash
+   mkdir -p build
+   g++ -std=c++17 src/main.cpp src/Game.cpp src/Grid.cpp src/Block.cpp src/colors.cpp src/position.cpp -Isrc -o build/tetris -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+   ./build/tetris
+   ```
+
+---
 
 ## 5. Hướng dẫn chơi game
-*(Đang cập nhật...)*
+
+### 5.1. Mục tiêu & Luật chơi
+- Các khối **Tetromino** lần lượt xuất hiện ở đỉnh bảng chơi `20 × 10` và rơi xuống theo thời gian.
+- Người chơi di chuyển trái/phải, xoay khối hoặc tăng tốc rơi để lấp đầy các hàng ngang.
+- Khi một hoặc nhiều hàng ngang được lấp kín, các hàng đó tự động biến mất, các khối phía trên rơi xuống và người chơi được cộng điểm.
+- Trò chơi kết thúc (**GAME OVER**) khi các khối xếp chồng lên đỉnh bảng khiến khối tiếp theo không còn chỗ để xuất hiện.
+
+### 5.2. Bảy loại khối Tetromino (`src/Blocks.cpp`, `src/colors.cpp`)
+
+| `id` | Khối | Màu sắc | Đặc điểm |
+|:---:|:---:|---|---|
+| `1` | **L** | Cam (`orange`) | 4 hướng xoay, dùng lấp góc hoặc tạo bậc. |
+| `2` | **J** | Xanh dương (`blue`) | 4 hướng xoay, đối xứng ngược với khối L. |
+| `3` | **I** | Xanh lơ (`cyan`) | Thanh thẳng 4 ô, quan trọng để xóa nhiều hàng cùng lúc. |
+| `4` | **O** | Vàng (`yellow`) | Hình vuông `2 × 2`, giữ nguyên hình dạng khi xoay. |
+| `5` | **S** | Xanh lá (`green`) | 4 hướng xoay, phù hợp bề mặt lệch bậc. |
+| `6` | **T** | Tím (`magenta`) | 4 hướng xoay, rất linh hoạt để lấp khoảng trống chữ T. |
+| `7` | **Z** | Đỏ (`red`) | 4 hướng xoay, đối xứng với khối S. |
+
+### 5.3. Bảng phím điều khiển (`Game::HandleInput()`)
+
+| Phím điều khiển | Chức năng |
+|:---:|---|
+| `←` hoặc `A` | Di chuyển khối sang trái 1 cột |
+| `→` hoặc `D` | Di chuyển khối sang phải 1 cột |
+| `↓` hoặc `S` | Rơi nhanh xuống 1 hàng (**Soft Drop**, `+1` điểm/ô) |
+| `↑` hoặc `W` | Xoay khối theo chiều kim đồng hồ |
+| `Enter` | Chơi lại ván mới khi màn hình hiện **GAME OVER** |
+| `ESC` | Thoát trò chơi |
+
+*(Các phím dự kiến bổ sung ở giai đoạn tiếp theo: `Space` cho Hard Drop, `P` để Tạm dừng/Tiếp tục, `C` để Hold khối — xem [doc/Feature.md](doc/Feature.md).)*
+
+### 5.4. Cách tính điểm (`Game::UpdateScore()`)
+
+| Hành động | Điểm thưởng |
+|---|---|
+| Xóa **1 hàng** | `+100` điểm |
+| Xóa **2 hàng** cùng lúc | `+300` điểm |
+| Xóa **3 hàng** cùng lúc | `+500` điểm |
+| Nhấn xuống nhanh (**Soft Drop**) | `+1` điểm / mỗi bước |
+
+### 5.5. Một số mẹo chơi cơ bản
+- **Quan sát khung `Next`:** Dự tính trước vị trí đặt khối đang rơi dựa vào khối tiếp theo sắp xuất hiện.
+- **Giữ bề mặt tương đối phẳng:** Tránh tạo các lỗ hổng bị che kín bên dưới vì rất khó lấp lại ở các lượt sau.
+- **Chừa sẵn cột dọc cho khối `I`:** Chừa 1 cột trống ở mép trái hoặc phải để chờ khối `I` rơi xuống ăn nhiều hàng liên tiếp.
+
+---
 
 ## 6. Tài liệu kỹ thuật liên quan & Giấy phép
-*(Đang cập nhật...)*
+
+- **[doc/Feature.md](doc/Feature.md):** Đặc tả chi tiết tính năng Core & Extended, đối chiếu trạng thái với mã nguồn hiện tại và lộ trình cải tiến.
+- **[doc/Steps_to_development_Tetris.md](doc/Steps_to_development_Tetris.md):** Sơ đồ lớp OOP (Mermaid) và phân tích kỹ thuật từng bước từ 1 đến 12.
+- **Giấy phép:** Dự án được phát hành theo giấy phép **MIT** — xem chi tiết tại [LICENSE](LICENSE).
+
