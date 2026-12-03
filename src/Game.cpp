@@ -118,6 +118,29 @@ void Game::Draw()
                               10 * grid.getCellSize(), grid.getCellSize(), Fade(WHITE, alpha));
         }
     }
+    if (impactStartTime >= 0.0)
+    {
+        double elapsed = GetTime() - impactStartTime;
+        if (elapsed >= 0.0 && elapsed < 0.24)
+        {
+            float fade = static_cast<float>(1.0 - elapsed / 0.24);
+            Color flash = elapsed < 0.08 ? WHITE : elapsed < 0.16 ? SKYBLUE : ORANGE;
+            for (Position tile : impactCells)
+            {
+                if (tile.row < 0 || tile.row >= 20 || tile.col < 0 || tile.col >= 10) continue;
+                float x = float(GRID_X + tile.col * grid.getCellSize());
+                float y = float(GRID_Y + tile.row * grid.getCellSize());
+                float size = float(grid.getCellSize());
+                DrawRectangleRec({x, y, size - 1, size - 1}, Fade(flash, 0.48f * fade));
+                DrawRectangleLinesEx({x + 1, y + 1, size - 3, size - 3}, 3,
+                                     Fade(WHITE, fade));
+                DrawLineEx({x + size * 0.15f, y - 5}, {x + size * 0.55f, y + size * 0.3f},
+                           3, Fade(WHITE, fade));
+                DrawLineEx({x + size * 0.55f, y + size * 0.3f},
+                           {x + size * 0.4f, y + size + 5}, 3, Fade(flash, fade));
+            }
+        }
+    }
     EndScissorMode(); // hàm End của niêm phng 
 
     if(nextBlock.id==3) nextBlock.Draw(255,290);
@@ -138,7 +161,7 @@ void Game::Draw()
         if (elapsed < CLEAR_SCORE_SECONDS)
         {
             string bonus = "+" + to_string(clearEffectPoints);
-            DrawText(bonus.c_str(), 350, 410, 28, WHITE);
+            DrawText(bonus.c_str(), 350, 480, 28, WHITE);
         }
         else
         {
@@ -275,6 +298,7 @@ void Game::HardDrop()
     score += 2 * rowsDropped;
     impactStartTime = GetTime();
     impactStrength = 3.0f;
+    impactCells = currentBlock.GetCellPosition();
     LockBlock();
 }
 
@@ -320,6 +344,10 @@ void Game::LockBlock(){
     if(LineClear>0){
         impactStartTime = GetTime();
         impactStrength = static_cast<float>(4 + 2 * LineClear);
+        impactCells.clear();
+        for (int row : clearedRows)
+            for (int col = 0; col < 10; ++col)
+                impactCells.push_back({row, col});
         linesCleared += LineClear;
         int previousScore = score;
         UpdateScore(LineClear,0);
@@ -365,6 +393,7 @@ void Game::Reset()
     clearEffectPoints = 0;
     impactStartTime = -1.0;
     impactStrength = 0.0f;
+    impactCells.clear();
     grid.Initialize();
     blocks = GetAllBlocks();
     currentBlock = GetRandomBlock();
