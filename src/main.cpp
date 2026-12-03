@@ -51,6 +51,21 @@ void DrawButton(Rectangle rect, Color color)
     DrawRectangleRounded(rect, 0.2f, 6, hover ? ColorBrightness(color, 0.18f) : color);
 }
 
+void DrawFittedText(Font font, const char* value, Rectangle bounds,
+                    float preferredSize, Color color, float spacing = 2)
+{
+    float size = preferredSize;
+    Vector2 measured = MeasureTextEx(font, value, size, spacing);
+    while ((measured.x > bounds.width - 8 || measured.y > bounds.height - 4) && size > 12)
+    {
+        size -= 1;
+        measured = MeasureTextEx(font, value, size, spacing);
+    }
+    DrawTextEx(font, value, {bounds.x + (bounds.width - measured.x) / 2,
+                             bounds.y + (bounds.height - measured.y) / 2},
+               size, spacing, color);
+}
+
 void DrawOverlayIcon(OverlayAction action, Vector2 center, bool enabled)
 {
     Color ink = enabled ? WHITE : LIGHTGRAY;
@@ -101,8 +116,7 @@ void DrawPauseOverlay(Font font, bool gameOver, bool muted, bool shakeEnabled, b
 {
     DrawRectangle(0, 0, 700, 620, Fade(BLACK, 0.78f));
     DrawRectangleRounded({35, 165, 630, 295}, 0.10f, 8, lightBlue);
-    DrawTextEx(font, gameOver ? "GAME OVER" : "PAUSED",
-               {gameOver ? 225.0f : 270.0f, 191}, 46, 2, WHITE);
+    DrawFittedText(font, gameOver ? "GAME OVER" : "PAUSED", {85, 184, 530, 62}, 46, WHITE);
     const OverlayAction actions[] = {OverlayAction::Resume, OverlayAction::Restart,
                                      OverlayAction::Sound, OverlayAction::Shake,
                                      OverlayAction::Home};
@@ -116,12 +130,12 @@ void DrawPauseOverlay(Font font, bool gameOver, bool muted, bool shakeEnabled, b
         Vector2 center = {buttons[i].x + 45, buttons[i].y + 45};
         bool iconEnabled = i == 2 ? !muted : i == 3 ? shakeEnabled : active;
         DrawOverlayIcon(actions[i], center, iconEnabled);
-        DrawTextEx(font, labels[i], {buttons[i].x + (i == 1 ? 15.0f : 18.0f), 363},
-                   21, 2, active ? WHITE : LIGHTGRAY);
+        DrawFittedText(font, labels[i], {buttons[i].x - 5, 359, 100, 30},
+                       21, active ? WHITE : LIGHTGRAY);
     }
-    if (saveFailed) DrawTextEx(font, "SCORE SAVE FAILED", {218, 409}, 23, 2, RED);
-    else DrawTextEx(font, gameOver ? "RETRY OR MENU" : "ESC / P / F1 TO RESUME",
-                    {gameOver ? 241.0f : 181.0f, 409}, 23, 2, WHITE);
+    DrawFittedText(font, saveFailed ? "SCORE SAVE FAILED" :
+                   gameOver ? "RETRY OR MENU" : "ESC / P / F1 TO RESUME",
+                   {85, 404, 530, 37}, 23, saveFailed ? RED : WHITE);
 }
 
 double lastUpdateTime = 0; //Bien theo doi thoi gian cap nhat cuoi cung cua tro choi
@@ -146,33 +160,34 @@ void DrawHighScoresPage(Font font, const ScoreStore& scores)
     ClearBackground(darkBlue);
     DrawRectangleRounded({40, 45, 620, 530}, 0.12f, 8, lightBlue);
     DrawRectangleRounded({55, 60, 590, 98}, 0.18f, 8, darkBlue);
-    DrawTextEx(font, "HIGHSCORES", {160, 86}, 56, 2, WHITE);
-    DrawTextEx(font, "#", {83, 178}, 25, 2, WHITE);
-    DrawTextEx(font, "SCORE", {155, 178}, 25, 2, WHITE);
-    DrawTextEx(font, "MODE", {327, 178}, 25, 2, WHITE);
-    DrawTextEx(font, "LINES", {445, 178}, 25, 2, WHITE);
-    DrawTextEx(font, "DATE", {562, 178}, 25, 2, WHITE);
+    DrawFittedText(font, "HIGHSCORES", {55, 60, 590, 98}, 56, WHITE);
+    const Rectangle columns[] = {{72, 174, 47, 33}, {131, 174, 154, 33},
+                                 {302, 174, 121, 33}, {433, 174, 106, 33},
+                                 {550, 174, 82, 33}};
+    const char* headings[] = {"#", "SCORE", "MODE", "LINES", "DATE"};
+    for (int col = 0; col < 5; ++col)
+        DrawFittedText(font, headings[col], columns[col], 25, WHITE);
     const auto& entries = scores.Entries();
     if (entries.empty())
-        DrawTextEx(font, "NO SCORES YET", {225, 285}, 28, 2, LIGHTGRAY);
+        DrawFittedText(font, "NO SCORES YET", {55, 270, 590, 65}, 28, LIGHTGRAY);
     for (std::size_t i = 0; i < entries.size() && i < 10; ++i)
     {
         float y = 215.0f + float(i) * 26.0f;
         Color color = i == 0 ? GOLD : WHITE;
-        DrawTextEx(font, to_string(i + 1).c_str(), {83, y}, 23, 2, color);
-        DrawTextEx(font, to_string(entries[i].score).c_str(), {155, y}, 23, 2, color);
-        DrawTextEx(font, DifficultyName(static_cast<Difficulty>(entries[i].difficulty)),
-                   {327, y}, 23, 2, color);
-        DrawTextEx(font, to_string(entries[i].lines).c_str(), {450, y}, 23, 2, color);
+        DrawFittedText(font, to_string(i + 1).c_str(), {72, y, 47, 25}, 23, color);
+        DrawFittedText(font, to_string(entries[i].score).c_str(), {131, y, 154, 25}, 23, color);
+        DrawFittedText(font, DifficultyName(static_cast<Difficulty>(entries[i].difficulty)),
+                       {302, y, 121, 25}, 23, color);
+        DrawFittedText(font, to_string(entries[i].lines).c_str(), {433, y, 106, 25}, 23, color);
         std::time_t time = static_cast<std::time_t>(entries[i].timestamp);
         std::tm* date = std::localtime(&time);
         char dateText[16] = "--/--";
         if (date) std::strftime(dateText, sizeof(dateText), "%d/%m", date);
-        DrawTextEx(font, dateText, {562, y}, 23, 2, color);
+        DrawFittedText(font, dateText, {550, y, 82, 25}, 23, color);
     }
     DrawButton(SCORES_BACK, darkBlue);
-    DrawTextEx(font, "BACK TO MENU", {237, 511}, 30, 2, WHITE);
-    DrawTextEx(font, "F2 / BACKSPACE", {230, 563}, 20, 2, WHITE);
+    DrawFittedText(font, "BACK TO MENU", {205, 503, 290, 28}, 26, WHITE);
+    DrawFittedText(font, "F2 / BACKSPACE", {205, 531, 290, 18}, 16, LIGHTGRAY);
 }
 
 void DrawHighScoreBadge(Font font, int best)
@@ -185,7 +200,7 @@ void DrawHighScoreBadge(Font font, int best)
     DrawLineEx({358, 145}, {369, 138}, 3, GOLD);
     DrawLineEx({369, 138}, {369, 150}, 3, GOLD);
     DrawRectangle(331, 150, 38, 7, GOLD);
-    DrawTextEx(font, to_string(best).c_str(), {380, 134}, 27, 2, WHITE);
+    DrawFittedText(font, to_string(best).c_str(), {377, 128, 109, 39}, 27, WHITE);
 }
 
 void DrawStartMenu(Font font, Difficulty selected, bool muted)
@@ -193,26 +208,26 @@ void DrawStartMenu(Font font, Difficulty selected, bool muted)
     ClearBackground(darkBlue);
     DrawRectangleRounded({40, 45, 620, 530}, 0.12f, 8, lightBlue);
     DrawRectangleRounded({55, 60, 590, 110}, 0.18f, 8, darkBlue);
-    DrawTextEx(font, "TETRIS", {215, 77}, 68, 2, WHITE);
-    DrawTextEx(font, "SELECT DIFFICULTY", {183, 185}, 29, 2, WHITE);
-    DrawTextEx(font, "LEFT / RIGHT OR 1-3", {170, 220}, 23, 2, WHITE);
+    DrawFittedText(font, "TETRIS", {55, 60, 590, 110}, 68, WHITE);
+    DrawFittedText(font, "SELECT DIFFICULTY", {70, 179, 560, 39}, 29, WHITE);
+    DrawFittedText(font, "LEFT / RIGHT OR 1-3", {70, 213, 560, 34}, 23, WHITE);
     const char* names[] = {"EASY", "NORMAL", "HARD"};
     for (int i = 0; i < 3; ++i)
     {
-        int x = 77 + i * 185;
         bool active = static_cast<int>(selected) == i;
         DrawButton(DifficultyButton(i), active ? darkBlue : Fade(darkBlue, 0.45f));
-        DrawTextEx(font, names[i], {float(x + (i == 1 ? 23 : 38)), 280}, 32, 2,
-                   active ? WHITE : LIGHTGRAY);
+        DrawFittedText(font, names[i], DifficultyButton(i), 32,
+                       active ? WHITE : LIGHTGRAY);
     }
     DrawButton(MENU_START, darkBlue);
-    DrawTextEx(font, "START / ENTER", {233, 363}, 32, 2, WHITE);
+    DrawFittedText(font, "START / ENTER", MENU_START, 32, WHITE);
     DrawButton(MENU_SOUND, darkBlue);
-    DrawTextEx(font, "SOUND", {87, 425}, 25, 2, WHITE);
-    DrawTextEx(font, muted ? "OFF" : "ON", {225, 425}, 25, 2, muted ? LIGHTGRAY : GREEN);
+    DrawFittedText(font, "SOUND", {83, 414, 125, 48}, 25, WHITE);
+    DrawFittedText(font, muted ? "OFF" : "ON", {208, 414, 89, 48}, 25,
+                   muted ? LIGHTGRAY : GREEN);
     DrawButton(MENU_SCORES, darkBlue);
-    DrawTextEx(font, "HIGHSCORES", {372, 425}, 26, 2, WHITE);
-    DrawTextEx(font, "ESC - EXIT", {245, 480}, 24, 2, WHITE);
+    DrawFittedText(font, "HIGHSCORES", MENU_SCORES, 26, WHITE);
+    DrawFittedText(font, "ESC - EXIT", {205, 474, 290, 44}, 24, WHITE);
 }
 
 int main()
@@ -344,30 +359,29 @@ int main()
         DrawRectangleRounded({320, 55, 170, 60},0.3,6,lightBlue);
         DrawRectangleRounded({320, 215, 170, 180},0.3,6,lightBlue);
         DrawRectangleRounded({510, 55, 180, 150}, 0.3, 6, lightBlue);
-        DrawTextEx(font,"Hold",{555,15},38,2,WHITE);
+        DrawRectangleRounded({510, 215, 180, 115}, 0.2f, 6, lightBlue);
+        DrawRectangleRounded({320, 400, 170, 75}, 0.2f, 6, lightBlue);
+        DrawFittedText(font,"Hold",{510,10,180,45},38,WHITE);
         if (!game.HasHeldBlock())
-            DrawTextEx(font,"EMPTY",{555,110},30,2,WHITE);
-        DrawTextEx(font,"C / SHIFT",{525,220},25,2,WHITE);
-        DrawTextEx(font,"STORE / SWAP",{523,255},23,2,WHITE);
-        DrawTextEx(font, game.CanHoldBlock() ? "READY" : "USED - DROP FIRST",
-                   {game.CanHoldBlock() ? 555.0f : 515.0f, 290},
-                   game.CanHoldBlock() ? 28 : 19, 2,
-                   game.CanHoldBlock() ? GREEN : LIGHTGRAY);
+            DrawFittedText(font,"EMPTY",{510,85,180,95},30,WHITE);
+        DrawFittedText(font,"C / SHIFT",{510,219,180,32},25,WHITE);
+        DrawFittedText(font,"STORE / SWAP",{510,250,180,32},23,WHITE);
+        DrawFittedText(font, game.CanHoldBlock() ? "READY" : "USED - DROP FIRST",
+                       {510,284,180,35}, game.CanHoldBlock() ? 28 : 19,
+                       game.CanHoldBlock() ? GREEN : LIGHTGRAY);
 
-        DrawTextEx(font,"Score",{355,15},38,2,WHITE);
+        DrawFittedText(font,"Score",{320,10,170,45},38,WHITE);
 
         // ve diem len o vuong 
         string scoreText = to_string(game.score);
-        Vector2 textSize = MeasureTextEx(font, scoreText.c_str(), 38, 2);
-        // Ô điểm số: x = 320, y = 55, rộng 170, cao 60 (thay bằng số của bạn)
-        DrawTextEx(font, scoreText.c_str(),{320 + (170 - textSize.x) / 2, 65}, 38, 2, WHITE);
+        DrawFittedText(font, scoreText.c_str(),{320,55,170,60},38,WHITE);
         DrawHighScoreBadge(font, std::max(scores.Best(), game.score));
-        DrawTextEx(font, (string(DifficultyName(game.GetDifficulty())) + "  LV " +
-                   to_string(game.GetLevel())).c_str(), {325, 405}, 27, 2, WHITE);
+        DrawFittedText(font, (string(DifficultyName(game.GetDifficulty())) + "  LV " +
+                       to_string(game.GetLevel())).c_str(), {320,400,170,38}, 27, WHITE);
         if (!saveFailed)
-            DrawTextEx(font, ("LINES " + to_string(game.GetLinesCleared())).c_str(),
-                       {325, 435}, 23, 2, WHITE);
-        DrawTextEx(font,"Next",{370,175},38,2,WHITE);
+            DrawFittedText(font, ("LINES " + to_string(game.GetLinesCleared())).c_str(),
+                           {320,437,170,33}, 23, WHITE);
+        DrawFittedText(font,"Next",{320,172,170,45},38,WHITE);
         game.Draw();
         EndMode2D();
         if (game.paused || game.gameOver)

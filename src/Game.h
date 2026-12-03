@@ -60,4 +60,5 @@ class Game{
         int clearEffectPoints = 0;
         double impactStartTime = -1.0;
         float impactStrength = 0.0f;
+        vector<Position> impactCells;
 };
