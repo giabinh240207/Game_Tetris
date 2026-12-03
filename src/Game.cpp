@@ -293,6 +293,31 @@ void Game::Draw()
             }
         }
     }
+    if (clearEffectStartTime >= 0.0 && !previewMode)
+    {
+        double elapsed = GetTime() - clearEffectStartTime;
+        if (elapsed < CLEAR_SCORE_SECONDS)
+        {
+            float fade = static_cast<float>(1.0 - elapsed / CLEAR_SCORE_SECONDS);
+            Rectangle notice = {GRID_X + 24.0f, GRID_Y + 238.0f, 252.0f, 89.0f};
+            DrawRectangleRounded(notice, 0.18f, 6, Fade(darkBlue, 0.84f * fade));
+            string points = "+" + to_string(clearEffectPoints);
+            int pointsWidth = MeasureText(points.c_str(), 32);
+            DrawText(points.c_str(), GRID_X + (300 - pointsWidth) / 2,
+                     GRID_Y + 251, 32, Fade(WHITE, fade));
+            if (!clearEffectLabel.empty())
+            {
+                int labelWidth = MeasureText(clearEffectLabel.c_str(), 19);
+                DrawText(clearEffectLabel.c_str(), GRID_X + (300 - labelWidth) / 2,
+                         GRID_Y + 291, 19, Fade(GOLD, fade));
+            }
+        }
+        else
+        {
+            clearEffectRows.clear();
+            clearEffectStartTime = -1.0;
+        }
+    }
     EndScissorMode(); // hàm End của niêm phng 
 
     if (!previewMode && !tutorialMode)
@@ -310,23 +335,6 @@ void Game::Draw()
         preview.Draw(previewX, previewY);
     }
 
-    if (clearEffectStartTime >= 0.0 && !previewMode)
-    {
-        double elapsed = GetTime() - clearEffectStartTime;
-        if (elapsed < CLEAR_SCORE_SECONDS)
-        {
-            string bonus = "+" + to_string(clearEffectPoints);
-            DrawText(bonus.c_str(), tutorialMode ? 370 : 350, tutorialMode ? 444 : 480, 28, WHITE);
-            if (!clearEffectLabel.empty()) DrawText(clearEffectLabel.c_str(),
-                                                   tutorialMode ? 350 : 320,
-                                                   tutorialMode ? 472 : 510, 19, GOLD);
-        }
-        else
-        {
-            clearEffectRows.clear();
-            clearEffectStartTime = -1.0;
-        }
-    }
 }
 
 void Game::HandleInput(){
