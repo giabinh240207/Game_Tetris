@@ -27,9 +27,11 @@
 - **Xóa hàng đầy & dồn hàng trên xuống** trong một lần quét, kèm **tính điểm liên tục** (xóa 1/2/3/4 hàng, Soft Drop và Hard Drop).
 - **Âm thanh cơ bản** gồm nhạc nền lặp (`Sounds/music.mp3`) và hiệu ứng xoay khối (`Sounds/rotate.mp3`), xóa hàng (`Sounds/clear.mp3`).
 - **Màn hình Game Over & Chơi lại nhanh** bằng phím `Enter`; **Hard Drop** bằng `Space` và **Pause/Resume** bằng `P` hoặc `F1`.
+- **Sảnh chờ:** mở game vào màn hình hướng dẫn phím, nhấn `Enter` để bắt đầu; nhạc nền chỉ chạy khi vào ván.
+- **Phản hồi xóa hàng:** hàng vừa xóa chớp sáng ngắn và hiện số điểm nhận được.
 
 ### Định hướng mở rộng tiếp theo
-- Việc cần làm tiếp: **Ghost Piece**, **Hold (`C`)**, **Menu**, **3 mức độ khó / Level**, **High Score / Bảng xếp hạng**, **Chơi với AI (2 màn hình)**, **đổi khối / Theme / Particle** và **Multiplayer**.
+- Việc cần làm tiếp: **Ghost Piece**, **Hold (`C`)**, **3 mức độ khó / Level**, **High Score / Bảng xếp hạng**, **Chơi với AI (2 màn hình)**, **đổi màu khối theo mốc điểm / Theme / Particle** và **Multiplayer**.
 - Chi tiết đối chiếu tiến độ và lộ trình xem tại [doc/Feature.md](doc/Feature.md).
 
 ---
@@ -197,6 +199,7 @@ cd Game_Tetris
 ## 5. Hướng dẫn chơi game
 
 ### 5.1. Mục tiêu & Luật chơi
+- Khi mở game, nhấn `Enter` ở sảnh chờ để bắt đầu ván đầu tiên.
 - Các khối **Tetromino** lần lượt xuất hiện ở đỉnh bảng chơi `20 × 10` và rơi xuống theo thời gian.
 - Người chơi di chuyển trái/phải, xoay khối hoặc tăng tốc rơi để lấp đầy các hàng ngang.
 - Khi một hoặc nhiều hàng ngang được lấp kín, các hàng đó tự động biến mất, các khối phía trên rơi xuống và người chơi được cộng điểm.
@@ -224,7 +227,7 @@ cd Game_Tetris
 | `↑` hoặc `W` | Xoay khối theo chiều kim đồng hồ |
 | `Space` | Thả khối xuống ngay (**Hard Drop**, `+2` điểm mỗi hàng rơi) |
 | `P` hoặc `F1` | Tạm dừng / tiếp tục; `F1` tiện dùng khi đang bật gõ tiếng Việt |
-| `Enter` | Chơi lại ván mới khi màn hình hiện **GAME OVER** |
+| `Enter` | Bắt đầu từ sảnh chờ hoặc chơi lại khi **GAME OVER** |
 | `ESC` | Thoát trò chơi |
 
 Khi UniKey/EVKey ở chế độ **V**, hãy ưu tiên phím mũi tên, `Space`, `F1`, `Enter` và `Esc`. Các phím chữ `W/A/S/D/P` vẫn dùng được khi bộ gõ không chặn phím; có thể chuyển sang **E** nếu muốn dùng chúng. Chưa có chức năng giữ khối bằng `C`.

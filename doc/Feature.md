@@ -23,13 +23,15 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 | **Core** | Di chuyển, xoay, Soft Drop và Hard Drop | ✅ Đã có | `←/A`, `→/D`, `↓/S`, `↑/W`, `Space` trong `Game::HandleInput()` và `Game::HardDrop()` |
 | **Core** | Tính điểm khi xóa hàng & rơi nhanh | ✅ Đã có | Xóa 1/2/3/4 hàng (`100/300/500/800`), Soft Drop (`+1`/hàng rơi thật) và Hard Drop (`+2`/hàng) |
 | **Core** | Phát hiện Game Over & chơi lại (`Enter`) | ✅ Đã hoàn thành | Có `gameOver`, `Enter` → `Reset()` (reset lưới, khối và `score = 0`) |
+| **Trải nghiệm** | Sảnh chờ và hướng dẫn phím | ✅ Đã có | `DrawStartMenu()` trong `src/main.cpp`; `Enter` bắt đầu ván |
+| **Trải nghiệm** | Hiệu ứng khi xóa hàng | ✅ Đã có | Chớp sáng tại hàng xóa và hiện điểm cộng trong `Game::Draw()` |
 | **Extended** | Âm thanh (nhạc nền + hiệu ứng xoay/xóa hàng) | 🟢 Đã làm ~80% | `Sounds/music.mp3`, `rotate.mp3`, `clear.mp3` trong `Game` |
 | **Extended** | Tạm dừng/Tiếp tục (`P` hoặc `F1`) | ✅ Đã có | `Game::HandleInput()` dừng điều khiển và nhạc; `main.cpp` dừng nhịp rơi, hiện `PAUSED` |
-| **Extended** | Màn hình Menu | ⬜ Chưa triển khai | Vào thẳng màn hình chơi trong `main.cpp` |
+| **Extended** | Chọn chế độ và độ khó trong Menu | ⬜ Chưa triển khai | Sảnh chờ hiện chỉ có bắt đầu ván đơn |
 | **Extended** | Độ khó (Dễ / Trung bình / Khó) & tăng tốc theo Level | ⬜ Chưa triển khai | Một tốc độ cố định `INITIAL_DROP_INTERVAL = 0.7` giây/ô |
 | **Extended** | High Score & Bảng xếp hạng (lưu file) | ⬜ Chưa triển khai | Mới lưu `score` trong RAM |
 | **Extended** | Chơi với máy (AI — 2 màn hình song song) | ⬜ Chưa triển khai | Cần chuẩn hóa tọa độ vẽ lưới trước khi nhân bản `Game` |
-| **Extended** | Đổi hình dạng khối (Block Blast), đổi giao diện, Particle | ⬜ Chưa triển khai | Có thể mở rộng trực tiếp qua kế thừa `Block` và `colors.cpp` |
+| **Extended** | Đổi hình dạng/màu khối theo điểm, Theme, Particle | ⬜ Chưa triển khai | Đã có chớp sáng khi xóa hàng; chưa có đổi màu theo mốc điểm hoặc hệ Particle |
 | **Extended** | Chế độ nhiều người chơi (Multiplayer) | ⬜ Chưa triển khai | Giai đoạn cuối sau khi ổn định Core & AI |
 
 ---
@@ -90,6 +92,7 @@ Các tính năng của game Tetris được chia thành hai nhóm:
     - Nếu `IsRowFull(row)` đúng → gọi `ClearRow(row)` và tăng biến đếm `completed`.
     - Nếu hàng chưa đầy và `completed > 0` → gọi `MoveRowDown(row, completed)` để kéo hàng xuống đúng `completed` bậc.
   - Khi `LineClear > 0` trong `Game::LockBlock()`, game gọi `UpdateScore(LineClear, 0)` và phát `clearSound`.
+  - `Grid::ClearFullRows()` cũng có thể trả về danh sách chỉ số hàng vừa xóa. `Game::Draw()` dùng danh sách đó để chớp sáng trong `0.45s` và hiện điểm thưởng trong `0.85s`.
 
 ### 2.6. Tính điểm (`✅ Đã có 4 hàng và Soft Drop hợp lệ`)
 
@@ -153,10 +156,11 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
 | **Giữ phím liên tục (DAS / ARR)** | Giữ `←`/`→`/`↓` để khối trượt mượt thay vì phải nhấn nhả liên tục | Theo dõi thời gian nhấn giữ bằng `IsKeyDown()` kết hợp bộ đếm trễ ban đầu (DAS ~0.15s) và lặp (ARR ~0.04s). |
 | **Wall Kick (SRS)** | Cho phép xoay khối khi sát tường hoặc sát khối khác bằng cách dịch nhẹ | Trong `Game::RotateBlock()`, nếu xoay tại chỗ bị va chạm thì thử lần lượt các độ lệch `(0,-1)`, `(0,1)`, `(-1,0)` trước khi `UndoRotation()`. |
 
-### 3.3. Màn hình Menu & Tạm dừng / Tiếp tục (`Pause / Resume`)
+### 3.3. Sảnh chờ & Tạm dừng / Tiếp tục (`Pause / Resume`)
 
 - **Đã có Pause/Resume:** `P` hoặc `F1` đổi cờ `Game::paused`; khi tạm dừng, game không nhận phím điều khiển và không gọi `MoveBlockDown()`, nhạc nền tạm dừng, giao diện hiện `PAUSED`. Bộ đếm rơi được đặt lại khi tạm dừng hoặc tiếp tục.
-- **Còn thiếu Menu:** `main.cpp` vào thẳng ván chơi. Có thể thêm trạng thái `MENU` để chọn bắt đầu ván và độ khó; phần Pause hiện tại không cần làm lại.
+- **Đã có sảnh chờ:** mở game thấy tên game, hướng dẫn phím; nhấn `Enter` để bắt đầu. Nhạc nền tạm dừng khi ở sảnh chờ.
+- **Còn thiếu chọn chế độ/độ khó:** sảnh chờ hiện chỉ bắt đầu ván chơi đơn, chưa có màn hình chọn chế độ hoặc mức khó.
 
 ### 3.4. Chế độ chơi & Độ khó (`Dễ / Trung bình / Khó`)
 
@@ -189,14 +193,16 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
     - *AI Trung bình:* Tối ưu trọng số Heuristic cơ bản (1-ply lookahead).
     - *AI Khó:* Xét tổ hợp 2 bước (`currentBlock` + `nextBlock`, 2-ply lookahead) và thao tác nhanh.
 
-### 3.7. Đổi hình dạng khối theo mức điểm (kiểu Block Blast), Đổi giao diện & Hiệu ứng Particle
+### 3.7. Đổi màu/hình dạng khối theo điểm, Đổi giao diện & Hiệu ứng Particle
 
+- **Đổi màu khối theo mốc điểm:**
+  - Sau các mốc điểm do nhóm chọn, chuyển sang bảng màu mới nhưng vẫn giữ mỗi loại khối dễ phân biệt. Đây là đề xuất hình ảnh, chưa có trong code.
 - **Đổi hình dạng khối theo mức điểm:**
   - Nhờ thiết kế kế thừa từ `Block` (`src/Block.h`, `src/Blocks.cpp`), có thể tạo thêm các lớp khối mở rộng (khối 5 ô Pentomino, khối dấu `+`, khối chữ `U`, khối `3×3`...) và mở khóa dần trong `Game::GetAllBlocks()` khi `score` vượt ngưỡng (ví dụ `> 1000`, `> 3000`).
 - **Đổi giao diện (Theme) theo màn / điểm:**
   - Tách bảng màu trong `src/colors.cpp` thành `Theme` (Neon, Pastel, Retro Classic) thay vì `const Color` toàn cục để chuyển theme tức thì khi lên cấp.
 - **Hiệu ứng Particle (khuyến khích trong đồ án SS004):**
-  - Tạo struct/class `Particle` nhỏ sinh các hạt vỡ màu sắc tại vị trí hàng vừa bị xóa trong `Grid::ClearFullRows()` và rung nhẹ màn hình (screen shake) khi xóa 4 hàng (Tetris).
+  - Đã có chớp sáng hàng xóa và điểm cộng nổi ngắn. Nếu muốn mở rộng, tạo struct/class `Particle` cho hạt vỡ màu sắc hoặc rung nhẹ màn hình khi xóa 4 hàng (Tetris).
 
 ### 3.8. Chế độ nhiều người chơi (`Multiplayer`)
 
@@ -221,16 +227,19 @@ Kiến trúc hiện tại (`Position` → `Block`/`L..ZBlock` + `Grid` → `Game
 
 ---
 
-## 5. Thứ tự ưu tiên phát triển (cập nhật theo tiến độ thực tế)
+## 5. Phân loại công việc và thứ tự nên làm
 
-| Giai đoạn | Nội dung | Trạng thái |
-|:---:|---|---|
-| **0** | **Chuẩn hóa Core để mở rộng:** tách `Blocks.h`, chuẩn hóa `offsetX/Y` | 🔜 Ưu tiên làm ngay |
-| **1** | **Trải nghiệm cơ bản hoàn chỉnh:** Menu chính, 3 mức độ khó, tăng tốc theo Level, Ghost Piece, Hold (`C`), âm thanh Game Over & tắt tiếng | ⬜ Kế tiếp |
-| **2** | **Lưu trữ điểm số:** Lưu High Score & Bảng xếp hạng ra file cục bộ | ⬜ Sau Giai đoạn 1 |
-| **3** | **Chế độ chơi với máy (AI):** Tách 2 màn hình song song, thuật toán Heuristic theo nhiều mức độ khó | ⬜ Trung hạn |
-| **4** | **Sáng tạo & Đồ họa:** Đổi hình dạng khối theo điểm (Block Blast), đổi Theme giao diện, hiệu ứng Particle | ⬜ Nâng cao |
-| **5** | **Multiplayer:** Chế độ 2 người chơi cục bộ (chia bàn phím) hoặc qua mạng | ⬜ Sau cùng |
+Các ý tưởng trong trao đổi nhóm được xếp theo phần người chơi thấy được. Hai mục đầu — sảnh chờ và hiệu ứng xóa hàng — đã được làm ở mức cơ bản; các mục sau vẫn là đề xuất, chưa phải tính năng đã có.
+
+| Khâu | Đã có | Nên làm tiếp | Ưu tiên |
+|---|---|---|:---:|
+| **Gameplay** | 7 khối, xóa hàng, tính điểm, Soft/Hard Drop, Pause | Ghost Piece, Hold, Wall Kick, giữ phím liên tục | 1 |
+| **Trải nghiệm** | Sảnh chờ `Enter` để bắt đầu; chớp sáng hàng xóa và hiện điểm | Chọn độ khó trong sảnh chờ, Level và tốc độ tăng dần, bật/tắt tiếng | 1 |
+| **Điểm & lưu trữ** | Điểm trong ván | Lưu High Score/bảng xếp hạng vào file cục bộ | 2 |
+| **Chế độ chơi** | Chơi một mình | Chơi với máy (AI), rồi 2 người trên hai bàn chơi cùng máy; chơi qua mạng để sau | 3 |
+| **Hình ảnh sáng tạo** | Màu cố định cho 7 khối, hiệu ứng xóa hàng cơ bản | Đổi màu khối theo mốc điểm, Theme, Particle; cân nhắc khối hình dạng mới | 4 |
+
+**Việc cần chuẩn bị trước chế độ hai bàn:** tách `Blocks.h`, bỏ tọa độ vẽ cố định trong `Grid`/`Game`, sửa `grid[20][20]` thành đúng `20 × 10`. Ưu tiên này giúp AI và chơi 2 người dùng lại cùng luật chơi, tránh sao chép code.
 
 ---
 

@@ -18,16 +18,45 @@ bool EventTriggered(double interval) // ham kiem tra xem mot khoan thoi gian nao
     }
     return false;
 }
+
+void DrawStartMenu(Font font)
+{
+    ClearBackground(darkBlue);
+    DrawRectangleRounded({40, 55, 420, 510}, 0.12f, 8, lightBlue);
+    DrawRectangleRounded({55, 75, 390, 130}, 0.18f, 8, darkBlue);
+    DrawTextEx(font, "TETRIS", {105, 100}, 72, 2, WHITE);
+    DrawTextEx(font, "ENTER - START", {117, 240}, 36, 2, WHITE);
+    DrawTextEx(font, "ARROWS - MOVE / ROTATE", {92, 330}, 25, 2, WHITE);
+    DrawTextEx(font, "SPACE - HARD DROP", {105, 372}, 25, 2, WHITE);
+    DrawTextEx(font, "P / F1 - PAUSE", {140, 414}, 25, 2, WHITE);
+    DrawTextEx(font, "ESC - EXIT", {160, 456}, 25, 2, WHITE);
+}
+
 int main()
 {
     InitWindow(500, 620, "raylib Tetris");
     SetTargetFPS(60); //số khung hình trên giây
     Font font = LoadFontEx("Font/monogram.ttf",64,0,0);
     Game game = Game();
+    bool inMenu = true;
+    PauseMusicStream(game.music);
 
     while(WindowShouldClose()==false)
     {
         UpdateMusicStream(game.music);
+        if (inMenu)
+        {
+            if (IsKeyPressed(KEY_ENTER))
+            {
+                inMenu = false;
+                ResumeMusicStream(game.music);
+                lastUpdateTime = GetTime();
+            }
+            BeginDrawing();
+            DrawStartMenu(font);
+            EndDrawing();
+            continue;
+        }
         bool wasPaused = game.paused;
         bool hardDropPressed = !game.paused && !game.gameOver && IsKeyPressed(KEY_SPACE);
         game.HandleInput();
@@ -66,5 +95,6 @@ int main()
         EndDrawing();
     }
 
+    UnloadFont(font);
     CloseWindow();
 }

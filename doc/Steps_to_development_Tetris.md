@@ -58,7 +58,7 @@ classDiagram
         +Draw() void
         +IsCellOutside(int row, int column) bool
         +IsCellEmpty(int row, int column) bool
-        +ClearFullRows() int
+        +ClearFullRows(clearedRows) int
         +getCellSize() int
         -IsRowFull(int row) bool
         -ClearRow(int row) void
@@ -104,10 +104,11 @@ classDiagram
 - Khởi tạo cửa sổ game với kích thước `500 × 620` px và tốc độ khung hình mục tiêu `SetTargetFPS(60)`.
 - Nạp font chữ pixel `Font/monogram.ttf` qua `LoadFontEx("Font/monogram.ttf", 64, 0, 0)`.
 - Khởi tạo đối tượng điều phối chính `Game game = Game();`.
+- Hiển thị sảnh chờ bằng `DrawStartMenu(font)`; `Enter` bắt đầu ván và tiếp tục nhạc nền, `Esc` thoát. Nhịp rơi chưa chạy khi ở sảnh chờ.
 - Định nghĩa hàm `EventTriggered(double interval)` sử dụng `GetTime()` và biến `lastUpdateTime` để kích hoạt rơi khối tự động theo chu kỳ `interval = 0.7` giây mà không làm đóng băng vòng lặp vẽ 60 FPS.
 
 ### Vòng lặp chính (`Game loop`)
-Trong `while (WindowShouldClose() == false)` thực hiện tuần tự 3 pha mỗi frame:
+Trong `while (WindowShouldClose() == false)`, nếu còn ở sảnh chờ thì vẽ menu và bỏ qua cập nhật gameplay. Sau khi bắt đầu, thực hiện tuần tự 3 pha mỗi frame:
 1. **Cập nhật âm thanh & nhận phím:** `UpdateMusicStream(game.music)` và `game.HandleInput()`.
 2. **Cập nhật trạng thái theo thời gian:** Nếu `EventTriggered(INITIAL_DROP_INTERVAL)` trả về `true` và game không tạm dừng → gọi `game.MoveBlockDown()`.
 3. **Vẽ khung hình:** `BeginDrawing()` → tô nền `ClearBackground(darkBlue)` → vẽ giao diện `Score`, `Next`, `GAME OVER` → gọi `game.Draw()` → `EndDrawing()`.
@@ -176,12 +177,12 @@ Kiểm tra va chạm được tách thành hai điều kiện độc lập:
 
 Khi một khối chạm đáy trong `Game::LockBlock()`:
 1. Ghi giá trị `currentBlock.id` vào từng ô tương ứng của `grid.grid[item.row][item.col]`.
-2. Gọi `int LineClear = grid.ClearFullRows();`.
+2. Gọi `int LineClear = grid.ClearFullRows(&clearedRows);` để nhận cả số hàng và vị trí các hàng vừa xóa.
 3. **Thuật toán quét 1 lượt từ dưới lên (`O(R × C)`):**
    - `Grid::ClearFullRows()` khởi tạo `completed = 0` và duyệt từ hàng dưới cùng (`row = numRows - 1`) lên tới hàng đỉnh (`row = 0`):
      - Nếu `IsRowFull(row)` đúng (tất cả 10 cột đều khác `0`) → gọi `ClearRow(row)` đặt hàng về `0` và tăng `completed++`.
      - Ngược lại, nếu hàng chưa đầy nhưng trước đó đã xóa ít nhất 1 hàng (`completed > 0`) → gọi `MoveRowDown(row, completed)` để dời toàn bộ hàng `row` xuống hàng `row + completed` và xóa sạch hàng `row`.
-4. Nếu `LineClear > 0`, `Game::LockBlock()` gọi `UpdateScore(LineClear, 0)` và phát `PlaySound(clearSound)`.
+4. Nếu `LineClear > 0`, `Game::LockBlock()` gọi `UpdateScore(LineClear, 0)`, lưu điểm vừa nhận và các hàng xóa để vẽ hiệu ứng, rồi phát `PlaySound(clearSound)`.
 
 ---
 
@@ -199,6 +200,7 @@ Khi một khối chạm đáy trong `Game::LockBlock()`:
 ## 9. Create User Interface (`src/main.cpp`, `src/Game.cpp`, `src/colors.cpp`)
 
 - **Cửa sổ & Tông màu:** Kích thước `500 × 620` px, nền `darkBlue` (`{44, 44, 127, 255}`), các khung bảng phụ tô màu `lightBlue` (`{59, 85, 162, 255}`) bằng `DrawRectangleRounded(..., 0.3, 6, lightBlue)`.
+- **Sảnh chờ:** `DrawStartMenu()` hiển thị tên game và hướng dẫn phím; game chỉ bắt đầu khi nhấn `Enter`.
 - **Bố cục màn hình:**
   - **Bên trái (`11, 11`, rộng `300 × 600`):** Khu vực lưới chơi `20 × 10` và khối đang rơi, bảo vệ viền bằng `BeginScissorMode`.
   - **Bên phải (`x = 320`):**
@@ -206,6 +208,7 @@ Khi một khối chạm đáy trong `Game::LockBlock()`:
     - Nhãn `"Next"` ở `{370, 175}` và khung xem trước khối tiếp theo `{320, 215, 170, 180}`.
     - Thông báo `"GAME OVER"` ở `{320, 450}` khi thua.
     - Thông báo `"PAUSED"` và gợi ý `F1 / P: resume` khi tạm dừng.
+- **Hiệu ứng xóa hàng:** `Game::Draw()` chớp sáng các hàng vừa xóa trong `0.45s`, đồng thời hiện điểm cộng trong `0.85s`.
 - **Font chữ:** Dùng `Font/monogram.ttf` (`size = 38`, `spacing = 2`) giúp đồng bộ phong cách pixel retro.
 
 ---

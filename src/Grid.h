@@ -13,7 +13,7 @@ class Grid
         bool IsCellOutside(int row, int column);
         int grid[20][20];
         bool IsCellEmpty(int row, int column);
-        int ClearFullRows();
+        int ClearFullRows(vector<int>* clearedRows = nullptr);
         // lay gia tri tu private
         int getCellSize();
     private:

@@ -50,12 +50,13 @@ bool Grid::IsCellEmpty(int row, int col)
     return grid[row][col] == 0;
 }
 
-int Grid::ClearFullRows(){
+int Grid::ClearFullRows(vector<int>* clearedRows){
     int completed = 0;
     for (int row = numRows - 1; row >= 0; row--)
     {
         if (IsRowFull(row))
         {
+            if (clearedRows != nullptr) clearedRows->push_back(row);
             ClearRow(row);
             completed++;
         }

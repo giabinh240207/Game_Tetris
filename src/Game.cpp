@@ -2,9 +2,12 @@
 #include <cstdlib>
 #include <ctime>
 #include <random>
+#include <string>
 
 const int GRID_X = 11;   // lề trái của lưới
 const int GRID_Y = 11;   // lề trên của lưới
+constexpr double CLEAR_FLASH_SECONDS = 0.45;
+constexpr double CLEAR_SCORE_SECONDS = 0.85;
 
 using namespace std;
 
@@ -53,11 +56,37 @@ void Game::Draw()
     BeginScissorMode(GRID_X,GRID_Y,10*grid.getCellSize(),20*grid.getCellSize());  // niêm phong không cho vẽ ra ngoài viền trò chơi 
     grid.Draw();
     currentBlock.Draw(11,11);
+    if (clearEffectStartTime >= 0.0)
+    {
+        double elapsed = GetTime() - clearEffectStartTime;
+        if (elapsed < CLEAR_FLASH_SECONDS)
+        {
+            float alpha = static_cast<float>(0.65 * (1.0 - elapsed / CLEAR_FLASH_SECONDS));
+            for (int row : clearEffectRows)
+                DrawRectangle(GRID_X, GRID_Y + row * grid.getCellSize(),
+                              10 * grid.getCellSize(), grid.getCellSize(), Fade(WHITE, alpha));
+        }
+    }
     EndScissorMode(); // hàm End của niêm phng 
 
     if(nextBlock.id==3) nextBlock.Draw(255,290);
     else if(nextBlock.id==4) nextBlock.Draw(255,280);    
     else nextBlock.Draw(270,270);
+
+    if (clearEffectStartTime >= 0.0)
+    {
+        double elapsed = GetTime() - clearEffectStartTime;
+        if (elapsed < CLEAR_SCORE_SECONDS)
+        {
+            string bonus = "+" + to_string(clearEffectPoints);
+            DrawText(bonus.c_str(), 350, 410, 28, WHITE);
+        }
+        else
+        {
+            clearEffectRows.clear();
+            clearEffectStartTime = -1.0;
+        }
+    }
 }
 
 void Game::HandleInput(){
@@ -163,9 +192,14 @@ void Game::LockBlock(){
     for (Position item : tiles){
         grid.grid[item.row][item.col] = currentBlock.id;
     }
-    int LineClear = grid.ClearFullRows();
+    vector<int> clearedRows;
+    int LineClear = grid.ClearFullRows(&clearedRows);
     if(LineClear>0){
+        int previousScore = score;
         UpdateScore(LineClear,0);
+        clearEffectRows = clearedRows;
+        clearEffectPoints = score - previousScore;
+        clearEffectStartTime = GetTime();
         PlaySound(clearSound);
     } 
     currentBlock = nextBlock;
@@ -189,6 +223,9 @@ bool Game::BlockFits(){
 void Game::Reset()
 {
     paused = false;
+    clearEffectRows.clear();
+    clearEffectStartTime = -1.0;
+    clearEffectPoints = 0;
     grid.Initialize();
     blocks = GetAllBlocks();
     currentBlock = GetRandomBlock();
