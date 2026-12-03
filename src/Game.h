@@ -1,6 +1,7 @@
 #pragma once
 #include "Grid.h"
 #include "Blocks.cpp"
+#include "Settings.h"
 
 enum class Difficulty { Easy = 0, Normal = 1, Hard = 2 };
 enum class LightningColorMode { Block = 0, White = 1, Gray = 2 };
@@ -14,6 +15,10 @@ class Game{
         void Draw();
         Grid grid;
         void HandleInput();
+        void UpdateLockDelay();
+        void SetSettings(const Settings& value);
+        void SetMusicTrack(int track);
+        void Click();
         void MoveBlockLeft();
         void MoveBlockRight();
         bool MoveBlockDown();
@@ -39,6 +44,7 @@ class Game{
         bool holdActivated = false;
         int score; // tinh diem 
         Music music;
+        Settings settings;
 
 
     private: 
@@ -62,6 +68,13 @@ class Game{
         void UpdateScore(int LineClear, int moveBlockDown); // Cập nhật điểm khi có số dòng bị xoá và số khối block khi rơi xuống 
         Sound rotateSound;
         Sound clearSound;
+        Sound clickSound;
+        double lockStartTime = -1.0;
+        int lockResets = 0;
+        bool lockTimerPaused = false;
+        double pausedAt = 0.0;
+        void OnSuccessfulMove();
+        bool IsGrounded();
         vector<int> clearEffectRows;
         double clearEffectStartTime = -1.0;
         int clearEffectPoints = 0;
