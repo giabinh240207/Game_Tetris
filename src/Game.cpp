@@ -13,6 +13,7 @@ constexpr double CLEAR_SCORE_SECONDS = 0.85;
 constexpr double DAS_SECONDS = 0.17;
 constexpr double ARR_SECONDS = 0.045;
 constexpr double SOFT_DROP_SECONDS = 0.045;
+constexpr double DROP_TRAIL_SECONDS = 0.18;
 
 using namespace std;
 
@@ -107,6 +108,40 @@ void Game::Draw()
                                  2, Fade(WHITE, 0.55f));
     }
     currentBlock.Draw(11,11);
+    if (dropTrailStartTime >= 0.0 && dropTrailRows > 0)
+    {
+        double elapsed = GetTime() - dropTrailStartTime;
+        if (elapsed >= 0.0 && elapsed < DROP_TRAIL_SECONDS)
+        {
+            float progress = static_cast<float>(elapsed / DROP_TRAIL_SECONDS);
+            float cellSize = float(grid.getCellSize());
+            for (Position origin : dropTrailColumns)
+            {
+                float x = GRID_X + (origin.col + 0.5f) * cellSize;
+                float startY = GRID_Y + (origin.row + 0.5f) * cellSize;
+                float headY = startY + progress * dropTrailRows * cellSize;
+                float tailY = std::max(startY, headY - 125.0f);
+                Vector2 previous = {x, tailY};
+                int segment = 0;
+                for (float y = tailY + 22.0f; y < headY + 22.0f; y += 22.0f)
+                {
+                    float nextY = std::min(y, headY);
+                    float zig = (segment % 2 == 0 ? -8.0f : 8.0f);
+                    Vector2 next = {nextY >= headY ? x : x + zig, nextY};
+                    float alpha = 0.35f + 0.65f * (nextY - tailY) /
+                                                  std::max(1.0f, headY - tailY);
+                    DrawLineEx(previous, next, 11, Fade(SKYBLUE, alpha * 0.45f));
+                    DrawLineEx(previous, next, 4, Fade(WHITE, alpha));
+                    if (segment % 2 == 0 && nextY < headY)
+                        DrawLineEx(next, {next.x + 10, next.y + 10}, 2,
+                                   Fade(SKYBLUE, alpha));
+                    previous = next;
+                    ++segment;
+                }
+                DrawCircleV({x, headY}, 7, Fade(WHITE, 0.85f));
+            }
+        }
+    }
     if (clearEffectStartTime >= 0.0)
     {
         double elapsed = GetTime() - clearEffectStartTime;
@@ -284,6 +319,7 @@ void Game::HardDrop()
 {
     if (gameOver || paused) return;
 
+    vector<Position> departure = currentBlock.GetCellPosition();
     int rowsDropped = 0;
     while (true)
     {
@@ -296,6 +332,16 @@ void Game::HardDrop()
         ++rowsDropped;
     }
     score += 2 * rowsDropped;
+    dropTrailColumns.clear();
+    for (Position tile : departure)
+    {
+        auto existing = std::find_if(dropTrailColumns.begin(), dropTrailColumns.end(),
+                                     [tile](Position value) { return value.col == tile.col; });
+        if (existing == dropTrailColumns.end()) dropTrailColumns.push_back(tile);
+        else existing->row = std::min(existing->row, tile.row);
+    }
+    dropTrailRows = rowsDropped;
+    dropTrailStartTime = rowsDropped > 0 ? GetTime() : -1.0;
     impactStartTime = GetTime();
     impactStrength = 3.0f;
     impactCells = currentBlock.GetCellPosition();
@@ -394,6 +440,9 @@ void Game::Reset()
     impactStartTime = -1.0;
     impactStrength = 0.0f;
     impactCells.clear();
+    dropTrailColumns.clear();
+    dropTrailRows = 0;
+    dropTrailStartTime = -1.0;
     grid.Initialize();
     blocks = GetAllBlocks();
     currentBlock = GetRandomBlock();
