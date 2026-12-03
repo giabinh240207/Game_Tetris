@@ -267,7 +267,7 @@ Khi một khối chạm đáy trong `Game::LockBlock()`:
 ## Bổ sung gameplay trên nhánh `codex/ghost-hold-wall-kick-repeat`
 
 - Ghost Piece dùng bản sao của khối hiện tại và kiểm tra va chạm như Hard Drop; chỉ vẽ viền mờ, không thay đổi trạng thái bàn.
-- Hard Drop ghi lại các ô đáp trước khi khóa khối; trong 0,24 giây các ô này chớp trắng → xanh → cam cùng lúc rung hình. Xóa hàng cũng dùng chuỗi chớp này trên hàng vừa xóa. Nhãn menu, Pause và HUD căn giữa theo kích thước font, tự co khi dài; điểm cộng nổi được đặt dưới phần Level/Lines.
+- Hard Drop ghi các cột khối trước khi rơi, rồi vẽ vệt sét trắng/xanh quét từ vị trí cũ tới vị trí Ghost Piece trong 0,18 giây. Các ô đáp chớp trắng → xanh → cam trong 0,24 giây cùng lúc rung hình. Xóa hàng cũng dùng chuỗi chớp này trên hàng vừa xóa. Nhãn menu, Pause và HUD căn giữa theo kích thước font, tự co khi dài; điểm cộng nổi được đặt dưới phần Level/Lines.
 - Hold (`C` hoặc `Shift`) lưu khối theo loại và tạo lại tại vị trí sinh; chỉ đổi một lần trước khi khối được khóa.
 - Xoay thử các vị trí dịch ngang/lên khi vị trí ban đầu không hợp lệ; đây là wall kick đơn giản, chưa phải SRS chuẩn.
 - Giữ trái/phải: di chuyển ngay, trễ ban đầu 0.17 giây, lặp mỗi 0.045 giây. Giữ xuống: lặp mỗi 0.045 giây và cộng điểm chỉ khi rơi thật.

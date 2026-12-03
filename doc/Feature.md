@@ -198,7 +198,7 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
 - **Đổi giao diện (Theme) theo màn / điểm:**
   - Tách bảng màu trong `src/colors.cpp` thành `Theme` (Neon, Pastel, Retro Classic) thay vì `const Color` toàn cục để chuyển theme tức thì khi lên cấp.
 - **Hiệu ứng Particle (khuyến khích trong đồ án SS004):**
-  - Đã có chớp sáng hàng xóa, điểm cộng nổi ngắn và rung hình ngắn có thể bật/tắt sau Hard Drop hoặc xóa hàng. Hard Drop lấy chính ô đáp của Ghost Piece để vẽ tia chớp ngắn trắng → xanh → cam; xóa hàng chớp trên các ô hàng vừa xóa. Nhãn menu/HUD căn theo kích thước font và tự giảm cỡ để không tràn khung. Nếu muốn mở rộng, tạo struct/class `Particle` cho hạt vỡ màu sắc.
+  - Đã có chớp sáng hàng xóa, điểm cộng nổi ngắn và rung hình ngắn có thể bật/tắt sau Hard Drop hoặc xóa hàng. Hard Drop ghi các cột của khối trước khi rơi và vẽ vệt sét trắng/xanh chạy dọc xuống vị trí Ghost Piece trong 0,18 giây; các ô đáp lóe trắng → xanh → cam. Xóa hàng chớp trên các ô hàng vừa xóa. Chưa có hiệu ứng âm thanh riêng cho Hard Drop; có thể thêm sau. Nhãn menu/HUD căn theo kích thước font và tự giảm cỡ để không tràn khung. Nếu muốn mở rộng, tạo struct/class `Particle` cho hạt vỡ màu sắc.
 
 ### 3.8. Chế độ nhiều người chơi (`Multiplayer`)
 
