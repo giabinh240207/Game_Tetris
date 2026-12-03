@@ -25,7 +25,7 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 | **Core** | Phát hiện Game Over & chơi lại (`Enter`) | ✅ Đã hoàn thành | Có `gameOver`, `Enter` → `Reset()` (reset lưới, khối và `score = 0`) |
 | **Extended** | Âm thanh (nhạc nền + hiệu ứng xoay/xóa hàng) | 🟢 Đã làm ~80% | `Sounds/music.mp3`, `rotate.mp3`, `clear.mp3` trong `Game` |
 | **Extended** | Màn hình Menu, Tạm dừng/Tiếp tục (`Pause/Resume`) | ⬜ Chưa triển khai | Vào thẳng màn hình chơi trong `main.cpp` |
-| **Extended** | Độ khó (Dễ / Trung bình / Khó) & tăng tốc theo Level | ⬜ Chưa triển khai | Đang cố định `EventTriggered(0.3)` trong `main.cpp` trên `main`; branch PR dùng hằng `INITIAL_DROP_INTERVAL = 0.3` |
+| **Extended** | Độ khó (Dễ / Trung bình / Khó) & tăng tốc theo Level | ⬜ Chưa triển khai | `main` đang dùng `0.3s/ô`; branch PR dùng hằng `INITIAL_DROP_INTERVAL = 0.7` |
 | **Extended** | High Score & Bảng xếp hạng (lưu file) | ⬜ Chưa triển khai | Mới lưu `score` trong RAM |
 | **Extended** | Chơi với máy (AI — 2 màn hình song song) | ⬜ Chưa triển khai | Cần chuẩn hóa tọa độ vẽ lưới trước khi nhân bản `Game` |
 | **Extended** | Đổi hình dạng khối (Block Blast), đổi giao diện, Particle | ⬜ Chưa triển khai | Có thể mở rộng trực tiếp qua kế thừa `Block` và `colors.cpp` |
@@ -160,7 +160,7 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
 
 ### 3.4. Chế độ chơi & Độ khó (`Dễ / Trung bình / Khó`)
 
-- **Thực tế hiện tại:** Chỉ có 1 chế độ chơi đơn và 1 tốc độ cố định `0.3s/ô` (khoảng `3.3 ô/giây`).
+- **Thực tế trên branch PR:** Chỉ có 1 chế độ chơi đơn và 1 tốc độ cố định `0.7s/ô` (khoảng `1.4 ô/giây`).
 - **Phương án kỹ thuật:**
   - Tạo `enum class Difficulty { EASY, MEDIUM, HARD }` gắn với tốc độ rơi ban đầu hợp lý hơn:
     - **Dễ:** `0.50s / ô` (tăng dần nhẹ theo level)
@@ -216,7 +216,7 @@ Kiến trúc hiện tại (`Position` → `Block`/`L..ZBlock` + `Grid` → `Game
 | 1 | `src/Game.cpp` (`UpdateScore`) | Thiếu `case 4:` (xóa 4 hàng không được cộng điểm) | Bổ sung `case 4: score += 800;` (hoặc `1200`). |
 | 2 | `src/Game.h` | Đang `#include "Blocks.cpp"` trực tiếp trong file header | Tách khai báo ra `Blocks.h` và phần cài đặt sang `Blocks.cpp` theo chuẩn C++. |
 | 3 | `src/Game.cpp` & `src/Grid.cpp` | Tọa độ vẽ lưới bị hardcode `11, 11` ở nhiều nơi | Truyền `offsetX, offsetY` vào constructor `Grid` và `Game` để tái sử dụng cho chế độ 2 màn hình (AI / 2P). |
-| 4 | `src/main.cpp` | Tốc độ rơi cố định `0.3s/ô` và UI `Score`/`Next` nằm trong `main()` | Đưa logic bộ đếm thời gian rơi và vẽ UI hoàn toàn vào lớp `Game` (hoặc lớp `UIRenderer`). |
+| 4 | `src/main.cpp` | Tốc độ rơi cố định `0.7s/ô` trên branch PR và UI `Score`/`Next` nằm trong `main()` | Đưa logic bộ đếm thời gian rơi và vẽ UI hoàn toàn vào lớp `Game` (hoặc lớp `UIRenderer`). |
 | 5 | `src/Grid.h` | Khai báo mảng `int grid[20][20]` trong khi chỉ dùng `20 × 10` | Thu gọn về `grid[20][10]` (hoặc `std::array<std::array<int, 10>, 20>`) cho khớp kích thước thực tế. |
 | 6 | `src/colors.h` / `colors.cpp` | `colors.h` khai báo `darkGray`, `colors.cpp` định nghĩa `darkGrey` | Thống nhất lại tên biến `darkGrey` (hoặc `darkGray`) giữa `.h` và `.cpp`. |
 
