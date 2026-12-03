@@ -27,6 +27,7 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 | **Trải nghiệm** | Hiệu ứng khi xóa hàng | ✅ Đã có | Chớp sáng tại hàng xóa và hiện điểm cộng trong `Game::Draw()` |
 | **Extended** | Âm thanh (nhạc nền + hiệu ứng xoay/xóa hàng) | 🟢 Đã làm ~80% | `Sounds/music.mp3`, `rotate.mp3`, `clear.mp3` trong `Game` |
 | **Extended** | Tạm dừng/Tiếp tục (`P` hoặc `F1`) | ✅ Đã có | `Game::HandleInput()` dừng điều khiển và nhạc; `main.cpp` dừng nhịp rơi, hiện `PAUSED` |
+| **Gameplay** | Ghost Piece, Hold, wall kick và giữ phím | ✅ Đã có trên nhánh `codex/ghost-hold-wall-kick-repeat` | `Game::Draw()`, `HoldBlock()`, `RotateBlock()`, `HandleInput()` |
 | **Extended** | Chọn chế độ và độ khó trong Menu | ⬜ Chưa triển khai | Sảnh chờ hiện chỉ có bắt đầu ván đơn |
 | **Extended** | Độ khó (Dễ / Trung bình / Khó) & tăng tốc theo Level | ⬜ Chưa triển khai | Một tốc độ cố định `INITIAL_DROP_INTERVAL = 0.7` giây/ô |
 | **Extended** | High Score & Bảng xếp hạng (lưu file) | ⬜ Chưa triển khai | Mới lưu `score` trong RAM |
@@ -42,7 +43,7 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 
 - **Đặc tả:** Vẽ khu vực bảng chơi, khung khối tiếp theo, bảng điểm.
 - **Hiện trạng trong code:**
-  - Cửa sổ kích thước `500 × 620` px, `60 FPS`, tiêu đề `"raylib Tetris"`, dùng font pixel `Font/monogram.ttf` (`LoadFontEx(..., 64, 0, 0)`), nền `darkBlue` (`{44, 44, 127, 255}`).
+  - Cửa sổ kích thước `700 × 620` px, `60 FPS`, tiêu đề `"raylib Tetris"`, dùng font pixel `Font/monogram.ttf` (`LoadFontEx(..., 64, 0, 0)`), nền `darkBlue` (`{44, 44, 127, 255}`).
   - **Bảng chơi (Board):** Lưới `20 hàng × 10 cột`, mỗi ô `30 × 30` px (vẽ `29 × 29` để tạo viền lưới `1` px), đặt tại tọa độ `(11, 11)`. Dùng `BeginScissorMode(11, 11, 10 * cellSize, 20 * cellSize)` trong `Game::Draw()` để cắt phần khối tràn lên phía trên lưới.
   - **Bảng điểm (`Score`):** Khung bo góc `lightBlue` tại `{320, 55, 170, 60}`, chữ `"Score"` ở `{355, 15}` và giá trị điểm căn giữa tự động bằng `MeasureTextEx()`.
   - **Khung khối tiếp theo (`Next`):** Khung bo góc `lightBlue` tại `{320, 215, 170, 180}`, chữ `"Next"` ở `{370, 175}`.
@@ -72,7 +73,7 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 - **Hiện trạng trong code:**
   - `Block::Rotate()` tăng `rotationState` theo vòng tròn `0 -> 1 -> 2 -> 3 -> 0` (riêng `OBlock` chỉ có 1 trạng thái).
   - `Game::RotateBlock()` thử xoay khối; nếu `IsBlockOutSide() || BlockFits() == false` thì hoàn tác bằng `currentBlock.UndoRotation()`, ngược lại phát âm thanh `rotateSound`.
-  - *Ghi chú cải tiến:* Chưa hỗ trợ **Wall Kick (SRS)** — khi khối sát mép trái/phải hoặc sát khối khác sẽ không tự dịch nhẹ sang cạnh để xoay mà bị giữ nguyên trạng thái.
+  - Khi xoay vướng tường hoặc khối đã khóa, `RotateBlock()` thử các vị trí lệch ngang và lên trên trước khi hoàn tác. Đây là wall kick đơn giản, chưa phải bảng kick SRS chuẩn theo từng trạng thái/loại khối.
 
 ### 2.4. Khối tiếp theo — Next piece (`✅ Đã hoàn thành`)
 
@@ -106,7 +107,7 @@ Các tính năng của game Tetris được chia thành hai nhóm:
   - Nhấn `Space` (**Hard Drop**): `+2` điểm mỗi hàng rơi (`Game::HardDrop()`)
 - `MoveBlockDown()` trả về `true` khi di chuyển thành công; nếu gặp đáy/khối khác, hàm khóa khối và trả về `false`. `HandleInput()` chỉ cộng điểm Soft Drop khi nhận `true`.
 
-### 2.7. Điều khiển (`✅ Đã có Hard Drop và Pause`)
+### 2.7. Điều khiển (`✅ Đã có Hard Drop, Pause, Hold và giữ phím`)
 
 - **Đối chiếu giữa đặc tả và `Game::HandleInput()`:**
 
@@ -116,12 +117,13 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 | `←` | `←` hoặc `A` | Di chuyển khối sang trái (`MoveBlockLeft()`) | ✅ Đã có |
 | `↓` | `↓` hoặc `S` | Rơi xuống 1 ô, cộng 1 điểm nếu thật sự di chuyển (Soft Drop) | ✅ Đã có |
 | `↑` | `↑` hoặc `W` | Xoay khối (`RotateBlock()`) | ✅ Đã có |
+| `C` hoặc `Shift` | `C` hoặc `Shift` | Cất/đổi khối trong Hold, một lần mỗi khối | ✅ Đã có |
 | `Space` | `Space` | Thả khối xuống vị trí thấp nhất, khóa ngay và cộng `+2` điểm/hàng rơi | ✅ Đã có |
 | *(Bổ sung)* | `P` hoặc `F1` | Tạm dừng / tiếp tục, kể cả nhạc nền | ✅ Đã có |
 | *(Bổ sung)* | `Enter` | Chơi lại khi `gameOver == true` (`Reset()`) | ✅ Đã có |
 | *(Bổ sung)* | `Esc` | Đóng cửa sổ game theo mặc định của Raylib | ✅ Đã có |
 
-- *Lưu ý thêm:* Hiện `HandleInput()` dùng `IsKeyPressed()` (chỉ nhận mỗi lần bấm rời rạc, giữ phím liên tục chưa tự trượt/rơi nhanh).
+- Giữ trái/phải sẽ di chuyển ngay, chờ `0.17s` rồi lặp mỗi `0.045s`; giữ xuống lặp mỗi `0.045s`. Tạm dừng hoặc đổi Hold đặt lại nhịp phím. Ghost Piece hiện viền trắng mờ ở vị trí đáp, không xuất hiện khi Game Over.
 
 ### 2.8. Game Over & Chơi lại (`✅ Đã hoàn thành`)
 
@@ -150,11 +152,11 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
 
 | Cải tiến | Mô tả | Cách tích hợp vào code hiện tại |
 |---|---|---|
-| **Khối bóng (Ghost Piece)** | Hiển thị viền/màu mờ ở đáy nơi khối sẽ đáp xuống | Tạo bản sao `Block ghost = currentBlock;`, cho `ghost.Move(1, 0)` đến khi va chạm rồi lùi 1 dòng, vẽ bằng `DrawRectangleLines` hoặc màu có alpha thấp (`ColorAlpha`). |
-| **Giữ khối (Hold Piece — `C`)** | Cất khối hiện tại sang ô riêng hoặc đổi với khối đang giữ | Thêm thuộc tính `Block holdBlock`, cờ `hasHold`, `canHold` trong `Game` (chỉ cho phép đổi 1 lần mỗi lượt rơi để tránh lạm dụng). |
+| **Khối bóng (Ghost Piece)** | ✅ Đã có | Sao chép khối, dò vị trí đáp và vẽ viền trắng mờ bên dưới khối hiện tại. |
+| **Giữ khối (Hold Piece — `C`/`Shift`)** | ✅ Đã có | Lưu khối trong ô Hold; đổi một lần cho tới khi khối được khóa. |
 | **Cấp độ (Level) & Tốc độ rơi động** | Càng xóa nhiều hàng, tốc độ rơi càng nhanh | Đưa biến `dropInterval` và `linesCleared` vào `Game` thay cho hằng `INITIAL_DROP_INTERVAL` trong `main.cpp`. |
-| **Giữ phím liên tục (DAS / ARR)** | Giữ `←`/`→`/`↓` để khối trượt mượt thay vì phải nhấn nhả liên tục | Theo dõi thời gian nhấn giữ bằng `IsKeyDown()` kết hợp bộ đếm trễ ban đầu (DAS ~0.15s) và lặp (ARR ~0.04s). |
-| **Wall Kick (SRS)** | Cho phép xoay khối khi sát tường hoặc sát khối khác bằng cách dịch nhẹ | Trong `Game::RotateBlock()`, nếu xoay tại chỗ bị va chạm thì thử lần lượt các độ lệch `(0,-1)`, `(0,1)`, `(-1,0)` trước khi `UndoRotation()`. |
+| **Giữ phím liên tục (DAS / ARR)** | ✅ Đã có | `IsKeyDown()` + DAS `0.17s`, ARR `0.045s`; Soft Drop `0.045s`. |
+| **Wall Kick đơn giản** | ✅ Đã có | Thử lệch ngang 1–2 ô và lên trên 1–2 ô; chưa dùng bảng SRS chuẩn. |
 
 ### 3.3. Sảnh chờ & Tạm dừng / Tiếp tục (`Pause / Resume`)
 
@@ -207,7 +209,7 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
 ### 3.8. Chế độ nhiều người chơi (`Multiplayer`)
 
 - **Phương án cục bộ (Local 2P trên cùng máy — khả thi nhất):**
-  - Người chơi 1 dùng `A / D / S / W` (+ `Left Shift` Hard Drop), Người chơi 2 dùng `← / → / ↓ / ↑` (+ `Enter` hoặc `Right Shift`).
+  - Cần thiết kế lại bộ phím riêng cho mỗi người chơi; hiện `Shift` đã dùng cho Hold và `Enter` dùng để bắt đầu/chơi lại.
   - Chia sẻ chung kiến trúc 2 thực thể `Game` cạnh nhau giống chế độ AI; khi một bên xóa từ 2 hàng trở lên sẽ đẩy thêm **hàng rác (garbage lines)** có 1 ô trống sang bảng của đối thủ.
 - **Phương án qua mạng (LAN/Online):** Đánh giá độ khó **cao** (cần đồng bộ trạng thái socket, xử lý độ trễ), xếp vào giai đoạn cuối cùng nếu còn thời gian.
 
@@ -233,7 +235,7 @@ Các ý tưởng trong trao đổi nhóm được xếp theo phần người ch�
 
 | Khâu | Đã có | Nên làm tiếp | Ưu tiên |
 |---|---|---|:---:|
-| **Gameplay** | 7 khối, xóa hàng, tính điểm, Soft/Hard Drop, Pause | Ghost Piece, Hold, Wall Kick, giữ phím liên tục | 1 |
+| **Gameplay** | 7 khối, Soft/Hard Drop, Pause, Ghost Piece, Hold, wall kick, giữ phím | Nếu cần chuẩn thi đấu: bảng SRS chuẩn, khóa khối có độ trễ | 2 |
 | **Trải nghiệm** | Sảnh chờ `Enter` để bắt đầu; chớp sáng hàng xóa và hiện điểm | Chọn độ khó trong sảnh chờ, Level và tốc độ tăng dần, bật/tắt tiếng | 1 |
 | **Điểm & lưu trữ** | Điểm trong ván | Lưu High Score/bảng xếp hạng vào file cục bộ | 2 |
 | **Chế độ chơi** | Chơi một mình | Chơi với máy (AI), rồi 2 người trên hai bàn chơi cùng máy; chơi qua mạng để sau | 3 |
