@@ -13,6 +13,7 @@ using namespace std;
 constexpr Rectangle MENU_START = {205, 350, 290, 55};
 constexpr Rectangle MENU_SOUND = {75, 414, 230, 48};
 constexpr Rectangle MENU_SCORES = {350, 414, 270, 48};
+constexpr Rectangle MENU_FX_TEST = {205, 475, 290, 48};
 constexpr Rectangle SCORES_BACK = {205, 500, 290, 52};
 constexpr Rectangle OVERLAY_RESUME = {60, 260, 90, 90};
 constexpr Rectangle OVERLAY_RESTART = {175, 260, 90, 90};
@@ -20,6 +21,9 @@ constexpr Rectangle OVERLAY_SOUND = {290, 260, 90, 90};
 constexpr Rectangle OVERLAY_SHAKE = {405, 260, 90, 90};
 constexpr Rectangle OVERLAY_HOME = {520, 260, 90, 90};
 constexpr Rectangle GAME_FX = {510, 340, 180, 38};
+constexpr Rectangle PREVIEW_DROP = {340, 250, 320, 55};
+constexpr Rectangle PREVIEW_COLOR = {340, 320, 320, 55};
+constexpr Rectangle PREVIEW_MENU = {340, 390, 320, 55};
 
 enum class OverlayAction { None, Resume, Restart, Sound, Shake, Home };
 
@@ -228,7 +232,41 @@ void DrawStartMenu(Font font, Difficulty selected, bool muted)
                    muted ? LIGHTGRAY : GREEN);
     DrawButton(MENU_SCORES, darkBlue);
     DrawFittedText(font, "HIGHSCORES", MENU_SCORES, 26, WHITE);
-    DrawFittedText(font, "ESC - EXIT", {205, 474, 290, 44}, 24, WHITE);
+    DrawButton(MENU_FX_TEST, darkBlue);
+    DrawFittedText(font, "FX TEST", MENU_FX_TEST, 28, WHITE);
+    DrawFittedText(font, "ESC - EXIT", {205, 531, 290, 30}, 20, WHITE);
+}
+
+void DrawFxPreviewScreen(Font font, Game& game, bool shakeEnabled)
+{
+    ClearBackground(darkBlue);
+    Vector2 shake = shakeEnabled ? game.GetShakeOffset() : Vector2{0, 0};
+    Camera2D camera = {shake, {0, 0}, 0, 1};
+    BeginMode2D(camera);
+    game.Draw();
+    EndMode2D();
+    DrawRectangleRounded({325, 20, 355, 190}, 0.12f, 8, lightBlue);
+    DrawFittedText(font, "FX TEST", {340, 30, 325, 56}, 44, WHITE);
+    const char* blockNames[] = {"L", "J", "I", "O", "S", "T", "Z"};
+    int blockId = game.PreviewBlockId();
+    DrawRectangleRounded({350, 100, 300, 50}, 0.2f, 6, darkBlue);
+    DrawFittedText(font, (string("BLOCK ") + blockNames[blockId - 1] +
+                          "  " + to_string(blockId) + "/7").c_str(),
+                   {360, 103, 280, 42}, 29, GetCellColors()[blockId]);
+    DrawFittedText(font, game.PreviewBlockHidden() ? "NEXT BLOCK SOON" : "ONE BLOCK AT A TIME",
+                   {340, 163, 325, 32}, 23, WHITE);
+    DrawButton(PREVIEW_DROP, lightBlue);
+    DrawFittedText(font, game.PreviewBlockHidden() ? "DROPPING..." : "DROP / SPACE",
+                   PREVIEW_DROP, 29, game.PreviewBlockHidden() ? LIGHTGRAY : WHITE);
+    DrawButton(PREVIEW_COLOR, lightBlue);
+    const char* tintName = game.GetLightningColorMode() == LightningColorMode::Block ? "BLOCK" :
+                           game.GetLightningColorMode() == LightningColorMode::White ? "WHITE" : "GRAY";
+    DrawFittedText(font, (string("FX COLOR: ") + tintName).c_str(),
+                   PREVIEW_COLOR, 27, WHITE);
+    DrawButton(PREVIEW_MENU, lightBlue);
+    DrawFittedText(font, "BACK TO MENU", PREVIEW_MENU, 27, WHITE);
+    DrawFittedText(font, "CLICK OR PRESS SPACE TO DROP", {325, 478, 355, 45}, 21, WHITE);
+    DrawFittedText(font, "F4: COLOR     ESC: MENU", {325, 520, 355, 42}, 21, LIGHTGRAY);
 }
 
 int main()
@@ -241,6 +279,8 @@ int main()
     ScoreStore scores;
     bool inMenu = true;
     bool showScores = false;
+    bool fxPreview = false;
+    double previewNextAt = -1.0;
     bool muted = false;
     bool shakeEnabled = true;
     bool saveFailed = false;
@@ -283,6 +323,18 @@ int main()
                 EndDrawing();
                 continue;
             }
+            if (clicked && CheckCollisionPointRec(mouse, MENU_FX_TEST))
+            {
+                game.StartPreviewMode();
+                fxPreview = true;
+                inMenu = false;
+                previewNextAt = -1.0;
+                PauseMusicStream(game.music);
+                BeginDrawing();
+                DrawFxPreviewScreen(font, game, shakeEnabled);
+                EndDrawing();
+                continue;
+            }
             if (IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A))
                 selected = static_cast<Difficulty>(std::max(0, static_cast<int>(selected) - 1));
             if (IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D))
@@ -302,6 +354,30 @@ int main()
             }
             BeginDrawing();
             DrawStartMenu(font, selected, muted);
+            EndDrawing();
+            continue;
+        }
+        if (fxPreview)
+        {
+            if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_F2) ||
+                (clicked && CheckCollisionPointRec(mouse, PREVIEW_MENU)))
+            {
+                fxPreview = false;
+                inMenu = true;
+                continue;
+            }
+            if (IsKeyPressed(KEY_F4) || (clicked && CheckCollisionPointRec(mouse, PREVIEW_COLOR)))
+                game.CycleLightningColorMode();
+            if (!game.PreviewBlockHidden() &&
+                (IsKeyPressed(KEY_SPACE) || (clicked && CheckCollisionPointRec(mouse, PREVIEW_DROP))))
+            {
+                game.HardDrop();
+                previewNextAt = GetTime() + 0.65;
+            }
+            if (game.PreviewBlockHidden() && GetTime() >= previewNextAt)
+                game.AdvancePreviewBlock();
+            BeginDrawing();
+            DrawFxPreviewScreen(font, game, shakeEnabled);
             EndDrawing();
             continue;
         }

@@ -52,9 +52,33 @@ Game::~Game(){
 
 void Game::StartNewGame(Difficulty selected)
 {
+    previewMode = false;
+    previewBlockHidden = false;
     difficulty = selected;
     gameOver = false;
     Reset();
+}
+
+void Game::StartPreviewMode()
+{
+    Reset();
+    gameOver = false;
+    previewMode = true;
+    previewBlockHidden = false;
+    previewBlockIndex = 0;
+    currentBlock = GetAllBlocks()[previewBlockIndex];
+}
+
+void Game::AdvancePreviewBlock()
+{
+    if (!previewMode || !previewBlockHidden) return;
+    previewBlockIndex = (previewBlockIndex + 1) % 7;
+    currentBlock = GetAllBlocks()[previewBlockIndex];
+    previewBlockHidden = false;
+    grid.Initialize();
+    impactCells.clear();
+    impactStartTime = -1.0;
+    lightningStartTime = -1.0;
 }
 
 void Game::TogglePause()
@@ -107,7 +131,7 @@ void Game::Draw()
 {
     BeginScissorMode(GRID_X,GRID_Y,10*grid.getCellSize(),20*grid.getCellSize());  // niêm phong không cho vẽ ra ngoài viền trò chơi 
     grid.Draw();
-    if (!gameOver)
+    if (!gameOver && !previewBlockHidden)
     {
         Block ghost = currentBlock;
         while (true)
@@ -121,7 +145,7 @@ void Game::Draw()
                                   float(grid.getCellSize() - 1), float(grid.getCellSize() - 1)},
                                  2, Fade(WHITE, 0.55f));
     }
-    currentBlock.Draw(11,11);
+    if (!previewBlockHidden) currentBlock.Draw(11,11);
     if (lightningTexture.id != 0 && lightningStartTime >= 0.0 &&
         lightningEndRow > lightningStartRow)
     {
@@ -182,11 +206,14 @@ void Game::Draw()
     }
     EndScissorMode(); // hàm End của niêm phng 
 
-    if(nextBlock.id==3) nextBlock.Draw(255,290);
-    else if(nextBlock.id==4) nextBlock.Draw(255,280);    
-    else nextBlock.Draw(270,270);
+    if (!previewMode)
+    {
+        if(nextBlock.id==3) nextBlock.Draw(255,290);
+        else if(nextBlock.id==4) nextBlock.Draw(255,280);
+        else nextBlock.Draw(270,270);
+    }
 
-    if (hasHold)
+    if (hasHold && !previewMode)
     {
         Block preview = heldBlock;
         int previewX = preview.id == 3 ? 445 : preview.id == 4 ? 445 : 460;
@@ -194,7 +221,7 @@ void Game::Draw()
         preview.Draw(previewX, previewY);
     }
 
-    if (clearEffectStartTime >= 0.0)
+    if (clearEffectStartTime >= 0.0 && !previewMode)
     {
         double elapsed = GetTime() - clearEffectStartTime;
         if (elapsed < CLEAR_SCORE_SECONDS)
@@ -321,7 +348,7 @@ bool Game::MoveBlockDown()
 
 void Game::HardDrop()
 {
-    if (gameOver || paused) return;
+    if (gameOver || paused || previewBlockHidden) return;
 
     vector<Position> departure = currentBlock.GetCellPosition();
     int droppedBlockId = currentBlock.id;
@@ -336,7 +363,7 @@ void Game::HardDrop()
         }
         ++rowsDropped;
     }
-    score += 2 * rowsDropped;
+    if (!previewMode) score += 2 * rowsDropped;
     lightningStartTime = rowsDropped > 0 ? GetTime() : -1.0;
     lightningBlockId = droppedBlockId;
     lightningStartRow = 20;
@@ -352,7 +379,8 @@ void Game::HardDrop()
     impactStartTime = GetTime();
     impactStrength = 3.0f;
     impactCells = currentBlock.GetCellPosition();
-    LockBlock();
+    if (previewMode) previewBlockHidden = true;
+    else LockBlock();
 }
 
 bool Game::IsBlockOutSide(){
