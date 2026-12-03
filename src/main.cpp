@@ -74,7 +74,14 @@ int main()
         DrawRectangleRounded({320, 215, 170, 180},0.3,6,lightBlue);
         DrawRectangleRounded({510, 55, 180, 150}, 0.3, 6, lightBlue);
         DrawTextEx(font,"Hold",{555,15},38,2,WHITE);
+        if (!game.HasHeldBlock())
+            DrawTextEx(font,"EMPTY",{555,110},30,2,WHITE);
         DrawTextEx(font,"C / SHIFT",{525,220},25,2,WHITE);
+        DrawTextEx(font,"STORE / SWAP",{523,255},23,2,WHITE);
+        DrawTextEx(font, game.CanHoldBlock() ? "READY" : "USED - DROP FIRST",
+                   {game.CanHoldBlock() ? 555.0f : 515.0f, 290},
+                   game.CanHoldBlock() ? 28 : 19, 2,
+                   game.CanHoldBlock() ? GREEN : LIGHTGRAY);
 
         DrawTextEx(font,"Score",{355,15},38,2,WHITE);
 

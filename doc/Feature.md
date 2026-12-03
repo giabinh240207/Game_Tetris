@@ -153,7 +153,7 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
 | Cải tiến | Mô tả | Cách tích hợp vào code hiện tại |
 |---|---|---|
 | **Khối bóng (Ghost Piece)** | ✅ Đã có | Sao chép khối, dò vị trí đáp và vẽ viền trắng mờ bên dưới khối hiện tại. |
-| **Giữ khối (Hold Piece — `C`/`Shift`)** | ✅ Đã có | Lưu khối trong ô Hold; đổi một lần cho tới khi khối được khóa. |
+| **Giữ khối (Hold Piece — `C`/`Shift`)** | ✅ Đã có | Lưu khối trong ô Hold; đổi một lần cho tới khi khối được khóa. UI hiện `EMPTY`, `READY` hoặc `USED - DROP FIRST` để người chơi biết khi nào đổi tiếp được. |
 | **Cấp độ (Level) & Tốc độ rơi động** | Càng xóa nhiều hàng, tốc độ rơi càng nhanh | Đưa biến `dropInterval` và `linesCleared` vào `Game` thay cho hằng `INITIAL_DROP_INTERVAL` trong `main.cpp`. |
 | **Giữ phím liên tục (DAS / ARR)** | ✅ Đã có | `IsKeyDown()` + DAS `0.17s`, ARR `0.045s`; Soft Drop `0.045s`. |
 | **Wall Kick đơn giản** | ✅ Đã có | Thử lệch ngang 1–2 ô và lên trên 1–2 ô; chưa dùng bảng SRS chuẩn. |

@@ -16,6 +16,8 @@ class Game{
         bool MoveBlockDown();
         void HardDrop();
         bool HoldBlock();
+        bool HasHeldBlock() const { return hasHold; }
+        bool CanHoldBlock() const { return canHold && !paused && !gameOver; }
         bool gameOver = false;
         bool paused = false;
         bool holdActivated = false;
