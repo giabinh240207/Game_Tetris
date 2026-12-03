@@ -66,7 +66,7 @@ void Game::HandleInput(){
         gameOver = false;
         Reset();
     }
-    if (!gameOver && IsKeyPressed(KEY_P))
+    if (!gameOver && (IsKeyPressed(KEY_P) || IsKeyPressed(KEY_F1)))
     {
         paused = !paused;
         if (paused) PauseMusicStream(music);

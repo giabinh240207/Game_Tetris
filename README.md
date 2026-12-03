@@ -26,10 +26,10 @@
 - **Xem trước khối tiếp theo (`Next`)** được căn giữa tự động trong khung riêng.
 - **Xóa hàng đầy & dồn hàng trên xuống** trong một lần quét, kèm **tính điểm liên tục** (xóa 1/2/3 hàng và Soft Drop).
 - **Âm thanh đầy đủ** gồm nhạc nền lặp (`Sounds/music.mp3`) và hiệu ứng xoay khối (`Sounds/rotate.mp3`), xóa hàng (`Sounds/clear.mp3`).
-- **Màn hình Game Over & Chơi lại nhanh** bằng phím `Enter`.
+- **Màn hình Game Over & Chơi lại nhanh** bằng phím `Enter`; **Hard Drop** bằng `Space` và **Pause/Resume** bằng `P` hoặc `F1`.
 
 ### Định hướng mở rộng tiếp theo
-- Hoàn thiện tính điểm 4 hàng (Tetris), thêm **Hard Drop (`Space`)**, **Ghost Piece**, **Hold (`C`)**, **Menu & Pause (`P`)**, **3 mức độ khó**, **High Score / Bảng xếp hạng**, **Chơi với AI (2 màn hình)**, **Đổi khối kiểu Block Blast / Particle** và **Multiplayer**.
+- Hoàn thiện tính điểm 4 hàng (Tetris), thêm **Ghost Piece**, **Hold (`C`)**, **Menu**, **3 mức độ khó**, **High Score / Bảng xếp hạng**, **Chơi với AI (2 màn hình)**, **Đổi khối kiểu Block Blast / Particle** và **Multiplayer**.
 - Chi tiết đối chiếu tiến độ và lộ trình xem tại [doc/Feature.md](doc/Feature.md).
 
 ---
@@ -222,10 +222,12 @@ cd Game_Tetris
 | `→` hoặc `D` | Di chuyển khối sang phải 1 cột |
 | `↓` hoặc `S` | Rơi nhanh xuống 1 hàng (**Soft Drop**, `+1` điểm/ô) |
 | `↑` hoặc `W` | Xoay khối theo chiều kim đồng hồ |
+| `Space` | Thả khối xuống ngay (**Hard Drop**, `+2` điểm mỗi hàng rơi) |
+| `P` hoặc `F1` | Tạm dừng / tiếp tục; `F1` tiện dùng khi đang bật gõ tiếng Việt |
 | `Enter` | Chơi lại ván mới khi màn hình hiện **GAME OVER** |
 | `ESC` | Thoát trò chơi |
 
-*(Các phím dự kiến bổ sung ở giai đoạn tiếp theo: `Space` cho Hard Drop, `P` để Tạm dừng/Tiếp tục, `C` để Hold khối — xem [doc/Feature.md](doc/Feature.md).)*
+Khi UniKey/EVKey ở chế độ **V**, hãy ưu tiên phím mũi tên, `Space`, `F1`, `Enter` và `Esc`. Các phím chữ `W/A/S/D/P` vẫn dùng được khi bộ gõ không chặn phím; có thể chuyển sang **E** nếu muốn dùng chúng. Chưa có chức năng giữ khối bằng `C`.
 
 ### 5.4. Cách tính điểm (`Game::UpdateScore()`)
 
