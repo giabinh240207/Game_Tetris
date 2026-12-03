@@ -21,8 +21,8 @@ constexpr Rectangle MENU_NAME_SAVE = {490, 160, 130, 48};
 constexpr Rectangle SCORES_BACK = {205, 540, 290, 48};
 constexpr Rectangle SETTINGS_BACK = {205, 574, 290, 40};
 
-Rectangle SettingsKeyButton(int index) { return {355, float(142 + index * 43), 255, 38}; }
-Rectangle SettingsOptionButton(int index) { return {float(75 + index * 190), 467, 170, 45}; }
+Rectangle SettingsKeyButton(int index) { return {355, float(136 + index * 38), 255, 34}; }
+Rectangle SettingsOptionButton(int index) { return {float(75 + index * 190), 454, 170, 45}; }
 Rectangle ScoreFilterButton(int index) { return {float(65 + index * 145), 174, 135, 38}; }
 constexpr Rectangle OVERLAY_RESUME = {60, 260, 90, 90};
 constexpr Rectangle OVERLAY_RESTART = {175, 260, 90, 90};
@@ -215,7 +215,7 @@ void DrawSettingsPage(Font font, const Settings& settings, int capturing, const 
     ClearBackground(darkBlue);
     DrawRectangleRounded({40, 25, 620, 590}, 0.09f, 8, lightBlue);
     DrawFittedText(font, "SETTINGS", {55, 35, 590, 63}, 48, WHITE);
-    DrawFittedText(font, "CLICK A KEY, THEN PRESS A NEW KEY", {65, 96, 570, 38}, 21, WHITE);
+    DrawFittedText(font, "CLICK A KEY, THEN PRESS A NEW KEY", {65, 96, 570, 34}, 21, WHITE);
     for (int i = 0; i < static_cast<int>(Action::Count); ++i) {
         Rectangle row = SettingsKeyButton(i);
         DrawFittedText(font, Settings::ActionName(static_cast<Action>(i)), {85, row.y, 260, row.height}, 24, WHITE);
