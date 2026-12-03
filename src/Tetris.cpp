@@ -10,6 +10,7 @@ using namespace std;
 char board[H][W] = {};
 
 int x, y, b;
+int nextBlock;
 int score = 0;
 bool gameOver = false;
 char blocks[][4][4] ={
@@ -121,9 +122,19 @@ void initBoard(){
 void draw(){
     system("cls");
 
-    for (int i = 0 ; i < H ; i++, cout<<endl)
-        for (int j = 0 ; j < W ; j++)
-            cout << board[i][j];
+    for (int i = 0; i < H; i++) {
+    for (int j = 0; j < W; j++)
+        cout << board[i][j];
+
+    if (i == 2) cout << "     NEXT BLOCK";
+    else if (i >= 3 && i <= 6) {
+        cout << "     ";
+        for (int j = 0; j < 4; j++)
+            cout << blocks[nextBlock][i-3][j];
+    }
+
+    cout << endl;
+}
 
     cout << "Score: " << score << endl;
 
@@ -176,6 +187,7 @@ int main()
     srand(time(0));
     int soLanXoay = 0;
     x = 5; y = 0; b = rand()%7;
+    nextBlock = rand()%7;
     initBoard();
     while (!gameOver){
         boardDelBlock();
@@ -209,7 +221,8 @@ int main()
 
             x = 5;
             y = 0;
-            b = rand()%7;
+            b = nextBlock;
+            nextBlock = rand()%7;
 
             // Kiem tra vi tri xuat hien cua khoi moi
             if (!canMove(0,0)) {
