@@ -370,6 +370,7 @@ int main()
     bool saveFailed = false;
     Difficulty selected = Difficulty::Easy;
     PauseMusicStream(game.music);
+    game.OpenMenu();
 
     while(WindowShouldClose()==false)
     {
@@ -391,7 +392,8 @@ int main()
                         capturing = -1;
                     }
                 } else {
-                    if (IsKeyPressed(KEY_ESCAPE) || (clicked && CheckCollisionPointRec(mouse, SETTINGS_BACK))) showSettings = false;
+                    if (IsKeyPressed(KEY_ESCAPE) || (clicked && CheckCollisionPointRec(mouse, SETTINGS_BACK)))
+                    { showSettings = false; game.OpenMenu(); }
                     else if (clicked) {
                         for (int i = 0; i < static_cast<int>(Action::Count); ++i)
                             if (CheckCollisionPointRec(mouse, SettingsKeyButton(i))) { capturing = i; settingsMessage.clear(); }
@@ -424,7 +426,7 @@ int main()
                 if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_F2) ||
                     IsKeyPressed(KEY_BACKSPACE) ||
                     (clicked && CheckCollisionPointRec(mouse, SCORES_BACK)))
-                    showScores = false;
+                { showScores = false; game.OpenMenu(); }
                 BeginDrawing();
                 if (showScores) DrawHighScoresPage(font, scores, scoreFilter);
                 else DrawStartMenu(font, selected, profileName, nameDraft, editingName, nameMessage);
@@ -479,12 +481,14 @@ int main()
             if (IsKeyPressed(KEY_ESCAPE)) break;
             if (clicked && CheckCollisionPointRec(mouse, MENU_SETTINGS)) {
                 showSettings = true;
+                game.OpenMenu();
                 BeginDrawing(); DrawSettingsPage(font, settings, capturing, settingsMessage); EndDrawing();
                 continue;
             }
             if (clicked && CheckCollisionPointRec(mouse, MENU_SCORES))
             {
                 showScores = true;
+                game.OpenMenu();
                 BeginDrawing();
                 DrawHighScoresPage(font, scores, scoreFilter);
                 EndDrawing();
@@ -537,6 +541,7 @@ int main()
             {
                 fxPreview = false;
                 inMenu = true;
+                game.OpenMenu();
                 continue;
             }
             if (IsKeyPressed(KEY_F4) || (clicked && CheckCollisionPointRec(mouse, PREVIEW_COLOR)))
@@ -574,12 +579,16 @@ int main()
         if (game.gameOver && IsKeyPressed(KEY_ESCAPE))
         {
             inMenu = true;
+            game.OpenMenu();
             PauseMusicStream(game.music);
             continue;
         }
         if (!game.gameOver && (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(settings.keys[static_cast<int>(Action::Pause)]) ||
                                IsKeyPressed(KEY_F1)))
+        {
             game.TogglePause();
+            if (game.paused) game.OpenMenu();
+        }
         OverlayAction action = clicked && (game.paused || game.gameOver)
                                    ? OverlayActionAt(mouse) : OverlayAction::None;
         if (action == OverlayAction::Sound)
@@ -591,6 +600,7 @@ int main()
         else if (action == OverlayAction::Home || IsKeyPressed(KEY_F2))
         {
             inMenu = true;
+            game.OpenMenu();
             PauseMusicStream(game.music);
             continue;
         }
@@ -621,7 +631,9 @@ int main()
             saveFailed = !scores.Add(game.score, game.GetLinesCleared(),
                                      static_cast<int>(game.GetDifficulty()), profileName);
             PauseMusicStream(game.music);
+            game.OpenMenu();
         }
+        else if (!wasGameOver && game.gameOver) game.OpenMenu();
         BeginDrawing();
         ClearBackground(darkBlue);
         Vector2 shake = settings.shake && !game.paused && !game.gameOver

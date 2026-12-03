@@ -19,6 +19,7 @@ class Game{
         void SetSettings(const Settings& value);
         void SetMusicTrack(int track);
         void Click();
+        void OpenMenu();
         void MoveBlockLeft();
         void MoveBlockRight();
         bool MoveBlockDown();
@@ -69,6 +70,9 @@ class Game{
         Sound rotateSound;
         Sound clearSound;
         Sound clickSound;
+        Sound popupSound;
+        Sound lightningSound;
+        Sound landSound;
         double lockStartTime = -1.0;
         int lockResets = 0;
         bool lockTimerPaused = false;

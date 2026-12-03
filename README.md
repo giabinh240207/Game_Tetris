@@ -34,6 +34,7 @@
 - **Độ khó và Level:** bấm chuột chọn `EASY / NORMAL / HARD` ở sảnh chờ hoặc dùng phím; mỗi 10 hàng xóa tăng một Level và tăng tốc rơi.
 - **Điểm cao:** chọn profile tên tối đa 12 ký tự trước khi vào ván; Game Over tự lưu điểm theo profile đó. `HIGHSCORES` trong menu có Top 10 chung hoặc theo Easy/Normal/Hard; dữ liệu 4 cột cũ vẫn đọc được với tên `ANON`. Trong ván chỉ có vương miện và điểm cao của profile đang chơi.
 - **Settings (bánh răng):** đổi 7 phím gameplay bằng chuột và phím mới, lưu vào `data/settings.txt`; bật/tắt riêng nhạc, SFX và rung; chuyển giữa hai bản nhạc chiptune CC0. Nút trong Pause vẫn bật/tắt âm thanh và rung. Menu có tiếng click tự tạo cho nút bấm.
+- **SFX mới:** mở menu phát tiếng pop, Hard Drop phát tiếng sét ngắn kèm va chạm, còn khối tự khóa phát tiếng va chạm. Tất cả theo công tắc SFX trong Settings.
 
 ### Định hướng mở rộng tiếp theo
 - Việc cần làm tiếp: **Chơi với AI (2 màn hình)**, **đổi màu khối theo mốc điểm / Theme / Particle** và **Multiplayer**.
@@ -92,6 +93,10 @@ Game_Tetris/
 │   ├── crazy_chiptune.ogg       # Nhạc nền CC0, lựa chọn 1
 │   ├── overworld_chiptune.ogg   # Nhạc nền CC0, lựa chọn 2
 │   ├── menu_click.wav           # Tiếng click do dự án tự tổng hợp
+│   ├── menu_popup.ogg           # Mở menu/pause (CC0)
+│   ├── hard_drop_lightning.wav  # Sét khi Hard Drop (CC0, đã cắt ngắn)
+│   ├── block_land.wav           # Va chạm khi khóa khối (CC0)
+│   ├── ASSET_SOURCES.md         # Nguồn và giấy phép âm thanh
 │   └── rotate.mp3               # Hiệu ứng âm thanh khi xoay khối
 ├── doc/
 │   ├── Feature.md               # Đặc tả tính năng Core/Extended & đối chiếu code
@@ -180,6 +185,8 @@ cd Game_Tetris
    ./build/tetris.exe
    ```
    *(Hoặc dùng bộ cài Raylib chính thức từ raylib.com cho Notepad++ / MinGW nếu không dùng MSYS2.)*
+
+3. Để tạo bản chơi trên máy Windows khác, chạy `./scripts/package-windows.ps1`. File `build/Tetris-Windows-Portable.zip` chứa `tetris.exe`, DLL, font, hình và âm thanh. Giải nén **toàn bộ ZIP** rồi mở `Start-Game.bat` hoặc `tetris.exe` trong thư mục vừa giải nén; không chạy riêng file EXE.
 
 ---
 
@@ -278,5 +285,7 @@ Nhánh này dựa trên `main` sau khi [PR #12](https://github.com/giabinh240207
 Ở sảnh chờ, bấm ô tên để thấy con trỏ và nhập tên ASCII (chữ, số, `_`, `-`); `EX: BINH` chỉ là gợi ý. Bấm `SAVE`/`Enter` để lưu trước khi START. Mỗi tên, không phân biệt chữ hoa/thường, là một profile với điểm cao riêng. Game Over tự lưu vào profile đang chọn. Bảng điểm giữ tối đa 10 bản ghi cho mỗi profile và độ khó; tab `ALL` hiển thị 10 điểm cao nhất toàn bộ. `data/player.txt`, điểm số và cài đặt đều ở máy cục bộ, không commit.
 
 Nhạc mới: [Crazy / MatiasVME](https://opengameart.org/content/chiptune-loop-crazy) và [Overworld Theme / Louswan](https://opengameart.org/content/overworld-theme-0), đều công bố CC0 trên trang nguồn; file `.ogg` được đưa vào `Sounds/`. Tiếng click `.wav` tự tổng hợp trong dự án. Hai tệp âm thanh cũ `rotate.mp3` và `clear.mp3` vẫn dùng cho gameplay; nguồn cấp phép của chúng chưa được xác minh ở đây.
+
+Tiếng pop menu, sét Hard Drop và tiếng khối đáp là các asset CC0; xem tên file gốc, tác giả và link tại [Sounds/ASSET_SOURCES.md](Sounds/ASSET_SOURCES.md). Tiếng sét được cắt còn 0,55 giây để khớp hiệu ứng hình và tránh chồng âm khi thả nhiều khối.
 
 Gameplay dùng bảng SRS xoay thuận chiều kim đồng hồ và lock delay 0,5 giây, tối đa 15 lần reset khi khối đã chạm mặt đất. Chớp sáng và rung lúc đáp đất lấy màu của khối vừa rơi, gồm cả Hard Drop và khóa tự nhiên. Cần playtest cảm giác ở cả ba độ khó trước khi merge.

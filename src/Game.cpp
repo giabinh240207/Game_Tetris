@@ -34,6 +34,9 @@ Game::Game()
     rotateSound = LoadSound("Sounds/rotate.mp3");
     clearSound = LoadSound("Sounds/clear.mp3");
     clickSound = LoadSound("Sounds/menu_click.wav");
+    popupSound = LoadSound("Sounds/menu_popup.ogg");
+    lightningSound = LoadSound("Sounds/hard_drop_lightning.wav");
+    landSound = LoadSound("Sounds/block_land.wav");
     Image sheet = LoadImage("Effects/block_lightning_sprite_sheet.png");
     if (sheet.data)
     {
@@ -49,6 +52,9 @@ Game::~Game(){
     UnloadSound(rotateSound);
     UnloadSound(clearSound);
     UnloadSound(clickSound);
+    UnloadSound(popupSound);
+    UnloadSound(lightningSound);
+    UnloadSound(landSound);
     if (lightningTexture.id != 0) UnloadTexture(lightningTexture);
     CloseAudioDevice();
 }
@@ -98,6 +104,9 @@ void Game::SetSettings(const Settings& value)
     SetSoundVolume(rotateSound, settings.effects ? 1.0f : 0.0f);
     SetSoundVolume(clearSound, settings.effects ? 1.0f : 0.0f);
     SetSoundVolume(clickSound, settings.effects ? 0.65f : 0.0f);
+    SetSoundVolume(popupSound, settings.effects ? 0.55f : 0.0f);
+    SetSoundVolume(lightningSound, settings.effects ? 0.75f : 0.0f);
+    SetSoundVolume(landSound, settings.effects ? 0.7f : 0.0f);
     SetMusicVolume(music, settings.music ? 0.55f : 0.0f);
 }
 
@@ -111,6 +120,7 @@ void Game::SetMusicTrack(int track)
 }
 
 void Game::Click() { if (settings.effects) PlaySound(clickSound); }
+void Game::OpenMenu() { if (settings.effects) PlaySound(popupSound); }
 
 double Game::GetDropInterval() const
 {
@@ -425,6 +435,11 @@ void Game::HardDrop()
     impactStrength = 3.0f;
     impactCells = currentBlock.GetCellPosition();
     impactColor = GetCellColors()[droppedBlockId];
+    if (settings.effects)
+    {
+        if (rowsDropped > 0) PlaySound(lightningSound);
+        PlaySound(landSound);
+    }
     if (previewMode) previewBlockHidden = true;
     else LockBlock(true);
 }
@@ -473,6 +488,7 @@ void Game::LockBlock(bool hardDropped){
     vector<Position> tiles = currentBlock.GetCellPosition();
     if (!hardDropped)
     {
+        if (settings.effects) PlaySound(landSound);
         impactStartTime = GetTime();
         impactStrength = 1.5f;
         impactCells = tiles;
