@@ -32,7 +32,7 @@ Game::Game()
     PlayMusicStream(music);
     rotateSound = LoadSound("Sounds/rotate.mp3");
     clearSound = LoadSound("Sounds/clear.mp3");
-    Image sheet = LoadImage("Effects/lightning_sheet.png");
+    Image sheet = LoadImage("Effects/block_lightning_sprite_sheet.png");
     if (sheet.data)
     {
         ImageColorGrayscale(&sheet);
