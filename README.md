@@ -168,7 +168,7 @@ cd Game_Tetris
    pacman -Syu
    pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-raylib
    ```
-2. Mở terminal tại thư mục gốc `Game_Tetris/` và biên dịch (liệt kê các file `.cpp` trừ `Blocks.cpp` vì `Game.h` đang `#include "Blocks.cpp"`):
+2. Mở terminal tại thư mục gốc `Game_Tetris/` và biên dịch (liệt kê các file `.cpp` trừ `Blocks.cpp` vì `Game.h` đang `#include "Blocks.cpp"`). Trên PowerShell, chạy `./scripts/build-windows.ps1`; script đóng bản game cũ, build vào **một tên cố định** `build/tetris.exe` và chép DLL cần thiết. Hoặc dùng lệnh thủ công trong MSYS2 UCRT64:
    ```bash
    mkdir -p build
    g++ -std=c++17 src/main.cpp src/Game.cpp src/Grid.cpp src/Block.cpp src/ScoreStore.cpp src/colors.cpp src/position.cpp -Isrc -o build/tetris.exe -lraylib -lopengl32 -lgdi32 -lwinmm
@@ -244,7 +244,7 @@ cd Game_Tetris
 
 Khi UniKey/EVKey ở chế độ **V**, hãy ưu tiên phím mũi tên, `Space`, `F1`, `Enter` và `Esc`. Các phím chữ `W/A/S/D/P` vẫn dùng được khi bộ gõ không chặn phím; có thể chuyển sang **E** nếu muốn dùng chúng. Có thể dùng `Shift` để Hold khi bộ gõ chặn phím `C`. Ô Hold bên phải ban đầu hiện `EMPTY`; bấm `C`/`Shift` để cất khối đang rơi, khối trong ô `Next` sẽ vào bàn. Sau đó ô Hold hiện `USED - DROP FIRST`; thả khối hiện tại bằng `Space` hoặc để nó chạm đáy thì Hold mới hiện `READY` và dùng tiếp được. Viền trắng mờ trên bảng là vị trí Ghost Piece.
 
-Ở sảnh chờ, bấm chuột vào ô Easy/Normal/Hard rồi bấm `START`; có thể dùng `←`/`→` hoặc số `1`/`2`/`3` và `Enter`. Bấm `HIGHSCORES` để xem Top 10, rồi `BACK TO MENU` (hoặc `F2`/`Backspace`) để quay lại. Trong lúc chơi không có nút Retry/Sound. Bấm `Esc`/`P`/`F1` để mở menu Pause với năm icon: Play tiếp tục, mũi tên tròn chơi lại cùng độ khó, loa bật/tắt tiếng (gạch chéo khi tắt), màn hình bật/tắt rung hình khi Hard Drop hoặc xóa hàng (gạch chéo khi tắt), và ba gạch về sảnh chờ. Hard Drop vẽ tia sét từ `Effects/lightning_sheet.png` theo màu khối trong 0,20 giây; bấm ô `FX` hoặc `F4` để đổi sang trắng hoặc xám. Các ô tại vị trí Ghost Piece chớp trắng, xanh, cam trong 0,24 giây; xóa hàng cũng chớp trên hàng bị xóa. Khi Game Over, menu này hiện lại để chơi lại hoặc về sảnh. `M`/`F3` vẫn bật/tắt tiếng bằng bàn phím. Điểm của ván chỉ được ghi khi Game Over và lớn hơn 0; bảng lưu Top 10 theo điểm, gồm điểm, số hàng, độ khó và thời điểm. Cần chạy game từ thư mục gốc dự án để đọc font/âm thanh, asset và lưu tại `data/highscores.txt`.
+Ở sảnh chờ, bấm chuột vào ô Easy/Normal/Hard rồi bấm `START`; có thể dùng `←`/`→` hoặc số `1`/`2`/`3` và `Enter`. Bấm `HIGHSCORES` để xem Top 10, rồi `BACK TO MENU` (hoặc `F2`/`Backspace`) để quay lại. Trong lúc chơi không có nút Retry/Sound. Bấm `Esc`/`P`/`F1` để mở menu Pause với năm icon: Play tiếp tục, mũi tên tròn chơi lại cùng độ khó, loa bật/tắt tiếng (gạch chéo khi tắt), màn hình bật/tắt rung hình khi Hard Drop hoặc xóa hàng (gạch chéo khi tắt), và ba gạch về sảnh chờ. Hard Drop vẽ tia sét từ `Effects/block_lightning_sprite_sheet.png` theo màu khối trong 0,20 giây; bấm ô `FX` hoặc `F4` để đổi sang trắng hoặc xám. Các ô tại vị trí Ghost Piece chớp trắng, xanh, cam trong 0,24 giây; xóa hàng cũng chớp trên hàng bị xóa. Khi Game Over, menu này hiện lại để chơi lại hoặc về sảnh. `M`/`F3` vẫn bật/tắt tiếng bằng bàn phím. Điểm của ván chỉ được ghi khi Game Over và lớn hơn 0; bảng lưu Top 10 theo điểm, gồm điểm, số hàng, độ khó và thời điểm. Cần chạy game từ thư mục gốc dự án để đọc font/âm thanh, asset và lưu tại `data/highscores.txt`.
 
 ### 5.4. Cách tính điểm (`Game::UpdateScore()`)
 
