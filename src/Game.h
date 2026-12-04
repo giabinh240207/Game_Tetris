@@ -77,6 +77,10 @@ public:
     int GetLinesCleared() const { return linesCleared; }
     int GetLevel() const { return 1 + linesCleared / 5; }
     double GetDropInterval() const;
+    // Nhịp rơi (giây/ô) cho một độ khó và level bất kỳ:
+    // base(độ khó) × LEVEL_SPEED_FACTOR^(level − 1), không nhanh hơn DROP_INTERVAL_MIN.
+    // Mỗi lần level tăng 1, khối rơi nhanh hơn một bậc.
+    static double DropIntervalFor(Difficulty level, int speedLevel);
     Vector2 GetShakeOffset() const;
 
     void CycleLightningColorMode();

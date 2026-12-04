@@ -28,6 +28,9 @@ public:
     Difficulty GetDifficulty() const { return difficulty; }
     double GetElapsedSeconds() const { return elapsedSeconds; }
 
+    // Level dùng để tính tốc độ hiện tại của bàn (mặc định: level của bàn đó)
+    virtual int SpeedLevelOf(const Game& board) const { return board.GetLevel(); }
+
     Game& LeftGame() const { return left; }
     Game& RightGame() { return right; }
 
@@ -39,6 +42,8 @@ protected:
     virtual void ConfigureBoards() = 0;
     virtual void UpdateLeftBoard(float dt);
     virtual void UpdateRightBoard(float dt) = 0;
+    // Nhịp rơi của một bàn; mặc định mỗi bàn theo level của chính nó
+    virtual double DropIntervalOf(const Game& board) const;
 
     // Bàn do người điều khiển: đọc phím rồi áp trọng lực
     void DriveHumanBoard(Game& board, double& dropTimer, float dt);

@@ -379,10 +379,14 @@ void UIManager::UpdateMainMenu(Vector2 mouse, bool clicked, bool /*mouseDown*/) 
         triggered = menuFocus;
     }
 
-    if (triggered >= 0 && triggered <= 2) {
-        // 1P, 2P và VS AI dùng chung màn chọn độ khó
-        const ScreenState modes[3] = {ScreenState::Playing, ScreenState::TwoPlayers, ScreenState::PlayVsAI};
-        pendingMode = modes[triggered];
+    if (triggered == 1) {
+        // 2 người: vào chơi ngay, tốc độ gốc Medium và tăng theo level chung
+        game.Click();
+        StartMatch(ScreenState::TwoPlayers, TwoPlayerMatch::BASE_SPEED);
+        return;
+    } else if (triggered == 0 || triggered == 2) {
+        // 1P và VS AI dùng chung màn chọn độ khó
+        pendingMode = (triggered == 2) ? ScreenState::PlayVsAI : ScreenState::Playing;
         diffFocus = static_cast<int>(game.GetDifficulty());
         game.OpenMenu();
         state = ScreenState::SoloDifficulty;
@@ -1004,7 +1008,6 @@ void UIManager::DrawSoloDifficulty() const {
 
     const char* subtitle = "SINGLE PLAYER GRAVITY SPEED";
     if (pendingMode == ScreenState::PlayVsAI) subtitle = "PLAY VS AI  -  CPU STRENGTH & SPEED";
-    else if (pendingMode == ScreenState::TwoPlayers) subtitle = "TWO PLAYERS  -  GRAVITY SPEED";
     DrawTextCentered(subtitle, {70.0f, 166.0f, 460.0f, 18.0f}, UI::FONT_TINY,
                      pendingMode == ScreenState::Playing ? UI::TEXT_MUTED : UI::ACCENT_CYAN);
 
@@ -1509,6 +1512,15 @@ void UIManager::DrawVersusMatch() const {
     DrawVersusSideHud(leftHud);
     DrawVersusSideHud(rightHud);
 
+    if (state == ScreenState::TwoPlayers) {
+        // Level tốc độ chung của hai bàn, nhấp nháy "SPEED UP" khi vừa tăng
+        Rectangle banner = {UI::VERSUS_WINDOW_WIDTH * 0.5f - 120.0f, 8.0f, 240.0f, 18.0f};
+        bool flash = duoMatch->JustSpedUp() && static_cast<int>(GetTime() * 6.0) % 2 == 0;
+        std::string text = "SPEED LV " + std::to_string(duoMatch->SharedSpeedLevel());
+        if (duoMatch->JustSpedUp()) text += "  -  SPEED UP!";
+        DrawTextCentered(text, banner, UI::FONT_TINY, flash ? UI::ACCENT_RED : UI::ACCENT_GOLD);
+    }
+
     if (match->IsOver()) {
         DrawVersusResultOverlay();
     } else if (match->IsPaused()) {
@@ -1595,9 +1607,11 @@ void UIManager::DrawVersusPauseOverlay() const {
                         (vsAi ? "  |  CPU " : "  |  P2 ") + std::to_string(match->RightGame().score);
     DrawTextCentered(tally, {VS_MODAL.x + 16.0f, VS_MODAL.y + 90.0f, VS_MODAL.width - 32.0f, 20.0f},
                      UI::FONT_SMALL, UI::CREAM_TITLE);
-    DrawTextCentered(std::string(vsAi ? "CPU LEVEL: " : "SPEED: ") + DifficultyLabel(match->GetDifficulty()),
-                     {VS_MODAL.x + 16.0f, VS_MODAL.y + 120.0f, VS_MODAL.width - 32.0f, 18.0f},
-                     UI::FONT_TINY, DifficultyColor(match->GetDifficulty()));
+    std::string detail = vsAi
+        ? std::string("CPU LEVEL: ") + DifficultyLabel(match->GetDifficulty())
+        : "SPEED LV " + std::to_string(duoMatch->SharedSpeedLevel());
+    DrawTextCentered(detail, {VS_MODAL.x + 16.0f, VS_MODAL.y + 120.0f, VS_MODAL.width - 32.0f, 18.0f},
+                     UI::FONT_TINY, vsAi ? DifficultyColor(match->GetDifficulty()) : UI::ACCENT_GOLD);
 
     auto pressed = [&](int idx, Rectangle r) {
         return versusFocus == idx && ((mouseDown && CheckCollisionPointRec(mouse, r)) || IsKeyDown(KEY_ENTER));
