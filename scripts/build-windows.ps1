@@ -21,7 +21,8 @@ Get-Process -Name 'tetris*' -ErrorAction SilentlyContinue |
     Stop-Process -Force
 
 $sourceFiles = @(
-    'src/main.cpp', 'src/Game.cpp', 'src/Grid.cpp', 'src/Block.cpp',
+    'src/main.cpp', 'src/Game.cpp', 'src/Grid.cpp', 'src/Block.cpp', 'src/Blocks.cpp',
+    'src/AssetManager.cpp', 'src/UIManager.cpp',
     'src/ScoreStore.cpp', 'src/Settings.cpp', 'src/PlayerProfile.cpp',
     'src/colors.cpp', 'src/position.cpp'
 )

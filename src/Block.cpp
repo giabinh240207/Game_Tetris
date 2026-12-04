@@ -1,53 +1,94 @@
 #include "Block.h"
-#include<vector>
+#include <algorithm>
+#include "AssetManager.h"
+#include "UIConstants.h"
 
-using namespace std;
-Block::Block(){
-    cellSize = 30;
-    rotationState =0;
+Block::Block() {
+    id = 0;
+    cellSize = UI::CELL_SIZE;
+    rotationState = 0;
     colors = GetCellColors();
-    rowOffset =0;
-    colOffset =0;
+    rowOffset = 0;
+    colOffset = 0;
 }
 
-void Block::Draw(int offsetX, int offsetY)
-{
+void Block::Draw(int offsetX, int offsetY, const AssetManager* assets) const {
     std::vector<Position> tiles = GetCellPosition();
-    for (Position item : tiles)
-    {
-        DrawRectangle(item.col * cellSize + offsetX,
-                      item.row * cellSize + offsetY,
-                      cellSize - 1, cellSize - 1,
-                      colors[id]);
+    for (const Position& item : tiles) {
+        float px = static_cast<float>(item.col * cellSize + offsetX);
+        float py = static_cast<float>(item.row * cellSize + offsetY);
+        if (assets != nullptr) {
+            assets->DrawBlockTile(id, px, py, static_cast<float>(cellSize));
+        } else {
+            DrawRectangle(static_cast<int>(px), static_cast<int>(py),
+                          cellSize - 1, cellSize - 1, colors[id]);
+        }
     }
 }
-void Block::Move(int row, int col){
+
+void Block::DrawCentered(Rectangle bounds, const AssetManager* assets, float tileSize, Color tint) const {
+    auto it = cells.find(0);
+    if (it == cells.end() || it->second.empty()) {
+        return;
+    }
+    const std::vector<Position>& shape = it->second;
+    int minRow = shape.front().row;
+    int maxRow = shape.front().row;
+    int minCol = shape.front().col;
+    int maxCol = shape.front().col;
+    for (const Position& p : shape) {
+        minRow = std::min(minRow, p.row);
+        maxRow = std::max(maxRow, p.row);
+        minCol = std::min(minCol, p.col);
+        maxCol = std::max(maxCol, p.col);
+    }
+
+    float shapeW = static_cast<float>(maxCol - minCol + 1) * tileSize;
+    float shapeH = static_cast<float>(maxRow - minRow + 1) * tileSize;
+    float startX = bounds.x + (bounds.width - shapeW) * 0.5f;
+    float startY = bounds.y + (bounds.height - shapeH) * 0.5f;
+
+    for (const Position& p : shape) {
+        float px = startX + static_cast<float>(p.col - minCol) * tileSize;
+        float py = startY + static_cast<float>(p.row - minRow) * tileSize;
+        if (assets != nullptr) {
+            assets->DrawBlockTile(id, px, py, tileSize, tint);
+        } else {
+            DrawRectangleRec({px, py, tileSize - 1.0f, tileSize - 1.0f}, colors[id]);
+        }
+    }
+}
+
+void Block::Move(int row, int col) {
     rowOffset += row;
     colOffset += col;
 }
 
-vector<Position> Block::GetCellPosition()
-{
-    vector<Position> tiles = cells[rotationState];
-    vector<Position> moveTiles;
-    for(Position item : tiles){
-        Position newPos = Position(item.row + rowOffset, item.col+colOffset);
-        moveTiles.push_back(newPos);
+std::vector<Position> Block::GetCellPosition() const {
+    std::vector<Position> moveTiles;
+    auto it = cells.find(rotationState);
+    if (it == cells.end()) {
+        return moveTiles;
+    }
+    moveTiles.reserve(it->second.size());
+    for (const Position& item : it->second) {
+        moveTiles.emplace_back(item.row + rowOffset, item.col + colOffset);
     }
     return moveTiles;
 }
 
-void Block::Rotate()
-{
+void Block::Rotate() {
+    if (cells.empty()) return;
     rotationState++;
-    if(rotationState== (int)cells.size()) // ep kieu int 
-    {
-        rotationState =0;
+    if (rotationState == static_cast<int>(cells.size())) {
+        rotationState = 0;
     }
 }
 
-void Block::UndoRotation(){
+void Block::UndoRotation() {
+    if (cells.empty()) return;
     rotationState--;
-    if(rotationState == -1) rotationState = cells.size()-1;  
+    if (rotationState == -1) {
+        rotationState = static_cast<int>(cells.size()) - 1;
+    }
 }
-
