@@ -40,6 +40,7 @@ bool Grid::IsCellOutside(int row, int column) const {
 
 bool Grid::IsCellEmpty(int row, int col) const {
     if (row < 0) return true;
+    if (row >= numRows || col < 0 || col >= numColumns) return false;
     return grid[row][col] == 0;
 }
 

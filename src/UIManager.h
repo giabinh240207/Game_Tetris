@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 #include <string>
 #include <raylib.h>
 #include "AssetManager.h"
@@ -12,10 +13,25 @@ enum class ScreenState {
     Paused,
     GameOver,
     Settings,
-    HowToPlay,
-    VsFriend,
-    VsAi,
+    Guide,
+    TwoPlayers,
+    PlayVsAI,
     HighScores
+};
+
+enum class WindowLayout {
+    None,
+    PortraitMenu,   // 600 x 680 (Balanced Menu screens matching Solo window)
+    SoloGame,       // 600 x 680 (Balanced 1P board + HUD)
+    VersusArena     // 840 x 680 (Expanded 2P / AI dual arena)
+};
+
+struct BgParticle {
+    float x = 0.0f;
+    float y = 0.0f;
+    float speed = 0.0f;
+    int tileId = 1;
+    float size = 18.0f;
 };
 
 class UIManager {
@@ -27,44 +43,44 @@ public:
     bool ShouldExit() const { return shouldExit; }
 
 private:
-    // Per-screen update handlers
-    void UpdateMainMenu(Vector2 mouse, bool clicked);
+    void SyncWindowLayout();
+    WindowLayout DesiredLayoutFor(ScreenState target) const;
+
+    // Update handlers
+    void UpdateMainMenu(Vector2 mouse, bool clicked, bool mouseDown);
     void UpdateSoloDifficulty(Vector2 mouse, bool clicked);
     void UpdatePlaying(Vector2 mouse, bool clicked);
     void UpdatePaused(Vector2 mouse, bool clicked);
     void UpdateGameOver(Vector2 mouse, bool clicked);
     void UpdateSettings(Vector2 mouse, bool clicked);
-    void UpdateHowToPlay(Vector2 mouse, bool clicked);
-    void UpdateComingSoonMode(Vector2 mouse, bool clicked);
+    void UpdateGuide(Vector2 mouse, bool clicked);
+    void UpdateVersusPreview(Vector2 mouse, bool clicked);
     void UpdateHighScores(Vector2 mouse, bool clicked);
 
-    // Per-screen draw handlers
+    // Draw handlers
+    void DrawPortraitBackdrop(bool drawCenterShowcase) const;
     void DrawMainMenu() const;
     void DrawSoloDifficulty() const;
-    void DrawGameplayScreen() const;
-    void DrawPauseModal() const;
-    void DrawGameOverModal() const;
+    void DrawSoloGameplay() const;
+    void DrawPauseOverlay() const;
+    void DrawGameOverOverlay() const;
     void DrawSettingsScreen() const;
-    void DrawHowToPlayScreen() const;
-    void DrawComingSoonScreen(bool isAiMode) const;
+    void DrawGuideScreen() const;
+    void DrawVersusPreview(bool isAiMode) const;
     void DrawHighScoresScreen() const;
 
     // Helpers
     void StartSoloGame(Difficulty diff);
     void OpenSettingsFrom(ScreenState origin);
-    void ToggleMasterAudio();
     bool EventTriggered(double interval);
 
     void DrawTextCentered(const std::string& text, Rectangle bounds, float fontSize, Color color) const;
     void DrawTextLeft(const std::string& text, float x, float y, float fontSize, Color color) const;
-    void DrawArcadeButton(Rectangle bounds, const std::string& label, bool selected,
-                          float fontSize = UI::FONT_BUTTON, Color textColor = UI::TEXT_PRIMARY) const;
-    void DrawBackButton(Rectangle bounds, bool selected) const;
-    void DrawKeyCap(Rectangle bounds, const std::string& label, Color accent = UI::ACCENT_CYAN) const;
-    void DrawVolumeBar(Rectangle bounds, float value, bool enabled, bool highlighted) const;
+    void DrawModalBackButton(Rectangle bounds, bool hovered, bool pressed, const char* label = "BACK") const;
+    void DrawVolumeBar(Rectangle bounds, float value, bool enabled, bool active) const;
 
     static const char* DifficultyLabel(Difficulty diff);
-    static const char* DifficultySubtitle(Difficulty diff);
+    static const char* DifficultySpeedDesc(Difficulty diff);
     static Color DifficultyColor(Difficulty diff);
 
     Game& game;
@@ -73,33 +89,30 @@ private:
 
     ScreenState state = ScreenState::MainMenu;
     ScreenState settingsOrigin = ScreenState::MainMenu;
+    WindowLayout activeLayout = WindowLayout::None;
+    int currentWinW = UI::MENU_WINDOW_WIDTH;
+    int currentWinH = UI::MENU_WINDOW_HEIGHT;
     bool shouldExit = false;
 
-    // Menu & modal keyboard cursors
-    int mainMenuIndex = 0;
-    int difficultyIndex = 0;
-    int pauseMenuIndex = 0;
-    int gameOverIndex = 0;
-    int settingsTab = 0;       // 0 = Audio & FX, 1 = Keybinds
-    int settingsRow = 0;       // Keyboard navigation row inside Settings
+    int menuFocus = 0;         // 0=1P, 1=2P, 2=AI, 3=Settings, 4=Guide
+    int diffFocus = 0;         // 0=Easy, 1=Medium, 2=Hard, 3=Back
+    int pauseFocus = 0;        // 0=Start(Resume), 1=Retry, 2=Settings, 3=Menu
+    int gameOverFocus = 0;     // 0=Retry, 1=Menu
+
+    int settingsTab = 0;       // 0=Audio, 1=Keys
+    int settingsRow = 0;
     int capturingKeyIndex = -1;
     std::string settingsNotice;
 
-    int guideTab = 0;          // 0 = Controls & Scoring, 1 = Live Demo
-    int tutorialLesson = 0;
-    int tutorialStep = 0;
-    double tutorialStartedAt = 0.0;
+    int scoreFilter = -1;
 
-    int scoreFilter = -1;      // -1 = ALL, 0 = Easy, 1 = Medium, 2 = Hard
-
-    // Player profile
     std::string profileName;
     std::string profileDraft;
     bool editingProfile = false;
 
-    // Timing & score tracking
     double lastDropUpdateTime = 0.0;
     int preGameBestScore = 0;
     bool newRecordAchieved = false;
-    bool scoreSaveFailed = false;
+
+    std::array<BgParticle, 8> bgParticles = {};
 };
