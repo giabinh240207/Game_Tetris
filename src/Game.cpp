@@ -380,6 +380,7 @@ void Game::Draw(const AssetManager* assets) {
 }
 
 bool Game::IsActionDown(Action action, int fallbackWasdKey) const {
+    if (controls) return controls->IsDown(action);
     if (IsKeyDown(settings.keys[static_cast<int>(action)])) return true;
     if (fallbackWasdKey != 0 && !settings.IsKeyBound(fallbackWasdKey) && IsKeyDown(fallbackWasdKey)) {
         return true;
@@ -388,6 +389,7 @@ bool Game::IsActionDown(Action action, int fallbackWasdKey) const {
 }
 
 bool Game::IsActionPressed(Action action, int fallbackWasdKey) const {
+    if (controls) return controls->IsPressed(action);
     if (IsKeyPressed(settings.keys[static_cast<int>(action)])) return true;
     if (fallbackWasdKey != 0 && !settings.IsKeyBound(fallbackWasdKey) && IsKeyPressed(fallbackWasdKey)) {
         return true;
@@ -397,6 +399,7 @@ bool Game::IsActionPressed(Action action, int fallbackWasdKey) const {
 
 void Game::HandleInput() {
     holdActivated = false;
+    hardDropActivated = false;
     if (paused || gameOver) {
         repeatDirection = 0;
         nextSoftDropRepeat = 0.0;
@@ -408,6 +411,7 @@ void Game::HandleInput() {
     }
     if (IsActionPressed(Action::Drop)) {
         HardDrop();
+        hardDropActivated = true;
         return;
     }
 

@@ -35,7 +35,7 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 | **Extended** | Bật/tắt tiếng | ✅ Có trên nhánh `codex/player-settings-srs-audio` | Settings ở sảnh chờ lưu riêng Music/SFX/Shake; menu Pause có icon Sound/Shake |
 | **Extended** | Chơi với máy (AI — 2 màn hình song song) | ✅ Trên nhánh `feat/AI-for-Game` | `TetrisAI` (Heuristic Search), `AIPlayer`, `VersusMatch`, `RotationSystem`; giao diện trong `UIManager::DrawVersusMatch()` |
 | **Extended** | Đổi hình dạng/màu khối theo điểm, Theme, Particle | ⬜ Chưa triển khai | Đã có chớp sáng khi xóa hàng; chưa có đổi màu theo mốc điểm hoặc hệ Particle |
-| **Extended** | Chế độ nhiều người chơi (Multiplayer) | ⬜ Chưa triển khai | Giai đoạn cuối sau khi ổn định Core & AI |
+| **Extended** | Chế độ nhiều người chơi (Local 2P) | ✅ Trên nhánh `feat/AI-for-Game` | `TwoPlayerMatch`, `ControlScheme`; chơi qua mạng chưa làm |
 
 ---
 
@@ -208,6 +208,21 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
 
 ### 3.8. Chế độ nhiều người chơi (`Multiplayer`)
 
+**Đã cài đặt: TWO PLAYERS (Local 2P, nhánh `feat/AI-for-Game`)**
+
+- `TwoPlayerMatch` kế thừa `VersusMatch` (cùng lớp cơ sở với `AIMatch`): khác biệt duy nhất là bàn phải do bàn phím điều khiển thay vì `AIPlayer`.
+- `ControlScheme` gán bộ phím riêng cho từng `Game` (một hành động có thể nhiều phím); khi có bộ phím riêng, `Game` bỏ qua phím trong Settings và phím dự phòng WASD.
+
+| Người chơi | Di chuyển | Xoay | Rơi tức thì |
+|---|---|---|---|
+| P1 (bàn trái) | `←` `→` `↓` | `↑` | `Command` (macOS) / `Ctrl` (Windows, Linux), trái hoặc phải |
+| P2 (bàn phải) | `A` `D` `S` | `W` | `Space` |
+
+- Hold và xoay ngược bị tắt ở chế độ 2 người. `Esc`/`F1` tạm dừng (Resume / Restart / Main Menu); màn kết quả chỉ nhận `Enter` hoặc chuột để `Space` của P2 không bấm nhầm Rematch.
+- Màn chọn độ khó quyết định tốc độ rơi chung của hai bàn. Luật hàng rác giống PLAY VS AI. Ván 2 người không ghi vào High Score; chỉ bàn P1 phát âm thanh.
+
+**Chưa làm:**
+
 - **Phương án cục bộ (Local 2P trên cùng máy — khả thi nhất):**
   - Cần thiết kế lại bộ phím riêng cho mỗi người chơi; hiện `Shift` đã dùng cho Hold và `Enter` dùng để bắt đầu/chơi lại.
   - Chia sẻ chung kiến trúc 2 thực thể `Game` cạnh nhau giống chế độ AI; khi một bên xóa từ 2 hàng trở lên sẽ đẩy thêm **hàng rác (garbage lines)** có 1 ô trống sang bảng của đối thủ.
@@ -223,7 +238,7 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
 | `Grid::CanPlace()` | Quy tắc va chạm duy nhất (cho phép khối nhô trên đỉnh lưới). Sửa lỗi AI bỏ qua khối I dựng đứng và lỗi khối I dựng đứng vừa sinh không dịch ngang được. |
 | `TetrisAI` | Heuristic Search: duyệt mọi vị trí (xoay + dịch) tới được, mô phỏng thả và chấm điểm `-0.51·Height + 0.76·Lines − 0.36·Holes − 0.18·Bumpiness`; vị trí làm tràn đỉnh bị phạt nặng. |
 | `AIPlayer` | Thực thi nước đi bằng đúng thao tác của người chơi theo nhịp từng độ khó, kiểm tra lại trạng thái thật mỗi bước, tính lại khi bị chặn. |
-| `VersusMatch` | Hai bàn chơi, trọng lực mỗi bàn, trao đổi hàng rác, thắng/thua, tạm dừng. |
+| `VersusMatch` (lớp cơ sở trừu tượng) | Hai bàn chơi, trọng lực mỗi bàn, trao đổi hàng rác, thắng/thua, tạm dừng. Lớp con `AIMatch` cho bàn phải do `AIPlayer` điều khiển. |
 
 - **Độ khó** (chọn trên màn hình độ khó dùng chung với 1P; đồng thời quyết định tốc độ rơi của cả hai bàn):
   - *Easy:* xét 1 khối, cộng nhiễu ngẫu nhiên ±1.2 vào điểm đánh giá, suy nghĩ 0.45s, mỗi thao tác 0.16s, Soft Drop.

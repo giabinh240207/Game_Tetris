@@ -114,6 +114,10 @@ std::string Settings::KeyName(int key) {
         case KEY_LEFT_SHIFT: return "LSHIFT";
         case KEY_RIGHT_SHIFT: return "RSHIFT";
         case KEY_TAB: return "TAB";
+        case KEY_LEFT_SUPER: return "CMD";
+        case KEY_RIGHT_SUPER: return "RCMD";
+        case KEY_LEFT_CONTROL: return "CTRL";
+        case KEY_RIGHT_CONTROL: return "RCTRL";
         default: break;
     }
     if (key >= KEY_A && key <= KEY_Z) return std::string(1, static_cast<char>('A' + key - KEY_A));

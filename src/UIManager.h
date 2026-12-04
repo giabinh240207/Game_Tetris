@@ -2,11 +2,13 @@
 #include <array>
 #include <memory>
 #include <string>
+#include <vector>
 #include <raylib.h>
 #include "AssetManager.h"
 #include "Game.h"
 #include "ScoreStore.h"
-#include "VersusMatch.h"
+#include "AIMatch.h"
+#include "TwoPlayerMatch.h"
 
 enum class ScreenState {
     MainMenu,
@@ -25,7 +27,21 @@ enum class WindowLayout {
     None,
     PortraitMenu,   // 600 x 680 (Balanced Menu screens matching Solo window)
     SoloGame,       // 600 x 680 (Balanced 1P board + HUD)
-    VersusArena     // 840 x 680 (Expanded 2P / AI dual arena)
+    VersusArena     // 920 x 680 (Expanded 2P / AI dual arena)
+};
+
+// Nội dung cột HUD một bên của màn đấu hai bàn
+struct VersusSideHud {
+    float x = 0.0f;                    // Cột trái (14) hoặc phải (794)
+    Game* board = nullptr;
+    bool showHold = false;             // Chỉ hiện khung HOLD khi bàn đó dùng được Hold
+    int garbageSent = 0;
+    std::string name;
+    std::string role;                  // "YOU", "P1", "P2", "CPU"...
+    Color roleColor = WHITE;
+    SpriteId icon = SpriteId::IconPerson;
+    bool thinking = false;             // Nhấp nháy "THINKING" cho máy
+    std::vector<std::string> hints;    // Gợi ý phím (khi không có khung HOLD)
 };
 
 struct BgParticle {
@@ -56,7 +72,6 @@ private:
     void UpdateGameOver(Vector2 mouse, bool clicked);
     void UpdateSettings(Vector2 mouse, bool clicked);
     void UpdateGuide(Vector2 mouse, bool clicked);
-    void UpdateVersusPreview(Vector2 mouse, bool clicked);
     void UpdateHighScores(Vector2 mouse, bool clicked);
     void UpdateVersusMatch(Vector2 mouse, bool clicked);
 
@@ -69,18 +84,17 @@ private:
     void DrawGameOverOverlay() const;
     void DrawSettingsScreen() const;
     void DrawGuideScreen() const;
-    void DrawVersusPreview(bool isAiMode) const;
     void DrawHighScoresScreen() const;
     void DrawVersusMatch() const;
-    void DrawVersusPlayerHud() const;
-    void DrawVersusCpuHud() const;
+    void DrawVersusSideHud(const VersusSideHud& hud) const;
     void DrawVersusPauseOverlay() const;
     void DrawVersusResultOverlay() const;
     void DrawPanelButton(Rectangle bounds, const char* label, bool focused, bool pressed) const;
 
     // Helpers
     void StartSoloGame(Difficulty diff);
-    void StartVersusMatch(Difficulty diff);
+    void StartMatch(ScreenState mode, Difficulty diff);
+    VersusMatch* ActiveMatch() const;
     void LeaveVersusToMenu();
     void OpenSettingsFrom(ScreenState origin);
     bool EventTriggered(double interval);
@@ -97,7 +111,8 @@ private:
     Game& game;
     AssetManager& assets;
     ScoreStore& scores;
-    std::unique_ptr<VersusMatch> versus;   // Chế độ PLAY VS AI (bàn người + bàn máy)
+    std::unique_ptr<AIMatch> aiMatch;            // PLAY VS AI (bàn người + bàn máy)
+    std::unique_ptr<TwoPlayerMatch> duoMatch;    // TWO PLAYERS (P1 + P2 cùng bàn phím)
 
     ScreenState state = ScreenState::MainMenu;
     ScreenState settingsOrigin = ScreenState::MainMenu;
@@ -111,7 +126,8 @@ private:
     int pauseFocus = 0;        // 0=Start(Resume), 1=Retry, 2=Settings, 3=Menu
     int gameOverFocus = 0;     // 0=Retry, 1=Menu
     int versusFocus = 0;       // Pause: 0=Resume, 1=Restart, 2=Menu | Result: 0=Rematch, 1=Menu
-    bool difficultyForVersus = false;  // Màn chọn độ khó đang mở cho PLAY VS AI
+    // Chế độ sẽ bắt đầu sau màn chọn độ khó: Playing (1P), PlayVsAI hoặc TwoPlayers
+    ScreenState pendingMode = ScreenState::Playing;
 
     int settingsTab = 0;       // 0=Audio, 1=Keys
     int settingsRow = 0;

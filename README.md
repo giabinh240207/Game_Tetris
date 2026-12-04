@@ -39,7 +39,8 @@
 
 ### Định hướng mở rộng tiếp theo
 - **Chơi với máy (PLAY VS AI):** hai bàn cạnh nhau, máy dùng Heuristic Search với 3 độ khó (Easy nhiễu ngẫu nhiên, Medium greedy, Hard nhìn trước khối Next), có trao đổi hàng rác. Chi tiết tại [doc/Feature.md](doc/Feature.md) mục 3.6.1.
-- Việc cần làm tiếp: **đổi màu khối theo mốc điểm / Theme / Particle** và **Multiplayer (2 người)**.
+- **Hai người chơi (TWO PLAYERS):** hai bàn cạnh nhau trên cùng bàn phím, có trao đổi hàng rác. P1: `←` `→` `↓` di chuyển, `↑` xoay, `Command` (macOS) / `Ctrl` (Windows) rơi tức thì. P2: `A` `D` `S` di chuyển, `W` xoay, `Space` rơi tức thì. `Esc` tạm dừng.
+- Việc cần làm tiếp: **đổi màu khối theo mốc điểm / Theme / Particle** và **chơi qua mạng**.
 - Chi tiết đối chiếu tiến độ và lộ trình xem tại [doc/Feature.md](doc/Feature.md).
 
 ---
