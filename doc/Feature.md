@@ -219,7 +219,7 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
 | P2 (bàn phải) | `A` `D` `S` | `W` | `Space` |
 
 - Hold và xoay ngược bị tắt ở chế độ 2 người. `Esc`/`F1` tạm dừng (Resume / Restart / Main Menu); màn kết quả chỉ nhận `Enter` hoặc chuột để `Space` của P2 không bấm nhầm Rematch.
-- Màn chọn độ khó quyết định tốc độ rơi chung của hai bàn. Luật hàng rác giống PLAY VS AI. Ván 2 người không ghi vào High Score; chỉ bàn P1 phát âm thanh.
+- Chọn TWO PLAYERS sẽ mở màn hướng dẫn phím của P1 và P2 cùng luật trận đấu; bấm START (`Enter`) để vào trận, `Esc` để quay lại. Không có bước chọn độ khó: tốc độ gốc là Medium, hai bàn dùng chung level tốc độ bằng level cao nhất của hai người. Luật hàng rác giống PLAY VS AI. Ván 2 người không ghi vào High Score; chỉ bàn P1 phát âm thanh.
 
 **Chưa làm:**
 
