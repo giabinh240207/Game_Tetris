@@ -4,6 +4,7 @@
 #include <random>
 #include <string>
 #include "AssetManager.h"
+#include "RotationSystem.h"
 
 namespace {
 constexpr double CLEAR_FLASH_SECONDS = 0.45;
@@ -20,7 +21,7 @@ std::mt19937& Rng() {
 }
 }  // namespace
 
-Game::Game() {
+Game::Game(bool enableAudio) : audioEnabled(enableAudio) {
     grid = Grid();
     blocks = GetAllBlocks();
     currentBlock = GetRandomBlock();
@@ -28,22 +29,24 @@ Game::Game() {
     score = 0;
     gameOver = false;
 
-    InitAudioDevice();
-    music = LoadMusicStream("Sounds/crazy_chiptune.ogg");
-    PlayMusicStream(music);
+    if (audioEnabled) {
+        InitAudioDevice();
+        music = LoadMusicStream("Sounds/crazy_chiptune.ogg");
+        PlayMusicStream(music);
 
-    rotateSound = LoadSound("Sounds/rotate.mp3");
-    clearSound = LoadSound("Sounds/clear.mp3");
-    clickSound = LoadSound("Sounds/menu_click.wav");
-    popupSound = LoadSound("Sounds/menu_popup.ogg");
-    lightningSound = LoadSound("Sounds/hard_drop_lightning.wav");
-    landSound = LoadSound("Sounds/block_land.wav");
-    tutorialMoveSound = LoadSound("Sounds/tutorial_move.wav");
-    tutorialRotateSound = LoadSound("Sounds/tutorial_rotate.wav");
-    tutorialDropSound = LoadSound("Sounds/tutorial_drop.wav");
-    tutorialClearSound = LoadSound("Sounds/tutorial_clear.wav");
-    tutorialRewardSound = LoadSound("Sounds/tutorial_reward.wav");
-    tutorialHoldSound = LoadSound("Sounds/tutorial_hold.wav");
+        rotateSound = LoadSound("Sounds/rotate.mp3");
+        clearSound = LoadSound("Sounds/clear.mp3");
+        clickSound = LoadSound("Sounds/menu_click.wav");
+        popupSound = LoadSound("Sounds/menu_popup.ogg");
+        lightningSound = LoadSound("Sounds/hard_drop_lightning.wav");
+        landSound = LoadSound("Sounds/block_land.wav");
+        tutorialMoveSound = LoadSound("Sounds/tutorial_move.wav");
+        tutorialRotateSound = LoadSound("Sounds/tutorial_rotate.wav");
+        tutorialDropSound = LoadSound("Sounds/tutorial_drop.wav");
+        tutorialClearSound = LoadSound("Sounds/tutorial_clear.wav");
+        tutorialRewardSound = LoadSound("Sounds/tutorial_reward.wav");
+        tutorialHoldSound = LoadSound("Sounds/tutorial_hold.wav");
+    }
 
     if (FileExists("Effects/block_lightning_sprite_sheet.png")) {
         Image sheet = LoadImage("Effects/block_lightning_sprite_sheet.png");
@@ -59,6 +62,8 @@ Game::Game() {
 }
 
 Game::~Game() {
+    if (lightningTexture.id != 0) UnloadTexture(lightningTexture);
+    if (!audioEnabled) return;
     UnloadMusicStream(music);
     UnloadSound(rotateSound);
     UnloadSound(clearSound);
@@ -72,7 +77,6 @@ Game::~Game() {
     UnloadSound(tutorialClearSound);
     UnloadSound(tutorialRewardSound);
     UnloadSound(tutorialHoldSound);
-    if (lightningTexture.id != 0) UnloadTexture(lightningTexture);
     CloseAudioDevice();
 }
 
@@ -156,15 +160,16 @@ void Game::TogglePause() {
     paused = !paused;
     if (paused) {
         pausedAt = GetTime();
-        PauseMusicStream(music);
+        if (audioEnabled) PauseMusicStream(music);
     } else {
         if (lockStartTime >= 0.0) lockStartTime += GetTime() - pausedAt;
-        if (settings.music) ResumeMusicStream(music);
+        if (audioEnabled && settings.music) ResumeMusicStream(music);
     }
 }
 
 void Game::SetSettings(const Settings& value) {
     settings = value;
+    if (!audioEnabled) return;
     float sfx = settings.effects ? std::clamp(settings.sfxVolume, 0.0f, 1.0f) : 0.0f;
     float bgm = settings.music ? std::clamp(settings.musicVolume, 0.0f, 1.0f) : 0.0f;
 
@@ -184,6 +189,7 @@ void Game::SetSettings(const Settings& value) {
 }
 
 void Game::SetMusicTrack(int track) {
+    if (!audioEnabled) return;
     bool playing = IsMusicStreamPlaying(music);
     UnloadMusicStream(music);
     music = LoadMusicStream(track == 0 ? "Sounds/crazy_chiptune.ogg" : "Sounds/overworld_chiptune.ogg");
@@ -193,11 +199,11 @@ void Game::SetMusicTrack(int track) {
 }
 
 void Game::Click() {
-    if (settings.effects && settings.sfxVolume > 0.0f) PlaySound(clickSound);
+    if (audioEnabled && settings.effects && settings.sfxVolume > 0.0f) PlaySound(clickSound);
 }
 
 void Game::OpenMenu() {
-    if (settings.effects && settings.sfxVolume > 0.0f) PlaySound(popupSound);
+    if (audioEnabled && settings.effects && settings.sfxVolume > 0.0f) PlaySound(popupSound);
 }
 
 double Game::GetDropInterval() const {
@@ -447,6 +453,7 @@ bool Game::HoldBlock() {
     }
     canHold = false;
     holdActivated = true;
+    ++pieceCount;
     repeatDirection = 0;
     nextSoftDropRepeat = 0.0;
     if (!BlockFits()) gameOver = true;
@@ -576,64 +583,22 @@ void Game::HardDrop() {
 bool Game::IsBlockOutSide() {
     std::vector<Position> tiles = currentBlock.GetCellPosition();
     for (const Position& item : tiles) {
-        if (grid.IsCellOutside(item.row, item.col)) return true;
+        // Cho phép nhô lên trên đỉnh (row < 0) giống Grid::CanPlace,
+        // để khối I dựng đứng vừa sinh vẫn dịch trái/phải được.
+        if (item.col < 0 || item.col >= UI::GRID_COLS || item.row >= UI::GRID_ROWS) return true;
     }
     return false;
 }
 
 void Game::RotateBlock(bool clockwise) {
-    if (!gameOver && !paused) {
-        if (currentBlock.id == 4) return;
-        int from = currentBlock.RotationState();
-        if (clockwise) currentBlock.Rotate();
-        else currentBlock.UndoRotation();
+    if (gameOver || paused) return;
+    if (!RotationSystem::TryRotate(currentBlock, grid, clockwise)) return;
 
-        static const Position jlstz[4][5] = {
-            {{0, 0}, {0, -1}, {-1, -1}, {2, 0}, {2, -1}},
-            {{0, 0}, {0, 1}, {1, 1}, {-2, 0}, {-2, 1}},
-            {{0, 0}, {0, 1}, {-1, 1}, {2, 0}, {2, 1}},
-            {{0, 0}, {0, -1}, {1, -1}, {-2, 0}, {-2, -1}}
-        };
-        static const Position iKicks[4][5] = {
-            {{0, 0}, {0, -2}, {0, 1}, {1, -2}, {-2, 1}},
-            {{0, 0}, {0, -1}, {0, 2}, {-2, -1}, {1, 2}},
-            {{0, 0}, {0, 2}, {0, -1}, {-1, 2}, {2, -1}},
-            {{0, 0}, {0, 1}, {0, -2}, {2, 1}, {-1, -2}}
-        };
-        static const Position jlstzLeft[4][5] = {
-            {{0, 0}, {0, 1}, {-1, 1}, {2, 0}, {2, 1}},
-            {{0, 0}, {0, 1}, {1, 1}, {-2, 0}, {-2, 1}},
-            {{0, 0}, {0, -1}, {-1, -1}, {2, 0}, {2, -1}},
-            {{0, 0}, {0, -1}, {1, -1}, {-2, 0}, {-2, -1}}
-        };
-        static const Position iKicksLeft[4][5] = {
-            {{0, 0}, {0, -1}, {0, 2}, {-2, -1}, {1, 2}},
-            {{0, 0}, {0, 2}, {0, -1}, {-1, 2}, {2, -1}},
-            {{0, 0}, {0, 1}, {0, -2}, {2, 1}, {-1, -2}},
-            {{0, 0}, {0, -2}, {0, 1}, {1, -2}, {-2, 1}}
-        };
-
-        const Position* kicks = currentBlock.id == 3
-            ? (clockwise ? iKicks[from] : iKicksLeft[from])
-            : (clockwise ? jlstz[from] : jlstzLeft[from]);
-
-        for (int test = 0; test < 5; ++test) {
-            Position kick = kicks[test];
-            currentBlock.Move(kick.row, kick.col);
-            if (BlockFits()) {
-                lastActionWasRotation = true;
-                if (settings.effects) {
-                    PlaySound(tutorialMode ? tutorialRotateSound : rotateSound);
-                }
-                OnSuccessfulMove();
-                return;
-            }
-            currentBlock.Move(-kick.row, -kick.col);
-        }
-
-        if (clockwise) currentBlock.UndoRotation();
-        else currentBlock.Rotate();
+    lastActionWasRotation = true;
+    if (settings.effects) {
+        PlaySound(tutorialMode ? tutorialRotateSound : rotateSound);
     }
+    OnSuccessfulMove();
 }
 
 void Game::LockBlock(bool hardDropped) {
@@ -686,9 +651,13 @@ void Game::LockBlock(bool hardDropped) {
         clearEffectStartTime = GetTime();
     }
 
+    ApplyGarbageAttack(lineClear, tSpin);
+    if (gameOver) return;
+
     lastActionWasRotation = false;
     currentBlock = nextBlock;
     canHold = true;
+    ++pieceCount;
 
     if (!BlockFits()) {
         gameOver = true;
@@ -705,12 +674,36 @@ bool Game::BlockFits() {
 }
 
 bool Game::BlockFits(const Block& block) {
-    std::vector<Position> tiles = block.GetCellPosition();
-    for (const Position& item : tiles) {
-        if (item.col < 0 || item.col >= UI::GRID_COLS || item.row >= UI::GRID_ROWS) return false;
-        if (!grid.IsCellEmpty(item.row, item.col)) return false;
+    return grid.CanPlace(block);
+}
+
+void Game::ReceiveGarbage(int lines) {
+    if (lines > 0) pendingGarbage += lines;
+}
+
+int Game::TakeOutgoingGarbage() {
+    int lines = outgoingGarbage;
+    outgoingGarbage = 0;
+    return lines;
+}
+
+void Game::ApplyGarbageAttack(int cleared, bool tSpin) {
+    if (cleared > 0) {
+        // Xóa 2/3/4 hàng gửi 1/2/4 hàng rác; T-Spin gửi 2 hàng cho mỗi hàng xóa.
+        // Lượt tấn công trước hết dùng để hủy rác đang chờ của chính mình.
+        static const int attackTable[] = {0, 0, 1, 2, 4};
+        int attack = tSpin ? 2 * cleared : attackTable[std::clamp(cleared, 0, 4)];
+        int cancelled = std::min(attack, pendingGarbage);
+        pendingGarbage -= cancelled;
+        outgoingGarbage += attack - cancelled;
+        return;
     }
-    return true;
+    if (pendingGarbage <= 0) return;
+
+    std::uniform_int_distribution<int> holeDist(0, UI::GRID_COLS - 1);
+    bool fits = grid.AddGarbageRows(pendingGarbage, holeDist(Rng()));
+    pendingGarbage = 0;
+    if (!fits) gameOver = true;
 }
 
 void Game::Reset() {
@@ -733,6 +726,9 @@ void Game::Reset() {
     impactStrength = 0.0f;
     impactCells.clear();
     lightningStartTime = -1.0;
+    pendingGarbage = 0;
+    outgoingGarbage = 0;
+    ++pieceCount;
     grid.Initialize();
     blocks = GetAllBlocks();
     currentBlock = GetRandomBlock();

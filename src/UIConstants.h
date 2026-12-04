@@ -13,7 +13,7 @@ constexpr int GAME_WINDOW_WIDTH = 600;
 constexpr int GAME_WINDOW_HEIGHT = 680;
 
 // 3) Wide Dual-Board Window (TWO PLAYERS / PLAY VS AI)
-constexpr int VERSUS_WINDOW_WIDTH = 840;
+constexpr int VERSUS_WINDOW_WIDTH = 920;
 constexpr int VERSUS_WINDOW_HEIGHT = 680;
 
 constexpr int TARGET_FPS = 60;
@@ -28,6 +28,14 @@ constexpr int BOARD_BEZEL = 10;
 
 constexpr int BOARD_X = 150;
 constexpr int BOARD_Y = 40;
+
+// Versus (PLAY VS AI) board origins inside 920x680 window
+constexpr int VERSUS_PLAYER_BOARD_X = 150;
+constexpr int VERSUS_CPU_BOARD_X = 476;
+constexpr int VERSUS_BOARD_Y = 40;
+
+// Grid cell value used for garbage rows sent between versus boards
+constexpr int GARBAGE_CELL_ID = 8;
 
 // Side HUD Columns inside 600x680 In-Game Window (Left: 14..126, Right: 474..586)
 constexpr int SOLO_HUD_X = 474;

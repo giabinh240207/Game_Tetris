@@ -13,5 +13,6 @@ extern const Color blue;
 extern const Color orange;
 extern const Color lightBlue;
 extern const Color darkBlue;
+extern const Color garbageGray;
 
 std::vector<Color> GetCellColors();

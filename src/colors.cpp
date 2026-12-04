@@ -11,7 +11,8 @@ const Color darkGrey  = { 14,  17,  29, 255}; // Empty cell
 const Color darkGray  = darkGrey;
 const Color lightBlue = { 21,  24,  40, 255}; // Dark retro panel (#151828)
 const Color darkBlue  = { 13,  14,  21, 255}; // Deep dark background (#0D0E15)
+const Color garbageGray = { 82,  88, 108, 255}; // Garbage rows (versus mode)
 
 std::vector<Color> GetCellColors() {
-    return {darkGrey, orange, blue, cyan, yellow, green, magenta, red};
+    return {darkGrey, orange, blue, cyan, yellow, green, magenta, red, garbageGray};
 }

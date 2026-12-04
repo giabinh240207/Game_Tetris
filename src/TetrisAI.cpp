@@ -1,46 +1,88 @@
 // File: src/TetrisAI.cpp
 #include "TetrisAI.h"
-#include <cmath>
-#include <vector>
+#include <algorithm>
+#include <cstdlib>
+#include "RotationSystem.h"
+#include "UIConstants.h"
 
-static constexpr int GRID_ROWS = 20;
-static constexpr int GRID_COLS = 10;
+namespace {
+constexpr int GRID_ROWS = UI::GRID_ROWS;
+constexpr int GRID_COLS = UI::GRID_COLS;
+constexpr double TOP_OUT_PENALTY = -1e6;
+constexpr double EASY_NOISE = 1.2;
+}  // namespace
 
 TetrisAI::TetrisAI(HeuristicWeights w)
     : weights(w), rng(std::random_device{}()) {}
 
-bool TetrisAI::IsValidPosition(Grid& grid, Block& block) const {
-    std::vector<Position> tiles = block.GetCellPosition();
-    for (const Position& item : tiles) {
-        if (grid.IsCellOutside(item.row, item.col)) {
-            return false;
-        }
-        if (!grid.IsCellEmpty(item.row, item.col)) {
-            return false;
-        }
+int TetrisAI::LeftmostColumn(const Block& block) {
+    int leftmost = GRID_COLS;
+    for (const Position& item : block.GetCellPosition()) {
+        leftmost = std::min(leftmost, item.col);
     }
-    return true;
+    return leftmost;
 }
 
-int TetrisAI::SimulateDropAndLock(Grid& simGrid, Block block) const {
-    while (true) {
-        block.Move(1, 0);
-        if (!IsValidPosition(simGrid, block)) {
-            block.Move(-1, 0);
-            break;
-        }
-    }
+std::vector<Block> TetrisAI::EnumeratePlacements(const Grid& grid, const Block& block) const {
+    std::vector<Block> placements;
+    if (!grid.CanPlace(block)) return placements;
 
-    std::vector<Position> tiles = block.GetCellPosition();
-    for (const Position& item : tiles) {
-        if (item.row >= 0 && item.row < GRID_ROWS && item.col >= 0 && item.col < GRID_COLS) {
-            simGrid.grid[item.row][item.col] = block.id;
+    // Số lần xoay 0, 1, 2 theo chiều kim đồng hồ; 3 lần = 1 lần ngược chiều
+    // (giống cách AIPlayer thực thi). Khối O chỉ có 1 trạng thái.
+    int states = static_cast<int>(block.cells.size());
+    for (int turns = 0; turns < states; ++turns) {
+        Block rotated = block;
+        bool ok = true;
+        if (turns == 3) {
+            ok = RotationSystem::TryRotate(rotated, grid, false);
+        } else {
+            for (int i = 0; i < turns && ok; ++i) {
+                ok = RotationSystem::TryRotate(rotated, grid, true);
+            }
+        }
+        if (!ok) continue;
+
+        placements.push_back(rotated);
+        for (int dir : {-1, 1}) {
+            Block shifted = rotated;
+            while (true) {
+                shifted.Move(0, dir);
+                if (!grid.CanPlace(shifted)) break;
+                placements.push_back(shifted);
+            }
         }
     }
-    return simGrid.ClearFullRows();
+    return placements;
 }
 
-double TetrisAI::EvaluateGrid(Grid& grid, int clearedLines) const {
+bool TetrisAI::DropAndLock(Grid& grid, const Block& block, int& clearedLines) const {
+    // Tính khoảng rơi trực tiếp trên 4 ô (cùng quy tắc với Grid::CanPlace)
+    // thay vì dịch Block từng hàng, để lượt tìm kiếm 2 khối đủ nhanh.
+    std::vector<Position> cells = block.GetCellPosition();
+    auto fitsAt = [&](int drop) {
+        for (const Position& item : cells) {
+            int row = item.row + drop;
+            if (row >= GRID_ROWS || !grid.IsCellEmpty(row, item.col)) return false;
+        }
+        return true;
+    };
+    int drop = 0;
+    while (fitsAt(drop + 1)) ++drop;
+
+    bool insideBoard = true;
+    for (const Position& item : cells) {
+        int row = item.row + drop;
+        if (row < 0) {
+            insideBoard = false;
+            continue;
+        }
+        grid.grid[row][item.col] = block.id;
+    }
+    clearedLines = grid.ClearFullRows();
+    return insideBoard;
+}
+
+double TetrisAI::EvaluateGrid(const Grid& grid, int clearedLines) const {
     int colHeights[GRID_COLS] = {0};
     int holes = 0;
 
@@ -74,92 +116,50 @@ double TetrisAI::EvaluateGrid(Grid& grid, int clearedLines) const {
          + weights.bumpiness       * bumpiness;
 }
 
-double TetrisAI::EvaluateBestNextMove(Grid& gridAfterFirst, Block nextBlock, int firstCleared) const {
-    double bestScore = -1e9;
-    int maxRot = (nextBlock.id == 4) ? 1 : 4; // OBlock (id == 4) chỉ cần 1 trạng thái
-
-    for (int rot = 0; rot < maxRot; ++rot) {
-        Block rotated = nextBlock;
-        bool rotOk = true;
-        for (int r = 0; r < rot; ++r) {
-            rotated.Rotate();
-            if (!IsValidPosition(gridAfterFirst, rotated)) {
-                rotOk = false;
-                break;
-            }
-        }
-        if (!rotOk) continue;
-
-        // Thử dịch sang trái tối đa (0, -1, -2, ...) rồi sang phải (+1, +2, ...)
-        for (int dir : {-1, 1}) {
-            Block shifted = rotated;
-            int startStep = (dir == -1) ? 0 : 1;
-            if (startStep == 1) shifted.Move(0, 1);
-
-            while (IsValidPosition(gridAfterFirst, shifted)) {
-                Grid simGrid = gridAfterFirst;
-                int cleared2 = SimulateDropAndLock(simGrid, shifted);
-                double score = EvaluateGrid(simGrid, firstCleared + cleared2);
-                if (score > bestScore) {
-                    bestScore = score;
-                }
-                shifted.Move(0, dir);
-            }
+double TetrisAI::BestFollowUpScore(const Grid& gridAfterFirst, const Block& nextBlock, int firstCleared) const {
+    double best = TOP_OUT_PENALTY;
+    bool found = false;
+    for (const Block& candidate : EnumeratePlacements(gridAfterFirst, nextBlock)) {
+        Grid simGrid = gridAfterFirst;
+        int cleared = 0;
+        if (!DropAndLock(simGrid, candidate, cleared)) continue;
+        double score = EvaluateGrid(simGrid, firstCleared + cleared);
+        if (!found || score > best) {
+            best = score;
+            found = true;
         }
     }
-    return bestScore;
+    // Khối Next không còn chỗ đặt an toàn: gần như chắc chắn thua
+    return found ? best : TOP_OUT_PENALTY * 0.5;
 }
 
-AIMove TetrisAI::FindBestMove(Grid currentGrid, Block currentBlock, Block nextBlock, AIDifficulty difficulty) {
+AIMove TetrisAI::FindBestMove(const Grid& grid, const Block& currentBlock,
+                              const Block& nextBlock, AIDifficulty difficulty) {
     AIMove bestMove;
-    std::uniform_real_distribution<double> easyNoise(-1.8, 1.8);
+    std::uniform_real_distribution<double> easyNoise(-EASY_NOISE, EASY_NOISE);
 
-    int maxRot = (currentBlock.id == 4) ? 1 : 4;
+    for (const Block& candidate : EnumeratePlacements(grid, currentBlock)) {
+        Grid simGrid = grid;
+        int cleared = 0;
+        double score = 0.0;
 
-    for (int rot = 0; rot < maxRot; ++rot) {
-        Block rotated = currentBlock;
-        bool rotOk = true;
-        for (int r = 0; r < rot; ++r) {
-            rotated.Rotate();
-            if (!IsValidPosition(currentGrid, rotated)) {
-                rotOk = false;
-                break;
-            }
+        if (!DropAndLock(simGrid, candidate, cleared)) {
+            score = TOP_OUT_PENALTY;
+        } else if (difficulty == AIDifficulty::HARD) {
+            score = BestFollowUpScore(simGrid, nextBlock, cleared);
+        } else {
+            score = EvaluateGrid(simGrid, cleared);
         }
-        if (!rotOk) continue;
 
-        for (int dir : {-1, 1}) {
-            Block shifted = rotated;
-            int step = (dir == -1) ? 0 : 1;
-            if (step == 1) shifted.Move(0, 1);
+        if (difficulty == AIDifficulty::EASY) {
+            score += easyNoise(rng);
+        }
 
-            while (IsValidPosition(currentGrid, shifted)) {
-                Grid simGrid = currentGrid;
-                int cleared = SimulateDropAndLock(simGrid, shifted);
-
-                double score = 0.0;
-                if (difficulty == AIDifficulty::HARD) {
-                    score = EvaluateBestNextMove(simGrid, nextBlock, cleared);
-                    if (score <= -1e8) {
-                        score = EvaluateGrid(simGrid, cleared);
-                    }
-                } else {
-                    score = EvaluateGrid(simGrid, cleared);
-                    if (difficulty == AIDifficulty::EASY) {
-                        score += easyNoise(rng);
-                    }
-                }
-
-                if (!bestMove.valid || score > bestMove.score) {
-                    bestMove.rotationsNeeded = rot;
-                    bestMove.horizontalSteps = step;
-                    bestMove.score = score;
-                    bestMove.valid = true;
-                }
-
-                shifted.Move(0, dir);
-                step += dir;
-            }
+        if (!bestMove.valid || score > bestMove.score) {
+            bestMove.targetRotation = candidate.RotationState();
+            bestMove.targetColumn = LeftmostColumn(candidate);
+            bestMove.score = score;
+            bestMove.valid = true;
         }
     }
 
