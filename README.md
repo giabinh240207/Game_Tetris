@@ -1,156 +1,77 @@
 # 🎮 Game Tetris (OOP C++ & Raylib)
 
-> Trò chơi xếp gạch **Tetris** kinh điển được thiết kế lại hoàn toàn theo hướng **Lập trình hướng đối tượng (OOP)** bằng **C++17** và thư viện đồ họa/âm thanh **Raylib** — Đồ án môn học **SS004** (UIT).
+> Trò chơi xếp gạch **Tetris** viết lại theo hướng **Lập trình hướng đối tượng (OOP)** bằng **C++17** và thư viện đồ họa/âm thanh **Raylib**, giao diện pixel retro. Đồ án môn học **SS004** (UIT).
+
+Game có ba chế độ: **chơi đơn**, **đấu với máy** (AI dùng thuật toán Heuristic Search) và **hai người chơi** trên cùng một bàn phím.
 
 ---
 
 ## 📑 Mục lục
 
-- [1. Giới thiệu tổng quan & Tính năng](#1-giới-thiệu-tổng-quan--tính-năng)
-- [2. Các yếu tố kỹ thuật & Kiến trúc OOP](#2-các-yếu-tố-kỹ-thuật--kiến-trúc-oop)
-- [3. Cấu trúc thư mục & File dự án](#3-cấu-trúc-thư-mục--file-dự-án)
-- [4. Hướng dẫn cài đặt & Build trên máy khác](#4-hướng-dẫn-cài-đặt--build-trên-máy-khác)
-- [5. Hướng dẫn chơi game](#5-hướng-dẫn-chơi-game)
-- [6. Tài liệu kỹ thuật liên quan & Giấy phép](#6-tài-liệu-kỹ-thuật-liên-quan--giấy-phép)
+- [1. Giới thiệu & Tính năng](#1-giới-thiệu--tính-năng)
+- [2. Cài đặt & Chạy game](#2-cài-đặt--chạy-game)
+- [3. Hướng dẫn chơi](#3-hướng-dẫn-chơi)
+- [4. Kiến trúc OOP](#4-kiến-trúc-oop)
+- [5. Thuật toán AI (Heuristic Search)](#5-thuật-toán-ai-heuristic-search)
+- [6. Kỹ thuật nổi bật trong mã nguồn](#6-kỹ-thuật-nổi-bật-trong-mã-nguồn)
+- [7. Cấu trúc thư mục](#7-cấu-trúc-thư-mục)
+- [8. Dữ liệu lưu trên máy](#8-dữ-liệu-lưu-trên-máy)
+- [9. Xử lý sự cố thường gặp](#9-xử-lý-sự-cố-thường-gặp)
+- [10. Tài liệu liên quan, nguồn tài nguyên & Giấy phép](#10-tài-liệu-liên-quan-nguồn-tài-nguyên--giấy-phép)
 
 ---
 
-## 1. Giới thiệu tổng quan & Tính năng
+## 1. Giới thiệu & Tính năng
 
-**Tetris** là tựa game giải đố kinh điển, nơi người chơi điều khiển 7 loại khối **Tetromino** rơi từ trên xuống, di chuyển và xoay sao cho lấp đầy các hàng ngang trên lưới `20 × 10` để ghi điểm và giữ ván chơi lâu nhất có thể.
+**Tetris** là trò chơi giải đố kinh điển: người chơi điều khiển 7 loại khối **Tetromino** rơi từ trên xuống, di chuyển và xoay để lấp đầy các hàng ngang trên lưới `20 × 10`. Hàng đầy sẽ biến mất và cộng điểm; ván kết thúc khi khối mới không còn chỗ xuất hiện.
 
-### Tính năng đã cài đặt trong mã nguồn hiện tại
-- **Lưới chơi `20 × 10` (`30 × 30` px/ô)** với giao diện đồ họa `700 × 620` px chạy mượt ở `60 FPS`, sử dụng font pixel `Font/monogram.ttf`.
-- **7 loại khối Tetromino chuẩn** (`I`, `J`, `L`, `O`, `S`, `Z`, `T`) với bảng màu riêng biệt và **cơ chế sinh khối ngẫu nhiên 7-Bag** (đảm bảo đủ 7 khối mới lặp vòng).
-- **Xoay SRS hai chiều** với 5 vị trí thử riêng cho khối I và nhóm J/L/S/T/Z; O không xoay. Sau khi chạm đáy có 0,5 giây để chỉnh vị trí (tối đa 15 lần đặt lại thời gian); Hard Drop vẫn khóa ngay.
-- **Xem trước khối tiếp theo (`Next`)** được căn giữa tự động trong khung riêng.
-- **Xóa hàng đầy & dồn hàng trên xuống** trong một lần quét, kèm **tính điểm liên tục** (xóa 1/2/3/4 hàng, Soft Drop và Hard Drop).
-- **Âm thanh cơ bản** gồm hai nhạc nền chiptune CC0 (`Sounds/*.ogg`) và hiệu ứng xoay khối (`Sounds/rotate.mp3`), xóa hàng (`Sounds/clear.mp3`).
-- **Màn hình Game Over** tự lưu điểm cho profile đang chọn; chơi lại bằng phím `Enter`; **Hard Drop** bằng `Space` và **Pause/Resume** bằng `P` hoặc `F1`.
-- **Sảnh chờ:** nhập và lưu tên trước khi chơi; ô tên có ví dụ `EX: BINH`, con trỏ khi bấm vào. Mỗi tên là một profile điểm cao riêng. Nhấn `Enter` để bắt đầu sau khi lưu tên; nhạc nền chỉ chạy khi vào ván.
-- **Gameplay mở rộng:** Ghost Piece báo vị trí đáp, Hold bằng phím mặc định `C` (một lần mỗi khối), xoay sát tường bằng wall kick, giữ phím để di chuyển/rơi liên tục.
-- **Phản hồi khi khối đáp và xóa hàng:** Hard Drop tạo tia sét từ asset theo màu khối lao xuống Ghost Piece; lóe và rung theo màu khối khi khối đáp, kể cả khi chạm đáy tự nhiên. Hàng vừa xóa chớp sáng ngắn và hiện điểm nhận được. Bấm ô `FX` hoặc `F4` để thử màu sét theo khối / trắng / xám.
-- **FX TEST:** nút riêng ở sảnh chờ để thử Hard Drop liên tục. Giữ `Space` hoặc bật nút `AUTO DROP` để lặp tự động; có thể bấm `DROP` từng lần. Khối biến mất sau khi thả, khối kế tiếp xuất hiện theo thứ tự L/J/I/O/S/T/Z. Không có trọng lực, khóa khối, điểm hay lưu High Score trong chế độ này.
-- **Độ khó và Level:** bấm chuột chọn `EASY / NORMAL / HARD` ở sảnh chờ hoặc dùng phím; mỗi 10 hàng xóa tăng một Level và tăng tốc rơi.
-- **Điểm cao:** chọn profile tên tối đa 12 ký tự trước khi vào ván; Game Over tự lưu điểm theo profile đó. `HIGHSCORES` trong menu có Top 10 chung hoặc theo Easy/Normal/Hard; dữ liệu 4 cột cũ vẫn đọc được với tên `ANON`. Trong ván chỉ có vương miện và điểm cao của profile đang chơi.
-- **Settings (bánh răng):** đổi 8 phím gameplay bằng chuột và phím mới, lưu vào `data/settings.txt`; bật/tắt riêng nhạc, SFX và rung; chuyển giữa hai bản nhạc chiptune CC0. Nút trong Pause vẫn bật/tắt âm thanh và rung. Menu có tiếng click tự tạo cho nút bấm.
-- **SFX mới:** mở menu phát tiếng pop, Hard Drop phát tiếng sét ngắn kèm va chạm, còn khối tự khóa phát tiếng va chạm. Tất cả theo công tắc SFX trong Settings.
-- **HOW TO PLAY:** bấm nút ở sảnh chờ để xem bốn bài tự phát và lặp lại: Controls, T-Spin Single, Combo hai lượt, Back-to-Back hai lần Tetris. Bấm chuột đổi bài; màn hình hiện chuỗi phím theo Settings, khối tự thao tác bằng logic game thật, điểm và hiệu ứng tương ứng. Điểm thưởng và tên kỹ thuật hiện ở giữa bảng chơi. Điểm demo không lưu vào bảng điểm. Sáu tiếng pixel riêng cho bài hướng dẫn được tạo bằng `scripts/generate-tutorial-sounds.py`. Nhấn `Esc` trong HOW TO PLAY, FX TEST, Settings hoặc Highscores sẽ trở về menu chính; chỉ `Esc` ở menu chính mới thoát ứng dụng.
+### Chế độ chơi
 
-### Định hướng mở rộng tiếp theo
-- **Chơi với máy (PLAY VS AI):** hai bàn cạnh nhau, máy dùng Heuristic Search với 3 độ khó (Easy nhiễu ngẫu nhiên, Medium greedy, Hard nhìn trước khối Next), có trao đổi hàng rác. Chi tiết tại [doc/Feature.md](doc/Feature.md) mục 3.6.1.
-- **Hai người chơi (TWO PLAYERS):** hai bàn cạnh nhau trên cùng bàn phím, có trao đổi hàng rác. P1: `←` `→` `↓` di chuyển, `↑` xoay, `Command` (macOS) / `Ctrl` (Windows) rơi tức thì. P2: `A` `D` `S` di chuyển, `W` xoay, `Space` rơi tức thì. `Esc` tạm dừng.
-- Việc cần làm tiếp: **đổi màu khối theo mốc điểm / Theme / Particle** và **chơi qua mạng**.
-- Chi tiết đối chiếu tiến độ và lộ trình xem tại [doc/Feature.md](doc/Feature.md).
-
----
-
-## 2. Các yếu tố kỹ thuật & Kiến trúc OOP
-
-### Công nghệ & Thư viện sử dụng
-
-| Thành phần | Công nghệ / Thông số |
+| Chế độ | Mô tả |
 |---|---|
-| Ngôn ngữ | **C++17** (`clang++` / `g++`) |
-| Thư viện đồ họa & âm thanh | **Raylib** (OpenGL + GLFW + AudioDevice; đã kiểm thử với Raylib `6.2`) |
-| Build system | **GNU Make** ([Makefile](Makefile) tự nhận diện macOS Intel `/usr/local` & Apple Silicon `/opt/homebrew`) |
-| Môi trường IDE | **Visual Studio Code** (IntelliSense, Build Tasks, LLDB Debug cấu hình sẵn trong `.vscode/`) |
-| Tài nguyên | Font TTF (`Font/monogram.ttf`), âm thanh MP3 (`Sounds/`) |
+| **SINGLE PLAYER** | Chơi một mình, chọn Easy / Medium / Hard; điểm được lưu vào bảng xếp hạng theo tên người chơi. |
+| **PLAY VS AI** | Hai bàn cạnh nhau: bạn bên trái, máy bên phải. Máy dùng **Heuristic Search** với 3 mức độ khó. Xóa nhiều hàng để gửi **hàng rác** sang bàn đối thủ. |
+| **TWO PLAYERS** | Hai người chơi chung một bàn phím, mỗi người một bàn và một bộ phím riêng, có trao đổi hàng rác. Tốc độ tăng theo level cao nhất của hai người. |
 
-### Thiết kế hướng đối tượng (OOP)
+### Tính năng gameplay
+- **7 khối Tetromino** (`I`, `J`, `L`, `O`, `S`, `T`, `Z`) sinh theo cơ chế **7-Bag**: mỗi vòng 7 khối đều xuất hiện đủ, không bị lặp một loại quá lâu.
+- **Xoay SRS hai chiều** (thuận và ngược chiều kim đồng hồ) với bảng **wall kick** 5 vị trí thử, riêng cho khối `I` và nhóm `J/L/S/T/Z`.
+- **Ghost Piece** báo trước vị trí khối sẽ đáp; **Hold** cất khối để dùng sau (một lần mỗi khối); khung **Next** xem trước khối kế tiếp.
+- **Lock delay 0,5 giây** khi khối chạm đáy (tối đa 15 lần gia hạn), giữ phím để di chuyển/rơi liên tục (DAS/ARR).
+- **Tính điểm nâng cao:** xóa 1–4 hàng, **T-Spin**, **Combo**, **Back-to-Back**, cộng điểm Soft Drop / Hard Drop.
+- **Level & tốc độ:** mỗi 5 hàng xóa lên 1 level, khối rơi nhanh hơn ~12% mỗi level.
+- **Hiệu ứng:** tia sét khi Hard Drop (đổi màu bằng `F4`), chớp sáng hàng vừa xóa, điểm thưởng hiện giữa bảng, rung hình khi khối đáp (bật/tắt được).
 
-| Lớp / Module | File | Trách nhiệm chính |
-|---|---|---|
-| `Position` | `src/position.h`, `src/position.cpp` | Đóng gói tọa độ lưới `(row, col)` cho từng ô vuông nhỏ của khối. |
-| `Block` | `src/Block.h`, `src/Block.cpp` | Lớp cơ sở trừu tượng hóa khối: lưu `id`, ma trận trạng thái xoay `map<int, vector<Position>>`, `rotationState`, vị trí dịch chuyển `(rowOffset, colOffset)` và các phương thức `Draw()`, `Move()`, `Rotate()`, `UndoRotation()`, `GetCellPosition()`. |
-| `LBlock`..`ZBlock` | `src/Blocks.cpp` | 7 lớp con **kế thừa** từ `Block`, định nghĩa tọa độ 4 trạng thái xoay (`OBlock` 1 trạng thái) và vị trí spawn riêng cho từng khối. |
-| `Grid` | `src/Grid.h`, `src/Grid.cpp` | Quản lý bảng chơi `20 × 10`: khởi tạo lưới, vẽ ô, kiểm tra biên (`IsCellOutside`), kiểm tra ô trống (`IsCellEmpty`), xóa hàng đầy và dồn hàng (`ClearFullRows`). |
-| `Game` | `src/Game.h`, `src/Game.cpp` | Bộ điều phối trung tâm (**Composition** sở hữu `Grid` và `Block`): sinh khối 7-Bag, xử lý bàn phím, kiểm tra va chạm, khóa khối, tính điểm, reset ván chơi và quản lý vòng đời âm thanh (**RAII**). |
-| `ScoreStore` | `src/ScoreStore.h`, `src/ScoreStore.cpp` | Đọc và lưu điểm theo profile/độ khó; hiển thị Top 10 chung hoặc theo độ khó. |
-| `PlayerProfile` | `src/PlayerProfile.h`, `src/PlayerProfile.cpp` | Chuẩn hóa và lưu tên profile đang chọn. |
-| `colors` | `src/colors.h`, `src/colors.cpp` | Bảng màu RGBA chuẩn hóa và hàm `GetCellColors()` ánh xạ theo chỉ số `0..7`. |
-
-### Kỹ thuật lập trình nổi bật trong mã nguồn
-- **Game Loop tách nhịp rơi (`60 FPS` + `EventTriggered`):** Cửa sổ vẽ và nhận phím liên tục ở `60 FPS`; nhịp rơi lấy từ độ khó và Level (`0.7/0.5/0.3s` ban đầu, nhân `0.85` mỗi Level, tối thiểu `0.08s`).
-- **Thuật toán 7-Bag với `std::mt19937`:** Sinh số ngẫu nhiên chất lượng cao từ `random_device`, rút dần từng khối khỏi vector túi 7 khối rồi mới nạp lại.
-- **Cắt vùng vẽ (`BeginScissorMode`):** Giới hạn vùng vẽ lưới đúng `300 × 600` px tại `(11, 11)` để khi khối xuất hiện hoặc tràn lên đỉnh lúc Game Over không vẽ đè ra ngoài khung.
-- **Xóa và dồn hàng 1 lượt (`O(R × C)`):** `Grid::ClearFullRows()` duyệt từ đáy lên đỉnh, vừa đếm số hàng đã xóa vừa dồn trực tiếp các hàng chưa đầy xuống đúng `completed` bậc.
-- **Quản lý tài nguyên âm thanh theo RAII:** Mở thiết bị và nạp `Music` / `Sound` trong `Game::Game()`, tự động `Unload*` và `CloseAudioDevice()` trong `Game::~Game()`.
+### Tính năng giao diện & hệ thống
+- Giao diện **pixel retro** dùng sprite trong `Assets/sprites/` và font **Press Start 2P**; điều khiển được bằng cả chuột và bàn phím.
+- **Hồ sơ người chơi:** đặt tên ở menu chính; mỗi tên có bảng điểm cao riêng.
+- **TOP SCORES:** Top 10 toàn bộ hoặc lọc theo độ khó (`ALL / EASY / MED / HARD`).
+- **SETTINGS:** bật/tắt và chỉnh âm lượng nhạc, SFX; chọn 1 trong 2 bản nhạc chiptune; bật/tắt rung hình; **đổi phím** cho 8 thao tác.
+- **GUIDE:** bảng tóm tắt phím điều khiển và cách tính điểm.
+- Âm thanh: nhạc nền CC0, tiếng xoay, xóa hàng, Hard Drop, khối đáp, click menu.
 
 ---
 
-## 3. Cấu trúc thư mục & File dự án
+## 2. Cài đặt & Chạy game
 
-```text
-Game_Tetris/
-├── .vscode/                     # Cấu hình VS Code (IntelliSense, Build, Debug LLDB)
-│   ├── c_cpp_properties.json
-│   ├── extensions.json
-│   ├── launch.json
-│   ├── settings.json
-│   └── tasks.json
-├── Font/
-│   └── monogram.ttf             # Font pixel hiển thị Score, Next, GAME OVER
-├── Sounds/
-│   ├── clear.mp3                # Hiệu ứng âm thanh khi xóa hàng
-│   ├── crazy_chiptune.ogg       # Nhạc nền CC0, lựa chọn 1
-│   ├── overworld_chiptune.ogg   # Nhạc nền CC0, lựa chọn 2
-│   ├── menu_click.wav           # Tiếng click do dự án tự tổng hợp
-│   ├── menu_popup.ogg           # Mở menu/pause (CC0)
-│   ├── hard_drop_lightning.wav  # Sét khi Hard Drop (CC0, đã cắt ngắn)
-│   ├── block_land.wav           # Va chạm khi khóa khối (CC0)
-│   ├── ASSET_SOURCES.md         # Nguồn và giấy phép âm thanh
-│   └── rotate.mp3               # Hiệu ứng âm thanh khi xoay khối
-├── doc/
-│   ├── Feature.md               # Đặc tả tính năng Core/Extended & đối chiếu code
-│   └── Steps_to_development_Tetris.md  # Tài liệu kỹ thuật 12 bước & sơ đồ lớp OOP
-├── src/
-│   ├── main.cpp                 # Điểm vào chương trình, Game Loop & vẽ UI khung phụ
-│   ├── Game.h / Game.cpp        # Lớp điều phối chính (logic, input, điểm, âm thanh)
-│   ├── ScoreStore.h / ScoreStore.cpp # Lưu bảng điểm cao cục bộ
-│   ├── Settings.h / Settings.cpp # Lưu phím và tùy chọn âm thanh/rung
-│   ├── PlayerProfile.h / PlayerProfile.cpp # Lưu profile đang chọn
-│   ├── Grid.h / Grid.cpp        # Lớp lưới chơi 20x10 & xử lý xóa hàng
-│   ├── Block.h / Block.cpp      # Lớp cơ sở cho khối Tetromino
-│   ├── Blocks.cpp               # 7 lớp khối kế thừa (L, J, I, O, S, T, Z)
-│   ├── position.h / position.cpp# Lớp tọa độ ô (row, col)
-│   └── colors.h / colors.cpp    # Định nghĩa bảng màu RGBA
-├── .gitignore                   # Bỏ qua build/, *.o, *.d, *.dSYM/, *.pdf, .DS_Store
-├── LICENSE                      # Giấy phép MIT
-├── Makefile                     # Cấu hình biên dịch C++17 + Raylib bằng Make
-└── README.md                    # Tài liệu tổng quan, hướng dẫn build & chơi game
-```
-
----
-
-## 4. Hướng dẫn cài đặt & Build trên máy khác
-
-### Yêu cầu chung
-- **Git** để clone mã nguồn.
-- **Trình biên dịch C++17:** `clang++` (macOS) hoặc `g++` (Windows MinGW-w64 / Linux).
-- **Thư viện Raylib** (khuyên dùng phiên bản `5.0` trở lên; dự án đã kiểm thử ổn định với `6.2`).
+### Yêu cầu
+- Trình biên dịch **C++17**: `clang++` (macOS) hoặc `g++` (Windows MinGW-w64 / Linux).
+- Thư viện **Raylib** (khuyên dùng `5.0` trở lên, đã kiểm thử với `6.2`).
+- **Git** để tải mã nguồn.
 
 ```bash
 git clone https://github.com/giabinh240207/Game_Tetris.git
 cd Game_Tetris
 ```
 
-> ⚠️ **Lưu ý quan trọng khi chạy:** Luôn chạy file thực thi từ **thư mục gốc của dự án** (`Game_Tetris/`) để game nạp đúng đường dẫn tương đối `Font/monogram.ttf` và `Sounds/`.
+> ⚠️ **Luôn chạy game từ thư mục gốc `Game_Tetris/`.** Game nạp `Assets/`, `Font/`, `Sounds/`, `Effects/` bằng đường dẫn tương đối; chạy từ chỗ khác sẽ mất hình và âm thanh.
 
----
+### 2.1. macOS (Intel & Apple Silicon)
 
-### 4.1. Trên macOS (Intel `x86_64` & Apple Silicon `arm64`)
-
-1. **Cài đặt công cụ biên dịch (nếu chưa có):**
-   ```bash
-   xcode-select --install
-   ```
-2. **Cài đặt Raylib:**
-   - **Cách nhanh (macOS mới còn hỗ trợ Homebrew bottle):**
-     ```bash
-     brew install raylib
-     ```
-   - **Nếu máy chạy macOS cũ (như macOS 12 Monterey) không có bottle `cmake`:** Biên dịch trực tiếp thư viện tĩnh từ mã nguồn chính thức `raysan5/raylib` bằng `make` (~15 giây):
+1. Cài công cụ biên dịch: `xcode-select --install`
+2. Cài Raylib:
+   - Cách nhanh: `brew install raylib`
+   - macOS cũ (ví dụ Monterey) không có bản Homebrew dựng sẵn: build Raylib từ mã nguồn (~15 giây):
      ```bash
      git clone --depth 1 --branch 6.2 https://github.com/raysan5/raylib.git /tmp/raylib-build
      make -C /tmp/raylib-build/src PLATFORM=PLATFORM_DESKTOP RAYLIB_LIBTYPE=STATIC -j4
@@ -159,143 +80,389 @@ cd Game_Tetris
      cp /tmp/raylib-build/src/libraylib.a /usr/local/lib/
      rm -rf /tmp/raylib-build
      ```
-3. **Biên dịch và chạy bằng `Makefile`:**
+3. Biên dịch và chạy bằng [Makefile](Makefile) (tự nhận Raylib ở `/opt/homebrew` hoặc `/usr/local`, tự gom mọi file trong `src/`):
    ```bash
-   make run        # Biên dịch (bản debug) và mở cửa sổ game ngay
-   make debug      # Chỉ biên dịch với ký hiệu debug (-g -O0) -> build/tetris
-   make release    # Biên dịch tối ưu (-O2) -> build/tetris
+   make run        # Build bản debug rồi mở game
+   make release    # Build tối ưu -O2 -> build/tetris (chạy mượt hơn, nên dùng khi chơi thật)
+   make debug      # Chỉ build bản debug (-g -O0)
    make clean      # Xóa thư mục build/
    ```
-4. **Hoặc dùng trực tiếp trong Visual Studio Code:**
-   - Cài extension được gợi ý: **C/C++ (`ms-vscode.cpptools`)** (xem `.vscode/extensions.json`).
-   - Build nhanh: nhấn **`Cmd + Shift + B`** (chạy task `Build Tetris`).
-   - Chạy & Debug với LLDB: nhấn **`F5`**.
-   - Hoặc bấm nút **▶ (Run Code)** nếu có extension Code Runner (`.vscode/settings.json` đã trỏ sẵn sang `make run`).
+4. Trong **VS Code**: cài extension **C/C++** (`ms-vscode.cpptools`), nhấn `Cmd + Shift + B` để build, `F5` để chạy/debug bằng LLDB.
 
----
+### 2.2. Windows (MSYS2 / MinGW-w64)
 
-### 4.2. Trên Windows (MSYS2 / MinGW-w64)
-
-1. Tải và cài đặt **MSYS2**, sau đó mở terminal **MSYS2 UCRT64** và cài `gcc` + `raylib`:
+1. Cài **MSYS2**, mở terminal **MSYS2 UCRT64** rồi cài `gcc` và `raylib`:
    ```bash
    pacman -Syu
    pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-raylib
    ```
-2. Mở terminal tại thư mục gốc `Game_Tetris/` và biên dịch (liệt kê các file `.cpp` trừ `Blocks.cpp` vì `Game.h` đang `#include "Blocks.cpp"`). Trên PowerShell, chạy `./scripts/build-windows.ps1`; script đóng bản game cũ, build vào **một tên cố định** `build/tetris.exe` và chép DLL cần thiết. Hoặc dùng lệnh thủ công trong MSYS2 UCRT64:
-   ```bash
-   mkdir -p build
-   g++ -std=c++17 src/main.cpp src/Game.cpp src/Grid.cpp src/Block.cpp src/ScoreStore.cpp src/Settings.cpp src/PlayerProfile.cpp src/colors.cpp src/position.cpp -Isrc -o build/tetris.exe -lraylib -lopengl32 -lgdi32 -lwinmm
-   ./build/tetris.exe
-   ```
-   *(Hoặc dùng bộ cài Raylib chính thức từ raylib.com cho Notepad++ / MinGW nếu không dùng MSYS2.)*
+2. Build:
+   - **PowerShell:** chạy `./scripts/build-windows.ps1`. Script tự đóng bản game cũ, build ra `build/tetris.exe` và chép DLL cần thiết.
+   - **Hoặc thủ công** trong terminal MSYS2 UCRT64:
+     ```bash
+     mkdir -p build
+     g++ -std=c++17 src/*.cpp -Isrc -o build/tetris.exe -lraylib -lopengl32 -lgdi32 -lwinmm
+     ./build/tetris.exe
+     ```
+3. **Đóng gói cho máy khác:** chạy `./scripts/package-windows.ps1` để tạo `build/Tetris-Windows-Portable.zip` (gồm EXE, DLL, hình, font, âm thanh). Giải nén **toàn bộ** ZIP rồi mở `Start-Game.bat` hoặc `tetris.exe`; không chạy riêng file EXE.
 
-3. Để tạo bản chơi trên máy Windows khác, chạy `./scripts/package-windows.ps1`. File `build/Tetris-Windows-Portable.zip` chứa `tetris.exe`, DLL, font, hình và âm thanh. Giải nén **toàn bộ ZIP** rồi mở `Start-Game.bat` hoặc `tetris.exe` trong thư mục vừa giải nén; không chạy riêng file EXE.
+### 2.3. Linux (Ubuntu / Debian)
 
----
-
-### 4.3. Trên Linux (Ubuntu / Debian)
-
-1. Cài đặt công cụ biên dịch và `raylib` (hoặc các thư viện phụ thuộc X11/OpenGL nếu build từ nguồn):
+1. Cài công cụ và thư viện phụ thuộc:
    ```bash
    sudo apt update
-   sudo apt install -y build-essential git libasound2-dev libx11-dev libxrandr-dev libxi-dev libgl1-mesa-dev libglu1-mesa-dev libxcursor-dev libxinerama-dev libwayland-dev libxkbcommon-dev
+   sudo apt install -y build-essential git libasound2-dev libx11-dev libxrandr-dev libxi-dev \
+       libgl1-mesa-dev libglu1-mesa-dev libxcursor-dev libxinerama-dev libwayland-dev libxkbcommon-dev
    ```
-   - Nếu distro hỗ trợ gói sẵn: `sudo apt install -y libraylib-dev`.
-   - Nếu chưa có gói sẵn, build từ nguồn tương tự macOS:
+   - Có gói sẵn: `sudo apt install -y libraylib-dev`
+   - Không có gói: build từ nguồn:
      ```bash
      git clone --depth 1 --branch 6.2 https://github.com/raysan5/raylib.git /tmp/raylib-build
      make -C /tmp/raylib-build/src PLATFORM=PLATFORM_DESKTOP -j$(nproc)
-     sudo make -C /tmp/raylib-build/src install
-     sudo ldconfig
+     sudo make -C /tmp/raylib-build/src install && sudo ldconfig
      rm -rf /tmp/raylib-build
      ```
-2. Biên dịch và chạy từ thư mục gốc `Game_Tetris/`:
+2. Build và chạy từ thư mục gốc:
    ```bash
    mkdir -p build
-   g++ -std=c++17 src/main.cpp src/Game.cpp src/Grid.cpp src/Block.cpp src/ScoreStore.cpp src/Settings.cpp src/PlayerProfile.cpp src/colors.cpp src/position.cpp -Isrc -o build/tetris -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+   g++ -std=c++17 src/*.cpp -Isrc -o build/tetris -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
    ./build/tetris
    ```
 
 ---
 
-## 5. Hướng dẫn chơi game
+## 3. Hướng dẫn chơi
 
-### 5.1. Mục tiêu & Luật chơi
-- Khi mở game, nhấn `Enter` ở sảnh chờ để bắt đầu ván đầu tiên.
-- Các khối **Tetromino** lần lượt xuất hiện ở đỉnh bảng chơi `20 × 10` và rơi xuống theo thời gian.
-- Người chơi di chuyển trái/phải, xoay khối hoặc tăng tốc rơi để lấp đầy các hàng ngang.
-- Khi một hoặc nhiều hàng ngang được lấp kín, các hàng đó tự động biến mất, các khối phía trên rơi xuống và người chơi được cộng điểm.
-- Trò chơi kết thúc (**GAME OVER**) khi các khối xếp chồng lên đỉnh bảng khiến khối tiếp theo không còn chỗ để xuất hiện.
+### 3.1. Menu chính
 
-### 5.2. Bảy loại khối Tetromino (`src/Blocks.cpp`, `src/colors.cpp`)
-
-| `id` | Khối | Màu sắc | Đặc điểm |
-|:---:|:---:|---|---|
-| `1` | **L** | Cam (`orange`) | 4 hướng xoay, dùng lấp góc hoặc tạo bậc. |
-| `2` | **J** | Xanh dương (`blue`) | 4 hướng xoay, đối xứng ngược với khối L. |
-| `3` | **I** | Xanh lơ (`cyan`) | Thanh thẳng 4 ô, quan trọng để xóa nhiều hàng cùng lúc. |
-| `4` | **O** | Vàng (`yellow`) | Hình vuông `2 × 2`, giữ nguyên hình dạng khi xoay. |
-| `5` | **S** | Xanh lá (`green`) | 4 hướng xoay, phù hợp bề mặt lệch bậc. |
-| `6` | **T** | Tím (`magenta`) | 4 hướng xoay, rất linh hoạt để lấp khoảng trống chữ T. |
-| `7` | **Z** | Đỏ (`red`) | 4 hướng xoay, đối xứng với khối S. |
-
-### 5.3. Điều khiển và Settings
-
-| Mặc định | Chức năng |
+| Mục | Chức năng |
 |---|---|
-| `←` / `→` | Di chuyển trái / phải, giữ để lặp |
-| `↓` | Soft Drop, chỉ cộng điểm khi rơi thật |
-| `↑` | Xoay thuận chiều kim đồng hồ theo SRS |
-| `Z` | Xoay ngược chiều kim đồng hồ theo SRS; đổi được trong Settings |
-| `Space` | Hard Drop, khóa ngay |
-| `C` | Hold, mỗi khối một lần |
-| `P` | Pause / Resume; `Esc` và `F1` luôn dùng được |
-| `F4` hoặc ô `FX` | Đổi màu tia sét |
-| `F2` | Về menu chính, kết thúc ván hiện tại |
+| Ô **P1: TÊN** | Bấm vào để nhập tên (chữ, số, `_`, `-`, tối đa 12 ký tự); `Enter` hoặc bấm ra ngoài để lưu. Mỗi tên có bảng điểm riêng. |
+| **TOP SCORES** | Bảng xếp hạng Top 10; `←` / `→` hoặc bấm tab để lọc theo độ khó. |
+| **SINGLE PLAYER** | Chọn độ khó rồi vào ván chơi đơn. |
+| **TWO PLAYERS** | Mở bảng hướng dẫn phím của P1 và P2, bấm **START** để vào trận. |
+| **PLAY VS AI** | Chọn độ khó của máy rồi vào trận. |
+| **SETTINGS** / **GUIDE** | Cài đặt âm thanh, phím / Xem hướng dẫn nhanh. |
 
-Ở sảnh chờ bấm bánh răng **SETTINGS** để đổi từng phím bằng chuột, bật/tắt MUSIC, SFX, SHAKE, chọn một trong hai bản nhạc, hoặc khôi phục phím mặc định. Các phím chức năng `Esc`, `Enter`, `F1`–`F4` dành cho menu nên không gán được. Với UniKey/EVKey bật, có thể gán các phím không phải chữ như mũi tên, Shift và F5–F12. Nhấn `Esc` trong Settings, kể cả khi đang chờ gán phím, để trở về menu chính.
+Di chuyển giữa các nút bằng phím mũi tên (hoặc `W` `A` `S` `D`), chọn bằng `Enter` hoặc chuột. `Esc` ở menu chính để thoát game; ở các màn khác `Esc` để quay lại.
 
-Trong ván, `Esc`/phím Pause/`F1` mở menu Pause có icon tiếp tục, chơi lại, âm thanh, rung và về menu. `HIGHSCORES` trên menu chính có tab ALL/EASY/NORMAL/HARD. Trước khi chơi phải bấm ô tên ở sảnh chờ, nhập tên rồi SAVE. Game Over tự lưu điểm cho profile đã chọn và cho Retry. FX TEST vẫn hỗ trợ nút DROP/AUTO DROP và phím Hard Drop hiện được gán.
+### 3.2. Chơi đơn (SINGLE PLAYER)
 
-### 5.4. Cách tính điểm (`Game::UpdateScore()`)
+**Phím mặc định** (đổi được trong **SETTINGS → CONTROLS**):
 
-| Hành động | Điểm thưởng |
+| Phím | Chức năng |
 |---|---|
-| Xóa **1 hàng** | `+100` điểm |
-| Xóa **2 hàng** cùng lúc | `+300` điểm |
-| Xóa **3 hàng** cùng lúc | `+500` điểm |
-| Xóa **4 hàng** cùng lúc (**Tetris**) | `+800` điểm |
-| **T-Spin** không xóa hàng | `+400` điểm |
-| **T-Spin** xóa 1/2/3 hàng | `+800` / `+1200` / `+1600` điểm |
-| **Back-to-Back** | Thêm 50% điểm gốc khi Tetris hoặc T-Spin xóa hàng tiếp sau một lần xóa khó; lượt không xóa hàng không ngắt chuỗi |
-| **Combo** | Từ lượt xóa hàng thứ hai liên tiếp, thêm `50 × (số lượt liên tiếp − 1)` điểm |
-| Nhấn xuống nhanh (**Soft Drop**) | `+1` điểm / mỗi hàng khối thật sự rơi |
-| Thả khối ngay (**Hard Drop**) | `+2` điểm / mỗi hàng khối rơi |
+| `←` / `→` (hoặc `A` / `D`) | Di chuyển trái / phải, giữ để di chuyển liên tục |
+| `↓` (hoặc `S`) | Soft Drop: rơi nhanh, `+1` điểm mỗi hàng |
+| `↑` (hoặc `W`) | Xoay thuận chiều kim đồng hồ |
+| `Z` | Xoay ngược chiều kim đồng hồ |
+| `Space` | Hard Drop: rơi tức thì và khóa ngay, `+2` điểm mỗi hàng |
+| `C` | Hold: cất / đổi khối (một lần mỗi khối) |
+| `P`, `Esc`, `F1` | Tạm dừng (Resume / Retry / Settings / Main Menu) |
+| `F2` | Về menu chính |
+| `F4` | Đổi màu tia sét Hard Drop (theo màu khối / trắng / xám) |
 
-Mốc điểm T-Spin và Back-to-Back tham khảo [bảng điểm Tetris Mind Bender](https://play.tetris.com/games/mindbender/). Combo `50 × (chuỗi − 1)` là quy tắc riêng của game này; mọi điểm xóa hàng giữ cùng thang điểm hiện có, không nhân Level.
+Phím `W` `A` `S` `D` chỉ là phím phụ khi chúng chưa được gán cho thao tác khác. Các phím `Esc`, `Enter`, `F1`–`F4` dành cho menu nên không gán được. Nếu đang bật bộ gõ tiếng Việt (UniKey/EVKey), nên gán phím mũi tên, Shift hoặc `F5`–`F12` để tránh phím chữ bị bộ gõ chặn.
 
-### 5.5. Một số mẹo chơi cơ bản
-- **Quan sát khung `Next`:** Dự tính trước vị trí đặt khối đang rơi dựa vào khối tiếp theo sắp xuất hiện.
-- **Giữ bề mặt tương đối phẳng:** Tránh tạo các lỗ hổng bị che kín bên dưới vì rất khó lấp lại ở các lượt sau.
-- **Chừa sẵn cột dọc cho khối `I`:** Chừa 1 cột trống ở mép trái hoặc phải để chờ khối `I` rơi xuống ăn nhiều hàng liên tiếp.
+**Độ khó & tốc độ rơi:**
+
+| Độ khó | Tốc độ ban đầu | Mỗi level | Nhanh nhất |
+|---|---|---|---|
+| Easy | `0.45` giây/ô | × `0.88` | `0.05` giây/ô |
+| Medium | `0.25` giây/ô | × `0.88` | `0.05` giây/ô |
+| Hard | `0.10` giây/ô | × `0.88` | `0.05` giây/ô |
+
+Level = `1 + số hàng đã xóa / 5`. Khi Game Over, điểm được lưu tự động cho tên đang chọn; nếu phá kỷ lục sẽ hiện **NEW HIGH SCORE!**
+
+### 3.3. Đấu với máy (PLAY VS AI)
+
+- Bàn **trái là bạn** (dùng phím trong Settings như chơi đơn, có Hold), bàn **phải là máy**.
+- Độ khó chọn ở đầu trận quyết định cả **sức mạnh của máy** lẫn **tốc độ rơi** của hai bàn:
+
+| Mức | Cách máy chọn nước đi | Thời gian suy nghĩ | Mỗi thao tác | Cách thả |
+|---|---|---|---|---|
+| **Easy** | Chỉ xét khối hiện tại, cộng nhiễu ngẫu nhiên nên hay đặt sai | 0,45 giây | 0,16 giây | Soft Drop |
+| **Medium** | Chọn vị trí tốt nhất cho khối hiện tại | 0,25 giây | 0,09 giây | Hard Drop |
+| **Hard** | Nhìn trước cả khối **Next** (2 khối) | 0,10 giây | 0,045 giây | Hard Drop |
+
+- Khung **THINKING** nhấp nháy khi máy đang tính nước đi.
+
+### 3.4. Hai người chơi (TWO PLAYERS)
+
+| | Di chuyển | Xoay | Rơi tức thì |
+|---|---|---|---|
+| **P1** (bàn trái) | `←` `→` `↓` | `↑` | `Command` (macOS) / `Ctrl` (Windows, Linux), bên trái hoặc phải |
+| **P2** (bàn phải) | `A` `D` `S` | `W` | `Space` |
+
+- Không cần chọn độ khó: trận luôn bắt đầu ở tốc độ **Medium**.
+- Hai bàn dùng **chung một tốc độ**, tính theo **level cao nhất của hai người**: ai lên level thì cả hai cùng rơi nhanh hơn.
+- Chế độ 2 người không có Hold và xoay ngược. `Esc` hoặc `F1` để tạm dừng.
+
+### 3.5. Luật đấu hai bàn & hàng rác
+
+Áp dụng cho cả **PLAY VS AI** và **TWO PLAYERS**.
+
+| Xóa cùng lúc | Gửi sang đối thủ |
+|---|---|
+| 1 hàng | 0 hàng rác |
+| 2 hàng | 1 hàng rác |
+| 3 hàng | 2 hàng rác |
+| 4 hàng (Tetris) | 4 hàng rác |
+| T-Spin | 2 hàng rác cho mỗi hàng xóa |
+
+- Rác gửi tới nằm chờ ở ô **INCOMING** (đỏ). Nếu lượt khóa khối tiếp theo bạn **không xóa được hàng**, toàn bộ rác chèn vào đáy bàn (màu xám, chừa một ô trống ngẫu nhiên) và đẩy mọi thứ lên.
+- Nếu bạn **xóa được hàng**, đòn tấn công trước hết **hủy** rác đang chờ của mình, phần dư mới gửi sang đối thủ.
+- Ô **SENT** đếm tổng số hàng rác bạn đã gửi.
+- Ai bị khối tràn khỏi đỉnh bàn trước là **thua**. Màn kết quả hiện người thắng, thời gian, điểm, số hàng, số rác đã gửi và nút **REMATCH**.
+- Ván đấu hai bàn không ghi vào bảng xếp hạng.
+
+### 3.6. Cách tính điểm
+
+| Hành động | Điểm |
+|---|---|
+| Xóa 1 / 2 / 3 hàng | `+100` / `+300` / `+500` |
+| Xóa 4 hàng (**Tetris**) | `+800` |
+| **T-Spin** không xóa hàng | `+400` |
+| **T-Spin** xóa 1 / 2 / 3 hàng | `+800` / `+1200` / `+1600` |
+| **Back-to-Back** | Thêm 50% điểm gốc khi Tetris hoặc T-Spin xóa hàng liên tiếp nhau (lượt không xóa hàng không làm đứt chuỗi) |
+| **Combo** | Từ lượt xóa hàng thứ hai liên tiếp: thêm `50 × (số lượt liên tiếp − 1)` |
+| Soft Drop | `+1` mỗi hàng khối thật sự rơi |
+| Hard Drop | `+2` mỗi hàng khối rơi |
+
+**T-Spin** được tính khi khối `T` vừa xoay thành công là thao tác cuối cùng trước khi khóa và ít nhất 3 trong 4 góc quanh tâm khối bị chắn. Mốc điểm T-Spin và Back-to-Back tham khảo [bảng điểm Tetris Mind Bender](https://play.tetris.com/games/mindbender/); Combo là quy tắc riêng của game này.
+
+### 3.7. Mẹo chơi
+- **Nhìn khung Next** để tính trước chỗ đặt khối hiện tại.
+- **Giữ mặt bàn phẳng**, tránh tạo lỗ bị che kín bên dưới.
+- **Chừa một cột** ở mép cho khối `I` để ăn 4 hàng (Tetris) — vừa nhiều điểm vừa gửi được nhiều rác nhất.
+- Khi đấu, thấy **INCOMING** tăng thì ưu tiên xóa hàng ngay để hủy rác.
 
 ---
 
-## 6. Tài liệu kỹ thuật liên quan & Giấy phép
+## 4. Kiến trúc OOP
 
-- **[doc/Feature.md](doc/Feature.md):** Đặc tả chi tiết tính năng Core & Extended, đối chiếu trạng thái với mã nguồn hiện tại và lộ trình cải tiến.
-- **[doc/Steps_to_development_Tetris.md](doc/Steps_to_development_Tetris.md):** Sơ đồ lớp OOP (Mermaid) và phân tích kỹ thuật từng bước từ 1 đến 12.
-- **Giấy phép:** Dự án được phát hành theo giấy phép **MIT** — xem chi tiết tại [LICENSE](LICENSE).
+### 4.1. Sơ đồ lớp
 
+```mermaid
+classDiagram
+    class Block {
+        +int id
+        +Move(row, col)
+        +Rotate()
+        +UndoRotation()
+        +GetCellPosition()
+    }
+    class LBlock
+    class IBlock
+    class TBlock
+    Block <|-- LBlock
+    Block <|-- IBlock
+    Block <|-- TBlock
 
-### Tính năng trên nhánh `codex/player-settings-srs-audio`
+    class Grid {
+        +CanPlace(block) bool
+        +ClearFullRows() int
+        +AddGarbageRows(count, holeCol) bool
+    }
+    class RotationSystem {
+        +TryRotate(block, grid, clockwise)$ bool
+    }
+    class ControlScheme {
+        +IsDown(action) bool
+        +IsPressed(action) bool
+    }
+    class Game {
+        +HandleInput()
+        +MoveBlockLeft()
+        +MoveBlockRight()
+        +MoveBlockDown() bool
+        +RotateBlock(clockwise)
+        +HardDrop()
+        +HoldBlock() bool
+        +ReceiveGarbage(lines)
+        +TakeOutgoingGarbage() int
+    }
+    Game *-- Grid
+    Game *-- Block
+    Game ..> RotationSystem
+    Game o-- ControlScheme
 
-Nhánh `codex/ccw-advanced-scoring` dựa trên `main` sau khi [PR #13](https://github.com/giabinh240207/Game_Tetris/pull/13) đã merge. Menu bánh răng mở Settings. Bấm ô phím rồi nhấn phím mới; `Esc` về menu chính, phím trùng hoặc phím dành cho menu bị từ chối. `RESET KEYS` trả về mũi tên, `Z`, `Space`, `C`, `P`. Với UniKey/EVKey đang bật, nên gán các phím mũi tên, Shift hoặc F5–F12 để tránh phím chữ bị bộ gõ xử lý. Pause cũng mở bằng `Esc`/`F1` cố định.
+    class TetrisAI {
+        +FindBestMove(grid, current, next, difficulty) AIMove
+    }
+    class AIPlayer {
+        +Update(game, dt)
+    }
+    AIPlayer *-- TetrisAI
+    TetrisAI ..> RotationSystem
 
-Ở sảnh chờ, bấm ô tên để thấy con trỏ và nhập tên ASCII (chữ, số, `_`, `-`); `EX: BINH` chỉ là gợi ý. Bấm `SAVE`/`Enter` để lưu trước khi START. Mỗi tên, không phân biệt chữ hoa/thường, là một profile với điểm cao riêng. Game Over tự lưu vào profile đang chọn. Bảng điểm giữ tối đa 10 bản ghi cho mỗi profile và độ khó; tab `ALL` hiển thị 10 điểm cao nhất toàn bộ. `data/player.txt`, điểm số và cài đặt đều ở máy cục bộ, không commit.
+    class VersusMatch {
+        <<abstract>>
+        +Start(difficulty)
+        +Update()
+        +TogglePause()
+        #ConfigureBoards()*
+        #UpdateRightBoard(dt)*
+    }
+    class AIMatch
+    class TwoPlayerMatch
+    VersusMatch <|-- AIMatch
+    VersusMatch <|-- TwoPlayerMatch
+    VersusMatch o-- Game : left board
+    VersusMatch *-- Game : right board
+    AIMatch *-- AIPlayer
+    TwoPlayerMatch *-- ControlScheme
 
-Nhạc mới: [Crazy / MatiasVME](https://opengameart.org/content/chiptune-loop-crazy) và [Overworld Theme / Louswan](https://opengameart.org/content/overworld-theme-0), đều công bố CC0 trên trang nguồn; file `.ogg` được đưa vào `Sounds/`. Tiếng click `.wav` tự tổng hợp trong dự án. Hai tệp âm thanh cũ `rotate.mp3` và `clear.mp3` vẫn dùng cho gameplay; nguồn cấp phép của chúng chưa được xác minh ở đây.
+    class UIManager
+    class AssetManager
+    class ScoreStore
+    UIManager o-- Game
+    UIManager *-- AIMatch
+    UIManager *-- TwoPlayerMatch
+    UIManager o-- AssetManager
+    UIManager o-- ScoreStore
+```
 
-Tiếng pop menu, sét Hard Drop và tiếng khối đáp là các asset CC0; xem tên file gốc, tác giả và link tại [Sounds/ASSET_SOURCES.md](Sounds/ASSET_SOURCES.md). Tiếng sét được cắt còn 0,55 giây để khớp hiệu ứng hình và tránh chồng âm khi thả nhiều khối.
+*(Sơ đồ rút gọn: chỉ vẽ 3 trong 7 lớp khối và các phương thức chính.)*
 
-Gameplay dùng bảng SRS xoay hai chiều và lock delay 0,5 giây, tối đa 15 lần reset khi khối đã chạm mặt đất. Điểm T-Spin, Combo và Back-to-Back hiện trong ván; điểm rơi giữ nguyên. Chớp sáng và rung lúc đáp đất lấy màu của khối vừa rơi, gồm cả Hard Drop và khóa tự nhiên. Cần playtest cảm giác và tần suất T-Spin ở cả ba độ khó trước khi merge.
+### 4.2. Vai trò từng lớp
+
+| Lớp | File | Trách nhiệm |
+|---|---|---|
+| `Position` | `src/position.*` | Tọa độ ô `(row, col)`. |
+| `Block` | `src/Block.*` | Lớp cơ sở của khối: `id`, các trạng thái xoay, vị trí; di chuyển, xoay, vẽ. |
+| `LBlock` … `ZBlock` | `src/Blocks.*` | 7 lớp con **kế thừa** `Block`, mỗi lớp khai báo hình dạng 4 trạng thái xoay và vị trí xuất hiện. |
+| `Grid` | `src/Grid.*` | Lưới `20 × 10`: quy tắc va chạm duy nhất `CanPlace()`, xóa và dồn hàng, chèn hàng rác. |
+| `RotationSystem` | `src/RotationSystem.*` | Bảng xoay **SRS** + wall kick, dùng **chung** cho người chơi và AI. |
+| `Game` | `src/Game.*` | Luật chơi của **một bàn**: 7-Bag, nhận phím, trọng lực, lock delay, Hold, tính điểm, hàng rác, hiệu ứng, âm thanh (RAII). `Game(false)` tạo bàn không mở âm thanh để hai bàn chạy cùng lúc. |
+| `ControlScheme` | `src/ControlScheme.*` | Bộ phím riêng cho từng bàn (một thao tác có thể gán nhiều phím). |
+| `Settings` | `src/Settings.*` | Phím và tùy chọn âm thanh/rung, lưu `data/settings.txt`. |
+| `TetrisAI` | `src/TetrisAI.*` | "Bộ não" của máy: Heuristic Search tìm vị trí đặt khối tốt nhất. |
+| `AIPlayer` | `src/AIPlayer.*` | "Đôi tay" của máy: thực hiện nước đi bằng đúng các thao tác người chơi có, theo nhịp từng độ khó. |
+| `VersusMatch` | `src/VersusMatch.*` | **Lớp cơ sở trừu tượng** cho trận hai bàn: trọng lực, trao đổi hàng rác, tạm dừng, thắng/thua. |
+| `AIMatch` | `src/AIMatch.*` | Kế thừa `VersusMatch`: bàn phải do `AIPlayer` điều khiển. |
+| `TwoPlayerMatch` | `src/TwoPlayerMatch.*` | Kế thừa `VersusMatch`: bàn phải do P2 điều khiển; hai bàn dùng chung level tốc độ. |
+| `ScoreStore` | `src/ScoreStore.*` | Đọc/ghi bảng điểm cao, lọc Top 10 theo độ khó. |
+| `PlayerProfile` | `src/PlayerProfile.*` | Chuẩn hóa và lưu tên người chơi. |
+| `AssetManager` | `src/AssetManager.*` | Nạp và vẽ sprite, font, ô khối, khung (RAII). |
+| `UIManager` | `src/UIManager.*` | Máy trạng thái các màn hình (menu, chơi, tạm dừng, cài đặt, đấu…), xử lý chuột/phím và vẽ giao diện. |
+| `UIConstants.h`, `colors.*` | | Kích thước, tốc độ, bảng màu dùng chung. |
+
+### 4.3. Nguyên lý OOP được áp dụng
+
+- **Đóng gói (Encapsulation):** dữ liệu nội bộ như trạng thái xoay, bộ đếm lock delay, hàng rác đang chờ đều `private`; lớp khác chỉ dùng qua phương thức công khai (ví dụ `AIPlayer` điều khiển `Game` chỉ bằng `RotateBlock()`, `MoveBlockLeft()`, `HardDrop()`…).
+- **Kế thừa (Inheritance):** 7 khối kế thừa `Block`; `AIMatch` và `TwoPlayerMatch` kế thừa `VersusMatch`.
+- **Đa hình (Polymorphism):** `VersusMatch` gọi các hàm ảo `ConfigureBoards()`, `UpdateRightBoard()`, `SpeedLevelOf()`; mỗi lớp con tự quyết định ai điều khiển bàn phải và tốc độ tính thế nào. `UIManager` dùng chung một màn hình đấu cho cả hai chế độ.
+- **Trừu tượng & tách trách nhiệm:** "não" (`TetrisAI`) tách khỏi "tay" (`AIPlayer`) và "trọng tài" (`VersusMatch`); luật va chạm và luật xoay mỗi thứ chỉ có một nơi (`Grid::CanPlace`, `RotationSystem`) nên người chơi và máy luôn theo cùng một luật.
+- **Quản lý tài nguyên theo RAII:** `AssetManager` và `Game` nạp tài nguyên trong constructor, giải phóng trong destructor.
+
+---
+
+## 5. Thuật toán AI (Heuristic Search)
+
+Mỗi khi có khối mới, `TetrisAI::FindBestMove()` làm các bước sau:
+
+1. **Liệt kê nước đi:** thử mọi trạng thái xoay (qua `RotationSystem`, có wall kick) rồi dịch khối sang trái/phải tới hết chỗ, mỗi vị trí kiểm tra bằng `Grid::CanPlace()`.
+2. **Mô phỏng:** với mỗi vị trí, sao chép lưới, thả khối xuống đáy, khóa và xóa hàng.
+3. **Chấm điểm** lưới kết quả bằng hàm đánh giá:
+
+   $$\text{Score} = -0.51 \cdot \text{AggregateHeight} + 0.76 \cdot \text{CompleteLines} - 0.36 \cdot \text{Holes} - 0.18 \cdot \text{Bumpiness}$$
+
+   - *AggregateHeight:* tổng chiều cao các cột.
+   - *CompleteLines:* số hàng xóa được.
+   - *Holes:* số ô trống bị che bởi ô phía trên.
+   - *Bumpiness:* tổng chênh lệch chiều cao giữa hai cột liền kề.
+   - Vị trí làm khối tràn khỏi đỉnh bị phạt rất nặng.
+4. **Theo độ khó:**
+   - *Easy:* cộng nhiễu ngẫu nhiên `±1.2` vào điểm, nên đôi khi chọn sai.
+   - *Medium:* chọn vị trí có điểm cao nhất (greedy).
+   - *Hard:* với mỗi vị trí của khối hiện tại, thử tiếp mọi vị trí của **khối Next** và lấy điểm tốt nhất của cả hai bước (2-ply lookahead).
+5. **Thực thi:** `TetrisAI` trả về **vị trí đích** (trạng thái xoay + cột), không phải chuỗi phím. `AIPlayer` xoay và dịch khối từng bước theo nhịp của độ khó, mỗi bước kiểm tra lại vị trí thật; nếu bị trọng lực hoặc wall kick làm lệch thì tự tính lại (tối đa 2 lần) rồi thả khối.
+
+Trong kiểm thử tự động (500 khối mỗi ván), mức Hard không thua ván nào và xóa trung bình gần 200 hàng mỗi ván.
+
+---
+
+## 6. Kỹ thuật nổi bật trong mã nguồn
+
+- **Vòng lặp game 60 FPS tách nhịp rơi:** vẽ và nhận phím mỗi khung hình; trọng lực chạy theo bộ đếm thời gian riêng của từng bàn.
+- **7-Bag với `std::mt19937`:** rút ngẫu nhiên từng khối khỏi túi 7 khối, hết túi mới nạp lại.
+- **Một quy tắc va chạm duy nhất (`Grid::CanPlace`):** cho phép khối nhô lên trên đỉnh lúc mới sinh, dùng chung cho người chơi, Ghost Piece, Hard Drop và AI.
+- **Xóa và dồn hàng trong một lượt quét `O(R × C)`:** `Grid::ClearFullRows()` duyệt từ đáy lên, vừa xóa vừa dồn hàng.
+- **Cắt vùng vẽ (`BeginScissorMode`)** để khối nhô trên đỉnh không vẽ đè ra ngoài khung bàn.
+- **Cửa sổ đổi kích thước theo màn hình:** `600 × 680` cho menu và chơi đơn, `920 × 680` cho hai bàn.
+
+---
+
+## 7. Cấu trúc thư mục
+
+```text
+Game_Tetris/
+├── Assets/sprites/          # Sprite giao diện pixel: nút, khung, icon, ô khối, tiêu đề
+├── Effects/                 # Sprite tia sét Hard Drop
+├── Font/                    # PressStart2P-Regular.ttf (chính), monogram.ttf (dự phòng)
+├── Sounds/                  # Nhạc nền, SFX và ASSET_SOURCES.md (nguồn & giấy phép)
+├── data/                    # Dữ liệu người chơi trên máy (tự tạo, không commit)
+├── doc/
+│   ├── Feature.md                       # Đặc tả tính năng & đối chiếu mã nguồn
+│   └── Steps_to_development_Tetris.md   # Các bước phát triển & sơ đồ lớp ban đầu
+├── scripts/
+│   ├── build-windows.ps1                # Build trên Windows (MSYS2)
+│   ├── package-windows.ps1              # Đóng gói bản chơi portable cho Windows
+│   ├── slice_assets.py                  # Cắt sprite từ asset sheet
+│   └── generate-tutorial-sounds.py      # Tạo các tiếng pixel tutorial_*.wav
+├── src/
+│   ├── main.cpp                         # Điểm vào: tạo cửa sổ, vòng lặp game
+│   ├── UIManager.* / UIConstants.h      # Màn hình, menu, HUD, hằng số giao diện
+│   ├── AssetManager.*                   # Nạp & vẽ sprite, font
+│   ├── Game.*                           # Luật chơi của một bàn
+│   ├── Grid.* / Block.* / Blocks.*      # Lưới, khối cơ sở, 7 khối con
+│   ├── RotationSystem.*                 # Xoay SRS + wall kick
+│   ├── ControlScheme.* / Settings.*     # Bộ phím, cài đặt
+│   ├── TetrisAI.* / AIPlayer.*          # AI: tìm nước đi & thực thi
+│   ├── VersusMatch.* / AIMatch.* / TwoPlayerMatch.*   # Trận đấu hai bàn
+│   ├── ScoreStore.* / PlayerProfile.*   # Bảng điểm, tên người chơi
+│   └── colors.* / position.*            # Bảng màu, tọa độ ô
+├── .vscode/                 # Cấu hình build/debug cho VS Code
+├── Makefile
+├── LICENSE
+└── README.md
+```
+
+---
+
+## 8. Dữ liệu lưu trên máy
+
+Thư mục `data/` được tạo tự động khi chơi và đã nằm trong `.gitignore`:
+
+| File | Nội dung |
+|---|---|
+| `data/player.txt` | Tên người chơi đang chọn. |
+| `data/highscores.txt` | Bảng điểm: mỗi dòng gồm điểm, số hàng, độ khó, thời điểm, tên. Giữ tối đa 10 ván cho mỗi người chơi ở mỗi độ khó. |
+| `data/settings.txt` | Phím đã gán, bật/tắt nhạc/SFX/rung, bản nhạc, âm lượng. |
+
+Xóa file tương ứng để đặt lại về mặc định.
+
+---
+
+## 9. Xử lý sự cố thường gặp
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Không có hình, chữ hoặc âm thanh | Chạy game từ thư mục gốc `Game_Tetris/` (ví dụ `./build/tetris`), không chạy từ bên trong `build/`. |
+| `raylib.h: No such file or directory` | Chưa cài Raylib hoặc cài ở đường dẫn khác; xem mục [2](#2-cài-đặt--chạy-game). |
+| Phím chữ không ăn khi đang bật UniKey/EVKey | Tắt bộ gõ tiếng Việt khi chơi, hoặc gán phím mũi tên / Shift / `F5`–`F12` trong Settings. |
+| Chế độ 2 người: bấm nhiều phím cùng lúc bị mất phím | Giới hạn phần cứng của một số bàn phím laptop (không nhận đủ phím cùng lúc); thử bàn phím rời. |
+| Hơi giật một chút mỗi khi máy (Hard) đặt khối | Bản debug chưa tối ưu; build bằng `make release` để chạy mượt. |
+| Muốn đặt lại phím / điểm | Dùng **RESET KEYS** trong Settings, hoặc xóa file trong `data/`. |
+
+---
+
+## 10. Tài liệu liên quan, nguồn tài nguyên & Giấy phép
+
+- **[doc/Feature.md](doc/Feature.md):** đặc tả tính năng Core & Extended, đối chiếu với mã nguồn và lộ trình.
+- **[doc/Steps_to_development_Tetris.md](doc/Steps_to_development_Tetris.md):** các bước xây dựng game và sơ đồ lớp giai đoạn đầu.
+- **Âm thanh:** nhạc nền [Crazy – MatiasVME](https://opengameart.org/content/chiptune-loop-crazy) và [Overworld Theme – Louswan](https://opengameart.org/content/overworld-theme-0) (CC0); các SFX CC0 khác ghi rõ tác giả và link trong [Sounds/ASSET_SOURCES.md](Sounds/ASSET_SOURCES.md). Tiếng click và các tiếng `tutorial_*.wav` do dự án tự tổng hợp. Nguồn gốc giấy phép của `rotate.mp3` và `clear.mp3` chưa được xác minh.
+- **Font:** Press Start 2P (SIL Open Font License), monogram.
+- **Tham khảo luật chơi:** [TetrisWiki – SRS](https://tetris.wiki/SRS), [TetrisWiki – Tetris Guideline](https://tetris.wiki/Tetris_Guideline). Đây là cài đặt riêng của đồ án, không tự nhận tuân thủ toàn bộ Guideline.
+- **Giấy phép mã nguồn:** **MIT** — xem [LICENSE](LICENSE).
