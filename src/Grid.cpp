@@ -1,4 +1,5 @@
 #include "Grid.h"
+#include <algorithm>
 #include "AssetManager.h"
 #include "colors.h"
 
@@ -42,6 +43,37 @@ bool Grid::IsCellEmpty(int row, int col) const {
     if (row < 0) return true;
     if (row >= numRows || col < 0 || col >= numColumns) return false;
     return grid[row][col] == 0;
+}
+
+bool Grid::CanPlace(const Block& block) const {
+    for (const Position& item : block.GetCellPosition()) {
+        if (item.col < 0 || item.col >= numColumns || item.row >= numRows) return false;
+        if (!IsCellEmpty(item.row, item.col)) return false;
+    }
+    return true;
+}
+
+bool Grid::AddGarbageRows(int count, int holeCol) {
+    if (count <= 0) return true;
+    count = std::min(count, numRows);
+
+    bool overflow = false;
+    for (int row = 0; row < count; ++row) {
+        for (int col = 0; col < numColumns; ++col) {
+            if (grid[row][col] != 0) overflow = true;
+        }
+    }
+    for (int row = 0; row < numRows - count; ++row) {
+        for (int col = 0; col < numColumns; ++col) {
+            grid[row][col] = grid[row + count][col];
+        }
+    }
+    for (int row = numRows - count; row < numRows; ++row) {
+        for (int col = 0; col < numColumns; ++col) {
+            grid[row][col] = (col == holeCol) ? 0 : UI::GARBAGE_CELL_ID;
+        }
+    }
+    return !overflow;
 }
 
 int Grid::ClearFullRows(std::vector<int>* clearedRows) {

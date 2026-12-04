@@ -108,6 +108,18 @@ void AssetManager::DrawEmptyCell(float x, float y, float size) const {
 }
 
 void AssetManager::DrawBlockTile(int blockId, float x, float y, float size, Color tint) const {
+    if (blockId == UI::GARBAGE_CELL_ID) {
+        // Garbage row tile: flat slate block with a simple pixel bevel
+        float px = std::floor(x);
+        float py = std::floor(y);
+        float s = size - 1.0f;
+        DrawRectangleRec({px, py, s, s}, garbageGray);
+        DrawRectangleRec({px, py, s, 3.0f}, {124, 132, 156, 255});
+        DrawRectangleRec({px, py, 3.0f, s}, {124, 132, 156, 255});
+        DrawRectangleRec({px, py + s - 3.0f, s, 3.0f}, {46, 50, 66, 255});
+        DrawRectangleRec({px + s - 3.0f, py, 3.0f, s}, {46, 50, 66, 255});
+        return;
+    }
     if (blockId <= 0 || blockId > 7) {
         DrawEmptyCell(x, y, size);
         return;

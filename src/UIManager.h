@@ -1,10 +1,12 @@
 #pragma once
 #include <array>
+#include <memory>
 #include <string>
 #include <raylib.h>
 #include "AssetManager.h"
 #include "Game.h"
 #include "ScoreStore.h"
+#include "VersusMatch.h"
 
 enum class ScreenState {
     MainMenu,
@@ -56,6 +58,7 @@ private:
     void UpdateGuide(Vector2 mouse, bool clicked);
     void UpdateVersusPreview(Vector2 mouse, bool clicked);
     void UpdateHighScores(Vector2 mouse, bool clicked);
+    void UpdateVersusMatch(Vector2 mouse, bool clicked);
 
     // Draw handlers
     void DrawPortraitBackdrop(bool drawCenterShowcase) const;
@@ -68,9 +71,17 @@ private:
     void DrawGuideScreen() const;
     void DrawVersusPreview(bool isAiMode) const;
     void DrawHighScoresScreen() const;
+    void DrawVersusMatch() const;
+    void DrawVersusPlayerHud() const;
+    void DrawVersusCpuHud() const;
+    void DrawVersusPauseOverlay() const;
+    void DrawVersusResultOverlay() const;
+    void DrawPanelButton(Rectangle bounds, const char* label, bool focused, bool pressed) const;
 
     // Helpers
     void StartSoloGame(Difficulty diff);
+    void StartVersusMatch(Difficulty diff);
+    void LeaveVersusToMenu();
     void OpenSettingsFrom(ScreenState origin);
     bool EventTriggered(double interval);
 
@@ -86,6 +97,7 @@ private:
     Game& game;
     AssetManager& assets;
     ScoreStore& scores;
+    std::unique_ptr<VersusMatch> versus;   // Chế độ PLAY VS AI (bàn người + bàn máy)
 
     ScreenState state = ScreenState::MainMenu;
     ScreenState settingsOrigin = ScreenState::MainMenu;
@@ -98,6 +110,8 @@ private:
     int diffFocus = 0;         // 0=Easy, 1=Medium, 2=Hard, 3=Back
     int pauseFocus = 0;        // 0=Start(Resume), 1=Retry, 2=Settings, 3=Menu
     int gameOverFocus = 0;     // 0=Retry, 1=Menu
+    int versusFocus = 0;       // Pause: 0=Resume, 1=Restart, 2=Menu | Result: 0=Rematch, 1=Menu
+    bool difficultyForVersus = false;  // Màn chọn độ khó đang mở cho PLAY VS AI
 
     int settingsTab = 0;       // 0=Audio, 1=Keys
     int settingsRow = 0;

@@ -71,6 +71,23 @@ constexpr Rectangle OVER_MODAL_RECT = {108.0f, 128.0f, 384.0f, 424.0f};
 constexpr Rectangle OVER_BTN_RETRY  = {152.0f, 418.0f, 136.0f, 82.0f};
 constexpr Rectangle OVER_BTN_MENU   = {312.0f, 432.0f, 136.0f, 56.0f};
 
+// ============================================================================
+// PLAY VS AI 920 x 680 GEOMETRY (P1 HUD | P1 board | CPU board | CPU HUD)
+// ============================================================================
+constexpr Rectangle VS_P1_HOLD  = {14.0f,  40.0f,  112.0f, 126.0f};
+constexpr Rectangle VS_P1_NEXT  = {14.0f,  180.0f, 112.0f, 134.0f};
+constexpr Rectangle VS_P1_INFO  = {14.0f,  328.0f, 112.0f, 212.0f};
+constexpr Rectangle VS_P1_TAG   = {14.0f,  554.0f, 112.0f, 96.0f};
+constexpr Rectangle VS_CPU_NEXT = {794.0f, 40.0f,  112.0f, 134.0f};
+constexpr Rectangle VS_CPU_INFO = {794.0f, 188.0f, 112.0f, 212.0f};
+constexpr Rectangle VS_CPU_TAG  = {794.0f, 414.0f, 112.0f, 126.0f};
+constexpr Rectangle VS_HINT     = {794.0f, 554.0f, 112.0f, 96.0f};
+
+constexpr Rectangle VS_MODAL      = {280.0f, 160.0f, 360.0f, 352.0f};
+constexpr Rectangle VS_BTN_TOP    = {322.0f, 330.0f, 276.0f, 46.0f};
+constexpr Rectangle VS_BTN_MIDDLE = {322.0f, 388.0f, 276.0f, 46.0f};
+constexpr Rectangle VS_BTN_BOTTOM = {322.0f, 446.0f, 276.0f, 46.0f};
+
 }  // namespace
 
 UIManager::UIManager(Game& gameRef, AssetManager& assetsRef, ScoreStore& scoresRef)
@@ -80,6 +97,7 @@ UIManager::UIManager(Game& gameRef, AssetManager& assetsRef, ScoreStore& scoresR
     game.SetMusicTrack(loaded.track);
     game.SetBoardPosition(UI::BOARD_X, UI::BOARD_Y);
     PauseMusicStream(game.music);
+    versus = std::make_unique<VersusMatch>(game);
 
     profileName = PlayerProfile::Load();
     if (profileName.empty()) {
@@ -212,6 +230,24 @@ void UIManager::StartSoloGame(Difficulty diff) {
     SyncWindowLayout();
 }
 
+void UIManager::StartVersusMatch(Difficulty diff) {
+    versus->Start(diff);
+    if (game.settings.music) {
+        ResumeMusicStream(game.music);
+    } else {
+        PauseMusicStream(game.music);
+    }
+    versusFocus = 0;
+    state = ScreenState::PlayVsAI;
+    SyncWindowLayout();
+}
+
+void UIManager::LeaveVersusToMenu() {
+    PauseMusicStream(game.music);
+    game.OpenMenu();
+    state = ScreenState::MainMenu;
+}
+
 void UIManager::OpenSettingsFrom(ScreenState origin) {
     settingsOrigin = origin;
     capturingKeyIndex = -1;
@@ -268,8 +304,10 @@ void UIManager::Update() {
             UpdateGuide(mouse, clicked);
             break;
         case ScreenState::TwoPlayers:
-        case ScreenState::PlayVsAI:
             UpdateVersusPreview(mouse, clicked);
+            break;
+        case ScreenState::PlayVsAI:
+            UpdateVersusMatch(mouse, clicked);
             break;
         case ScreenState::HighScores:
             UpdateHighScores(mouse, clicked);
@@ -344,7 +382,9 @@ void UIManager::UpdateMainMenu(Vector2 mouse, bool clicked, bool /*mouseDown*/) 
         triggered = menuFocus;
     }
 
-    if (triggered == 0) {
+    if (triggered == 0 || triggered == 2) {
+        // 1P và VS AI dùng chung màn chọn độ khó
+        difficultyForVersus = (triggered == 2);
         diffFocus = static_cast<int>(game.GetDifficulty());
         game.OpenMenu();
         state = ScreenState::SoloDifficulty;
@@ -352,10 +392,6 @@ void UIManager::UpdateMainMenu(Vector2 mouse, bool clicked, bool /*mouseDown*/) 
     } else if (triggered == 1) {
         game.OpenMenu();
         state = ScreenState::TwoPlayers;
-        return;
-    } else if (triggered == 2) {
-        game.OpenMenu();
-        state = ScreenState::PlayVsAI;
         return;
     } else if (triggered == 3) {
         OpenSettingsFrom(ScreenState::MainMenu);
@@ -414,7 +450,11 @@ void UIManager::UpdateSoloDifficulty(Vector2 mouse, bool clicked) {
 
     if (triggered >= 0 && triggered <= 2) {
         game.Click();
-        StartSoloGame(static_cast<Difficulty>(triggered));
+        if (difficultyForVersus) {
+            StartVersusMatch(static_cast<Difficulty>(triggered));
+        } else {
+            StartSoloGame(static_cast<Difficulty>(triggered));
+        }
     } else if (triggered == 3) {
         game.OpenMenu();
         state = ScreenState::MainMenu;
@@ -835,7 +875,7 @@ void UIManager::Draw() {
             DrawVersusPreview(false);
             break;
         case ScreenState::PlayVsAI:
-            DrawVersusPreview(true);
+            DrawVersusMatch();
             break;
         case ScreenState::HighScores:
             ClearBackground(UI::BG_DEEP);
@@ -979,8 +1019,9 @@ void UIManager::DrawSoloDifficulty() const {
                      UI::FONT_BODY, UI::CREAM_TITLE);
     assets.DrawSprite(SpriteId::IconStarGold, {428.0f, 134.0f, 24.0f, 24.0f});
 
-    DrawTextCentered("SINGLE PLAYER GRAVITY SPEED",
-                     {70.0f, 166.0f, 460.0f, 18.0f}, UI::FONT_TINY, UI::TEXT_MUTED);
+    DrawTextCentered(difficultyForVersus ? "PLAY VS AI  -  CPU STRENGTH & SPEED" : "SINGLE PLAYER GRAVITY SPEED",
+                     {70.0f, 166.0f, 460.0f, 18.0f}, UI::FONT_TINY,
+                     difficultyForVersus ? UI::ACCENT_CYAN : UI::TEXT_MUTED);
 
     const SpriteId btnIds[3] = {SpriteId::BtnEasy, SpriteId::BtnMedium, SpriteId::BtnHard};
     const Difficulty diffs[3] = {Difficulty::Easy, Difficulty::Normal, Difficulty::Hard};
@@ -992,7 +1033,12 @@ void UIManager::DrawSoloDifficulty() const {
         assets.DrawSpriteButton(btnIds[i], r, focused, pressed);
 
         // Speed caption underneath each difficulty button
-        DrawTextCentered(DifficultySpeedDesc(diffs[i]),
+        static const char* versusDesc[3] = {
+            "CPU: NOISY HEURISTIC, SLOW HANDS",
+            "CPU: GREEDY HEURISTIC",
+            "CPU: 2-PIECE LOOKAHEAD, FAST"
+        };
+        DrawTextCentered(difficultyForVersus ? versusDesc[i] : DifficultySpeedDesc(diffs[i]),
                          {70.0f, r.y + r.height + 6.0f, 460.0f, 18.0f},
                          UI::FONT_SMALL, focused ? DifficultyColor(diffs[i]) : UI::TEXT_MUTED);
     }
@@ -1360,3 +1406,288 @@ void UIManager::DrawHighScoresScreen() const {
     DrawModalBackButton(PORTRAIT_BACK_BTN, hoverBack, hoverBack && mouseDown, "BACK [ESC]");
 }
 
+
+// ============================================================================
+// PLAY VS AI (Người chơi vs Máy - Heuristic Search)
+// ============================================================================
+
+void UIManager::UpdateVersusMatch(Vector2 mouse, bool clicked) {
+    bool pauseKey = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_F1) ||
+                    IsKeyPressed(game.settings.keys[static_cast<int>(Action::Pause)]);
+
+    // --- Màn kết quả: REMATCH / MENU ---
+    if (versus->IsOver()) {
+        if (IsKeyPressed(KEY_ESCAPE)) {
+            LeaveVersusToMenu();
+            return;
+        }
+        if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) {
+            versusFocus = 1 - versusFocus;
+            game.Click();
+        }
+        int triggered = -1;
+        if (CheckCollisionPointRec(mouse, VS_BTN_MIDDLE)) {
+            versusFocus = 0;
+            if (clicked) triggered = 0;
+        } else if (CheckCollisionPointRec(mouse, VS_BTN_BOTTOM)) {
+            versusFocus = 1;
+            if (clicked) triggered = 1;
+        }
+        if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE)) triggered = versusFocus;
+
+        if (triggered == 0) {
+            game.Click();
+            StartVersusMatch(versus->GetDifficulty());
+        } else if (triggered == 1) {
+            LeaveVersusToMenu();
+        }
+        return;
+    }
+
+    // --- Tạm dừng: RESUME / RESTART / MENU ---
+    if (versus->IsPaused()) {
+        if (pauseKey) {
+            versus->TogglePause();
+            return;
+        }
+        if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) {
+            versusFocus = (versusFocus + 1) % 3;
+            game.Click();
+        }
+        if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) {
+            versusFocus = (versusFocus + 2) % 3;
+            game.Click();
+        }
+        const Rectangle buttons[3] = {VS_BTN_TOP, VS_BTN_MIDDLE, VS_BTN_BOTTOM};
+        int triggered = -1;
+        for (int i = 0; i < 3; ++i) {
+            if (CheckCollisionPointRec(mouse, buttons[i])) {
+                versusFocus = i;
+                if (clicked) triggered = i;
+            }
+        }
+        if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE)) triggered = versusFocus;
+
+        if (triggered == 0) {
+            game.Click();
+            versus->TogglePause();
+        } else if (triggered == 1) {
+            game.Click();
+            StartVersusMatch(versus->GetDifficulty());
+        } else if (triggered == 2) {
+            LeaveVersusToMenu();
+        }
+        return;
+    }
+
+    // --- Đang đấu ---
+    if (IsKeyPressed(KEY_F4)) {
+        game.CycleLightningColorMode();
+        game.Click();
+    }
+    if (pauseKey) {
+        versus->TogglePause();
+        versusFocus = 0;
+        game.OpenMenu();
+        return;
+    }
+    if (IsKeyPressed(KEY_F2)) {
+        LeaveVersusToMenu();
+        return;
+    }
+
+    versus->Update();
+
+    if (versus->IsOver()) {
+        PauseMusicStream(game.music);
+        game.OpenMenu();
+        versusFocus = 0;
+    }
+}
+
+void UIManager::DrawPanelButton(Rectangle bounds, const char* label, bool focused, bool pressed) const {
+    Rectangle r = bounds;
+    if (pressed) r.y += 2.0f;
+    assets.DrawModalPanel(r);
+    DrawTextCentered(label, r, UI::FONT_BODY, focused ? UI::ACCENT_GOLD : UI::CREAM_TITLE);
+}
+
+void UIManager::DrawVersusMatch() const {
+    ClearBackground(UI::BG_DEEP);
+    Game& cpu = versus->CpuGame();
+
+    // Bàn người chơi (có rung hình theo Settings)
+    Vector2 shake = (game.settings.shake && !versus->IsPaused() && !versus->IsOver())
+        ? game.GetShakeOffset()
+        : Vector2{0.0f, 0.0f};
+    Camera2D cam = {shake, {0.0f, 0.0f}, 0.0f, 1.0f};
+    BeginMode2D(cam);
+    game.Draw(&assets);
+    EndMode2D();
+
+    // Bàn của máy
+    cpu.Draw(&assets);
+
+    DrawVersusPlayerHud();
+    DrawVersusCpuHud();
+
+    if (versus->IsOver()) {
+        DrawVersusResultOverlay();
+    } else if (versus->IsPaused()) {
+        DrawVersusPauseOverlay();
+    }
+}
+
+void UIManager::DrawVersusPlayerHud() const {
+    // HOLD
+    assets.DrawSprite(SpriteId::FrameHold, VS_P1_HOLD);
+    Rectangle holdWell = {VS_P1_HOLD.x + 14.0f, VS_P1_HOLD.y + 32.0f,
+                          VS_P1_HOLD.width - 28.0f, VS_P1_HOLD.height - 44.0f};
+    if (game.HasHeldBlock()) {
+        Color tint = game.CanHoldBlock() ? WHITE : Fade(WHITE, 0.45f);
+        game.GetHeldBlock().DrawCentered(holdWell, &assets, 18.0f, tint);
+    } else {
+        DrawTextCentered("[" + Settings::KeyName(game.settings.keys[static_cast<int>(Action::Hold)]) + "]",
+                         holdWell, UI::FONT_SMALL, UI::TEXT_DIM);
+    }
+
+    // NEXT
+    assets.DrawSprite(SpriteId::FrameNext, VS_P1_NEXT);
+    Rectangle nextWell = {VS_P1_NEXT.x + 14.0f, VS_P1_NEXT.y + 36.0f,
+                          VS_P1_NEXT.width - 28.0f, VS_P1_NEXT.height - 48.0f};
+    game.GetNextBlock().DrawCentered(nextWell, &assets, 18.0f);
+
+    // SCORE / LINES / SENT / INCOMING
+    const Rectangle& info = VS_P1_INFO;
+    assets.DrawModalPanel(info);
+    DrawTextLeft("SCORE", info.x + 14.0f, info.y + 18.0f, UI::FONT_TINY, UI::TEXT_MUTED);
+    DrawTextLeft(std::to_string(game.score), info.x + 14.0f, info.y + 34.0f, UI::FONT_BODY, UI::CREAM_TITLE);
+    DrawTextLeft("LINES", info.x + 14.0f, info.y + 66.0f, UI::FONT_TINY, UI::TEXT_MUTED);
+    DrawTextLeft(std::to_string(game.GetLinesCleared()), info.x + 14.0f, info.y + 82.0f, UI::FONT_BODY, UI::TEXT_PRIMARY);
+    DrawTextLeft("SENT", info.x + 14.0f, info.y + 114.0f, UI::FONT_TINY, UI::TEXT_MUTED);
+    DrawTextLeft(std::to_string(versus->GarbageSentByPlayer()), info.x + 14.0f, info.y + 130.0f, UI::FONT_BODY, UI::ACCENT_GREEN);
+    int incoming = game.GetPendingGarbage();
+    DrawTextLeft("INCOMING", info.x + 14.0f, info.y + 162.0f, UI::FONT_TINY, UI::TEXT_MUTED);
+    DrawTextLeft(std::to_string(incoming), info.x + 14.0f, info.y + 178.0f, UI::FONT_BODY,
+                 incoming > 0 ? UI::ACCENT_RED : UI::TEXT_DIM);
+
+    // Thẻ tên người chơi
+    assets.DrawModalPanel(VS_P1_TAG);
+    assets.DrawSprite(SpriteId::IconPerson, {VS_P1_TAG.x + 44.0f, VS_P1_TAG.y + 12.0f, 24.0f, 28.0f});
+    DrawTextCentered(profileName, {VS_P1_TAG.x + 4.0f, VS_P1_TAG.y + 46.0f, VS_P1_TAG.width - 8.0f, 18.0f},
+                     UI::FONT_SMALL, UI::CREAM_TITLE);
+    DrawTextCentered("YOU", {VS_P1_TAG.x, VS_P1_TAG.y + 68.0f, VS_P1_TAG.width, 16.0f},
+                     UI::FONT_TINY, UI::ACCENT_CYAN);
+}
+
+void UIManager::DrawVersusCpuHud() const {
+    Game& cpu = versus->CpuGame();
+
+    // NEXT của máy
+    assets.DrawSprite(SpriteId::FrameNext, VS_CPU_NEXT);
+    Rectangle nextWell = {VS_CPU_NEXT.x + 14.0f, VS_CPU_NEXT.y + 36.0f,
+                          VS_CPU_NEXT.width - 28.0f, VS_CPU_NEXT.height - 48.0f};
+    cpu.GetNextBlock().DrawCentered(nextWell, &assets, 18.0f);
+
+    const Rectangle& info = VS_CPU_INFO;
+    assets.DrawModalPanel(info);
+    DrawTextLeft("SCORE", info.x + 14.0f, info.y + 18.0f, UI::FONT_TINY, UI::TEXT_MUTED);
+    DrawTextLeft(std::to_string(cpu.score), info.x + 14.0f, info.y + 34.0f, UI::FONT_BODY, UI::CREAM_TITLE);
+    DrawTextLeft("LINES", info.x + 14.0f, info.y + 66.0f, UI::FONT_TINY, UI::TEXT_MUTED);
+    DrawTextLeft(std::to_string(cpu.GetLinesCleared()), info.x + 14.0f, info.y + 82.0f, UI::FONT_BODY, UI::TEXT_PRIMARY);
+    DrawTextLeft("SENT", info.x + 14.0f, info.y + 114.0f, UI::FONT_TINY, UI::TEXT_MUTED);
+    DrawTextLeft(std::to_string(versus->GarbageSentByCpu()), info.x + 14.0f, info.y + 130.0f, UI::FONT_BODY, UI::ACCENT_GREEN);
+    int incoming = cpu.GetPendingGarbage();
+    DrawTextLeft("INCOMING", info.x + 14.0f, info.y + 162.0f, UI::FONT_TINY, UI::TEXT_MUTED);
+    DrawTextLeft(std::to_string(incoming), info.x + 14.0f, info.y + 178.0f, UI::FONT_BODY,
+                 incoming > 0 ? UI::ACCENT_RED : UI::TEXT_DIM);
+
+    // Thẻ máy: icon robot, độ khó, trạng thái suy nghĩ
+    Difficulty diff = versus->GetDifficulty();
+    assets.DrawModalPanel(VS_CPU_TAG);
+    assets.DrawSprite(SpriteId::IconRobot, {VS_CPU_TAG.x + 42.0f, VS_CPU_TAG.y + 12.0f, 28.0f, 28.0f});
+    DrawTextCentered("CPU", {VS_CPU_TAG.x, VS_CPU_TAG.y + 46.0f, VS_CPU_TAG.width, 18.0f},
+                     UI::FONT_SMALL, UI::CREAM_TITLE);
+    DrawTextCentered(DifficultyLabel(diff), {VS_CPU_TAG.x, VS_CPU_TAG.y + 68.0f, VS_CPU_TAG.width, 16.0f},
+                     UI::FONT_TINY, DifficultyColor(diff));
+    bool thinking = versus->Bot().IsThinking() && !versus->IsPaused() && !versus->IsOver();
+    if (thinking && static_cast<int>(GetTime() * 4.0) % 2 == 0) {
+        DrawTextCentered("THINKING", {VS_CPU_TAG.x, VS_CPU_TAG.y + 94.0f, VS_CPU_TAG.width, 16.0f},
+                         UI::FONT_TINY, UI::ACCENT_CYAN);
+    }
+
+    // Gợi ý phím
+    assets.DrawModalPanel(VS_HINT);
+    DrawTextCentered("ESC / " + Settings::KeyName(game.settings.keys[static_cast<int>(Action::Pause)]),
+                     {VS_HINT.x, VS_HINT.y + 24.0f, VS_HINT.width, 16.0f}, UI::FONT_TINY, UI::ACCENT_GOLD);
+    DrawTextCentered("PAUSE", {VS_HINT.x, VS_HINT.y + 48.0f, VS_HINT.width, 16.0f},
+                     UI::FONT_TINY, UI::TEXT_MUTED);
+}
+
+void UIManager::DrawVersusPauseOverlay() const {
+    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), UI::OVERLAY_BACKDROP);
+    Vector2 mouse = GetMousePosition();
+    bool mouseDown = IsMouseButtonDown(MOUSE_LEFT_BUTTON);
+
+    assets.DrawModalPanel(VS_MODAL);
+    assets.DrawSprite(SpriteId::TitlePause,
+                      {VS_MODAL.x + (VS_MODAL.width - 130.0f) * 0.5f, VS_MODAL.y + 30.0f, 130.0f, 30.0f});
+
+    std::string tally = "YOU " + std::to_string(game.score) + "  |  CPU " + std::to_string(versus->CpuGame().score);
+    DrawTextCentered(tally, {VS_MODAL.x + 16.0f, VS_MODAL.y + 90.0f, VS_MODAL.width - 32.0f, 20.0f},
+                     UI::FONT_SMALL, UI::CREAM_TITLE);
+    DrawTextCentered(std::string("CPU LEVEL: ") + DifficultyLabel(versus->GetDifficulty()),
+                     {VS_MODAL.x + 16.0f, VS_MODAL.y + 120.0f, VS_MODAL.width - 32.0f, 18.0f},
+                     UI::FONT_TINY, DifficultyColor(versus->GetDifficulty()));
+
+    auto pressed = [&](int idx, Rectangle r) {
+        return versusFocus == idx && ((mouseDown && CheckCollisionPointRec(mouse, r)) || IsKeyDown(KEY_ENTER));
+    };
+    DrawPanelButton(VS_BTN_TOP, "RESUME", versusFocus == 0, pressed(0, VS_BTN_TOP));
+    DrawPanelButton(VS_BTN_MIDDLE, "RESTART", versusFocus == 1, pressed(1, VS_BTN_MIDDLE));
+    DrawModalBackButton(VS_BTN_BOTTOM, versusFocus == 2, pressed(2, VS_BTN_BOTTOM), "MAIN MENU");
+}
+
+void UIManager::DrawVersusResultOverlay() const {
+    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), UI::OVERLAY_BACKDROP);
+    Vector2 mouse = GetMousePosition();
+    bool mouseDown = IsMouseButtonDown(MOUSE_LEFT_BUTTON);
+    Game& cpu = versus->CpuGame();
+
+    assets.DrawModalPanel(VS_MODAL);
+
+    const char* title = "DRAW";
+    Color titleColor = UI::CREAM_TITLE;
+    if (versus->GetResult() == MatchResult::PlayerWins) {
+        title = "YOU WIN!";
+        titleColor = UI::ACCENT_GOLD;
+    } else if (versus->GetResult() == MatchResult::CpuWins) {
+        title = "CPU WINS";
+        titleColor = UI::ACCENT_RED;
+    }
+    DrawTextCentered(title, {VS_MODAL.x, VS_MODAL.y + 30.0f, VS_MODAL.width, 36.0f}, UI::FONT_TITLE, titleColor);
+
+    int seconds = static_cast<int>(versus->GetElapsedSeconds());
+    char timeText[32];
+    std::snprintf(timeText, sizeof(timeText), "TIME %d:%02d", seconds / 60, seconds % 60);
+    DrawTextCentered(timeText, {VS_MODAL.x, VS_MODAL.y + 80.0f, VS_MODAL.width, 18.0f},
+                     UI::FONT_TINY, UI::TEXT_MUTED);
+
+    float col1 = VS_MODAL.x + 40.0f;
+    float col2 = VS_MODAL.x + 210.0f;
+    float rowY = VS_MODAL.y + 112.0f;
+    DrawTextLeft("YOU", col1, rowY, UI::FONT_SMALL, UI::ACCENT_CYAN);
+    DrawTextLeft("CPU", col2, rowY, UI::FONT_SMALL, UI::ACCENT_RED);
+    DrawTextLeft("SCORE " + std::to_string(game.score), col1, rowY + 24.0f, UI::FONT_TINY, UI::CREAM_TITLE);
+    DrawTextLeft("SCORE " + std::to_string(cpu.score), col2, rowY + 24.0f, UI::FONT_TINY, UI::CREAM_TITLE);
+    DrawTextLeft("LINES " + std::to_string(game.GetLinesCleared()), col1, rowY + 44.0f, UI::FONT_TINY, UI::TEXT_PRIMARY);
+    DrawTextLeft("LINES " + std::to_string(cpu.GetLinesCleared()), col2, rowY + 44.0f, UI::FONT_TINY, UI::TEXT_PRIMARY);
+    DrawTextLeft("SENT  " + std::to_string(versus->GarbageSentByPlayer()), col1, rowY + 64.0f, UI::FONT_TINY, UI::ACCENT_GREEN);
+    DrawTextLeft("SENT  " + std::to_string(versus->GarbageSentByCpu()), col2, rowY + 64.0f, UI::FONT_TINY, UI::ACCENT_GREEN);
+
+    auto pressed = [&](int idx, Rectangle r) {
+        return versusFocus == idx && ((mouseDown && CheckCollisionPointRec(mouse, r)) || IsKeyDown(KEY_ENTER));
+    };
+    DrawPanelButton(VS_BTN_MIDDLE, "REMATCH", versusFocus == 0, pressed(0, VS_BTN_MIDDLE));
+    DrawModalBackButton(VS_BTN_BOTTOM, versusFocus == 1, pressed(1, VS_BTN_BOTTOM), "MAIN MENU");
+}

@@ -13,8 +13,13 @@ enum class LightningColorMode { Block = 0, White = 1, Gray = 2 };
 
 class Game {
 public:
-    Game();
+    // enableAudio = false: bàn chơi phụ (ví dụ bàn của AI) không mở thiết bị
+    // âm thanh, không nạp nhạc/SFX; chỉ bàn chính sở hữu audio.
+    explicit Game(bool enableAudio = true);
     ~Game();
+
+    Game(const Game&) = delete;
+    Game& operator=(const Game&) = delete;
 
     Block GetRandomBlock();
     std::vector<Block> GetAllBlocks();
@@ -45,7 +50,15 @@ public:
     bool HoldBlock();
     bool HasHeldBlock() const { return hasHold; }
     bool CanHoldBlock() const { return canHold && !paused && !gameOver; }
+    const Block& GetCurrentBlock() const { return currentBlock; }
     const Block& GetNextBlock() const { return nextBlock; }
+    // Tăng mỗi khi khối đang điều khiển được thay (khóa khối, Hold, Reset)
+    int GetPieceCount() const { return pieceCount; }
+
+    // Hàng rác cho chế độ đấu (VersusMatch)
+    void ReceiveGarbage(int lines);
+    int TakeOutgoingGarbage();
+    int GetPendingGarbage() const { return pendingGarbage; }
     const Block& GetHeldBlock() const { return heldBlock; }
 
     void StartNewGame(Difficulty selected);
@@ -84,6 +97,13 @@ private:
     void UpdateScore(int lineClear, int moveBlockDown);
     void OnSuccessfulMove();
     bool IsGrounded();
+
+    void ApplyGarbageAttack(int cleared, bool tSpin);
+
+    bool audioEnabled = true;
+    int pieceCount = 0;
+    int pendingGarbage = 0;
+    int outgoingGarbage = 0;
 
     int boardX = UI::BOARD_X;
     int boardY = UI::BOARD_Y;
