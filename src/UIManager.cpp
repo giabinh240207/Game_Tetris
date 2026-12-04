@@ -74,6 +74,13 @@ constexpr Rectangle OVER_BTN_MENU   = {312.0f, 432.0f, 136.0f, 56.0f};
 // ============================================================================
 // VERSUS 920 x 680 MODAL GEOMETRY (HUD columns at x = 14 and x = 794)
 // ============================================================================
+// TWO PLAYERS controls intro (600 x 680 portrait menu)
+constexpr Rectangle INTRO_PANEL_P1 = {40.0f,  150.0f, 250.0f, 236.0f};
+constexpr Rectangle INTRO_PANEL_P2 = {310.0f, 150.0f, 250.0f, 236.0f};
+constexpr Rectangle INTRO_RULES    = {40.0f,  400.0f, 520.0f, 120.0f};
+constexpr Rectangle INTRO_BTN_START = {136.0f, 538.0f, 150.0f, 82.0f};
+constexpr Rectangle INTRO_BTN_BACK  = {314.0f, 552.0f, 150.0f, 54.0f};
+
 constexpr Rectangle VS_MODAL      = {280.0f, 160.0f, 360.0f, 352.0f};
 constexpr Rectangle VS_BTN_TOP    = {322.0f, 330.0f, 276.0f, 46.0f};
 constexpr Rectangle VS_BTN_MIDDLE = {322.0f, 388.0f, 276.0f, 46.0f};
@@ -120,6 +127,7 @@ WindowLayout UIManager::DesiredLayoutFor(ScreenState target) const {
         case ScreenState::MainMenu:
         case ScreenState::SoloDifficulty:
         case ScreenState::Guide:
+        case ScreenState::TwoPlayersIntro:
         case ScreenState::HighScores:
             return WindowLayout::PortraitMenu;
         case ScreenState::Settings:
@@ -302,6 +310,9 @@ void UIManager::Update() {
         case ScreenState::Guide:
             UpdateGuide(mouse, clicked);
             break;
+        case ScreenState::TwoPlayersIntro:
+            UpdateTwoPlayersIntro(mouse, clicked);
+            break;
         case ScreenState::TwoPlayers:
         case ScreenState::PlayVsAI:
             UpdateVersusMatch(mouse, clicked);
@@ -380,9 +391,10 @@ void UIManager::UpdateMainMenu(Vector2 mouse, bool clicked, bool /*mouseDown*/) 
     }
 
     if (triggered == 1) {
-        // 2 người: vào chơi ngay, tốc độ gốc Medium và tăng theo level chung
-        game.Click();
-        StartMatch(ScreenState::TwoPlayers, TwoPlayerMatch::BASE_SPEED);
+        // 2 người: hiện bảng hướng dẫn phím trước, không cần chọn độ khó
+        introFocus = 0;
+        game.OpenMenu();
+        state = ScreenState::TwoPlayersIntro;
         return;
     } else if (triggered == 0 || triggered == 2) {
         // 1P và VS AI dùng chung màn chọn độ khó
@@ -859,6 +871,9 @@ void UIManager::Draw() {
         case ScreenState::Guide:
             ClearBackground(UI::BG_DEEP);
             DrawGuideScreen();
+            break;
+        case ScreenState::TwoPlayersIntro:
+            DrawTwoPlayersIntro();
             break;
         case ScreenState::TwoPlayers:
         case ScreenState::PlayVsAI:
@@ -1491,35 +1506,18 @@ void UIManager::DrawVersusMatch() const {
         rightHud.hints = {"ESC / " + Settings::KeyName(game.settings.keys[static_cast<int>(Action::Pause)]),
                           "PAUSE"};
     } else {
-        const ControlScheme& p1 = duoMatch->PlayerOneControls();
-        const ControlScheme& p2 = duoMatch->PlayerTwoControls();
-
         leftHud.name = "PLAYER 1";
         leftHud.role = "P1";
         leftHud.roleColor = UI::ACCENT_CYAN;
-        leftHud.hints = {"MOVE ARROWS", "ROTATE UP", "DROP " + p1.KeyLabel(Action::Drop)};
 
         rightHud.name = "PLAYER 2";
         rightHud.role = "P2";
         rightHud.roleColor = UI::ACCENT_ORANGE;
         rightHud.icon = SpriteId::IconPerson;
-        rightHud.hints = {"MOVE " + p2.KeyLabel(Action::Left) + p2.KeyLabel(Action::Down) + p2.KeyLabel(Action::Right),
-                          "ROTATE " + p2.KeyLabel(Action::Rotate),
-                          "DROP " + p2.KeyLabel(Action::Drop),
-                          "ESC PAUSE"};
     }
 
     DrawVersusSideHud(leftHud);
     DrawVersusSideHud(rightHud);
-
-    if (state == ScreenState::TwoPlayers) {
-        // Level tốc độ chung của hai bàn, nhấp nháy "SPEED UP" khi vừa tăng
-        Rectangle banner = {UI::VERSUS_WINDOW_WIDTH * 0.5f - 120.0f, 8.0f, 240.0f, 18.0f};
-        bool flash = duoMatch->JustSpedUp() && static_cast<int>(GetTime() * 6.0) % 2 == 0;
-        std::string text = "SPEED LV " + std::to_string(duoMatch->SharedSpeedLevel());
-        if (duoMatch->JustSpedUp()) text += "  -  SPEED UP!";
-        DrawTextCentered(text, banner, UI::FONT_TINY, flash ? UI::ACCENT_RED : UI::ACCENT_GOLD);
-    }
 
     if (match->IsOver()) {
         DrawVersusResultOverlay();
@@ -1607,11 +1605,11 @@ void UIManager::DrawVersusPauseOverlay() const {
                         (vsAi ? "  |  CPU " : "  |  P2 ") + std::to_string(match->RightGame().score);
     DrawTextCentered(tally, {VS_MODAL.x + 16.0f, VS_MODAL.y + 90.0f, VS_MODAL.width - 32.0f, 20.0f},
                      UI::FONT_SMALL, UI::CREAM_TITLE);
-    std::string detail = vsAi
-        ? std::string("CPU LEVEL: ") + DifficultyLabel(match->GetDifficulty())
-        : "SPEED LV " + std::to_string(duoMatch->SharedSpeedLevel());
-    DrawTextCentered(detail, {VS_MODAL.x + 16.0f, VS_MODAL.y + 120.0f, VS_MODAL.width - 32.0f, 18.0f},
-                     UI::FONT_TINY, vsAi ? DifficultyColor(match->GetDifficulty()) : UI::ACCENT_GOLD);
+    if (vsAi) {
+        DrawTextCentered(std::string("CPU LEVEL: ") + DifficultyLabel(match->GetDifficulty()),
+                         {VS_MODAL.x + 16.0f, VS_MODAL.y + 120.0f, VS_MODAL.width - 32.0f, 18.0f},
+                         UI::FONT_TINY, DifficultyColor(match->GetDifficulty()));
+    }
 
     auto pressed = [&](int idx, Rectangle r) {
         return versusFocus == idx && ((mouseDown && CheckCollisionPointRec(mouse, r)) || IsKeyDown(KEY_ENTER));
@@ -1666,4 +1664,98 @@ void UIManager::DrawVersusResultOverlay() const {
     };
     DrawPanelButton(VS_BTN_MIDDLE, "REMATCH", versusFocus == 0, pressed(0, VS_BTN_MIDDLE));
     DrawModalBackButton(VS_BTN_BOTTOM, versusFocus == 1, pressed(1, VS_BTN_BOTTOM), "MAIN MENU");
+}
+
+// ============================================================================
+// TWO PLAYERS CONTROLS INTRO (hiện khi chọn chế độ 2 người)
+// ============================================================================
+
+void UIManager::UpdateTwoPlayersIntro(Vector2 mouse, bool clicked) {
+    if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE)) {
+        game.OpenMenu();
+        state = ScreenState::MainMenu;
+        return;
+    }
+    if (IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A) || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)) {
+        introFocus = 1 - introFocus;
+        game.Click();
+    }
+
+    int triggered = -1;
+    if (CheckCollisionPointRec(mouse, INTRO_BTN_START)) {
+        introFocus = 0;
+        if (clicked) triggered = 0;
+    } else if (CheckCollisionPointRec(mouse, INTRO_BTN_BACK)) {
+        introFocus = 1;
+        if (clicked) triggered = 1;
+    }
+    if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE)) triggered = introFocus;
+
+    if (triggered == 0) {
+        // Vào trận ngay: tốc độ gốc Medium, tăng theo level cao nhất của hai bên
+        game.Click();
+        StartMatch(ScreenState::TwoPlayers, TwoPlayerMatch::BASE_SPEED);
+    } else if (triggered == 1) {
+        game.OpenMenu();
+        state = ScreenState::MainMenu;
+    }
+}
+
+void UIManager::DrawTwoPlayersIntro() const {
+    DrawPortraitBackdrop(false);
+    Vector2 mouse = GetMousePosition();
+    bool mouseDown = IsMouseButtonDown(MOUSE_LEFT_BUTTON);
+
+    assets.DrawSprite(SpriteId::ModeIcon2P, {152.0f, 112.0f, 28.0f, 28.0f});
+    DrawTextCentered("TWO PLAYERS - CONTROLS", {186.0f, 112.0f, 262.0f, 28.0f}, UI::FONT_BODY, UI::CREAM_TITLE);
+
+    const Action actions[5] = {Action::Left, Action::Right, Action::Down, Action::Rotate, Action::Drop};
+    const char* actionNames[5] = {"MOVE LEFT", "MOVE RIGHT", "SOFT DROP", "ROTATE", "HARD DROP"};
+
+    auto drawPlayerPanel = [&](Rectangle panel, const char* title, const char* subtitle,
+                               Color accent, const ControlScheme& controls) {
+        assets.DrawModalPanel(panel);
+        assets.DrawSprite(SpriteId::IconPerson, {panel.x + 22.0f, panel.y + 16.0f, 22.0f, 26.0f});
+        DrawTextLeft(title, panel.x + 54.0f, panel.y + 18.0f, UI::FONT_BODY, accent);
+        DrawTextLeft(subtitle, panel.x + 54.0f, panel.y + 34.0f, UI::FONT_TINY, UI::TEXT_MUTED);
+        DrawRectangleRec({panel.x + 16.0f, panel.y + 54.0f, panel.width - 32.0f, 2.0f}, UI::BG_GRID_LINE);
+
+        for (int i = 0; i < 5; ++i) {
+            float rowY = panel.y + 68.0f + i * 32.0f;
+            DrawTextLeft(actionNames[i], panel.x + 20.0f, rowY + 6.0f, UI::FONT_TINY, UI::TEXT_PRIMARY);
+            Rectangle keyCap = {panel.x + panel.width - 92.0f, rowY, 74.0f, 22.0f};
+            DrawRectangleRec(keyCap, UI::BG_DEEP);
+            DrawRectangleLinesEx(keyCap, 1.0f, accent);
+            DrawTextCentered(controls.KeyLabel(actions[i]), keyCap, UI::FONT_TINY, UI::ACCENT_GOLD);
+        }
+    };
+
+    drawPlayerPanel(INTRO_PANEL_P1, "PLAYER 1", "LEFT BOARD", UI::ACCENT_CYAN, duoMatch->PlayerOneControls());
+    drawPlayerPanel(INTRO_PANEL_P2, "PLAYER 2", "RIGHT BOARD", UI::ACCENT_ORANGE, duoMatch->PlayerTwoControls());
+
+    // Luật chung của trận đấu
+    assets.DrawModalPanel(INTRO_RULES);
+    DrawTextCentered("MATCH RULES", {INTRO_RULES.x, INTRO_RULES.y + 12.0f, INTRO_RULES.width, 16.0f},
+                     UI::FONT_SMALL, UI::ACCENT_GOLD);
+    const char* rules[4] = {
+        "CLEAR 2+ LINES TO SEND GARBAGE TO YOUR RIVAL",
+        "SPEED RISES WHEN EITHER PLAYER LEVELS UP",
+        "TOP OUT AND YOU LOSE THE ROUND",
+        "ESC: PAUSE THE MATCH"
+    };
+    for (int i = 0; i < 4; ++i) {
+        DrawTextCentered(rules[i], {INTRO_RULES.x + 12.0f, INTRO_RULES.y + 36.0f + i * 19.0f,
+                                    INTRO_RULES.width - 24.0f, 16.0f},
+                         UI::FONT_TINY, i == 3 ? UI::ACCENT_CYAN : UI::TEXT_MUTED);
+    }
+
+    bool startPressed = introFocus == 0 &&
+        ((mouseDown && CheckCollisionPointRec(mouse, INTRO_BTN_START)) || IsKeyDown(KEY_ENTER));
+    assets.DrawSpriteButton(SpriteId::BtnStart, INTRO_BTN_START, introFocus == 0, startPressed);
+
+    bool backPressed = introFocus == 1 &&
+        ((mouseDown && CheckCollisionPointRec(mouse, INTRO_BTN_BACK)) || IsKeyDown(KEY_ENTER));
+    DrawModalBackButton(INTRO_BTN_BACK, introFocus == 1, backPressed, "BACK");
+
+    DrawTextCentered("ENTER: START  |  ESC: BACK", {40.0f, 638.0f, 520.0f, 22.0f}, UI::FONT_TINY, UI::TEXT_DIM);
 }

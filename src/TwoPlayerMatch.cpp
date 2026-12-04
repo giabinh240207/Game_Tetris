@@ -4,8 +4,6 @@
 TwoPlayerMatch::TwoPlayerMatch(Game& leftGame) : VersusMatch(leftGame) {}
 
 void TwoPlayerMatch::ConfigureBoards() {
-    lastSharedLevel = 1;
-    speedUpAt = -10.0;
     left.SetControlScheme(playerOne);
     right.SetControlScheme(playerTwo);
 
@@ -25,10 +23,4 @@ int TwoPlayerMatch::SpeedLevelOf(const Game& /*board*/) const {
 
 void TwoPlayerMatch::UpdateRightBoard(float dt) {
     DriveHumanBoard(right, rightDropTimer, dt);
-
-    int level = SharedSpeedLevel();
-    if (level > lastSharedLevel) {
-        lastSharedLevel = level;
-        speedUpAt = GetElapsedSeconds();
-    }
 }

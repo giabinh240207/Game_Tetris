@@ -18,6 +18,7 @@ enum class ScreenState {
     GameOver,
     Settings,
     Guide,
+    TwoPlayersIntro,   // Bảng hướng dẫn phím P1/P2 trước khi vào trận 2 người
     TwoPlayers,
     PlayVsAI,
     HighScores
@@ -72,6 +73,7 @@ private:
     void UpdateGameOver(Vector2 mouse, bool clicked);
     void UpdateSettings(Vector2 mouse, bool clicked);
     void UpdateGuide(Vector2 mouse, bool clicked);
+    void UpdateTwoPlayersIntro(Vector2 mouse, bool clicked);
     void UpdateHighScores(Vector2 mouse, bool clicked);
     void UpdateVersusMatch(Vector2 mouse, bool clicked);
 
@@ -84,6 +86,7 @@ private:
     void DrawGameOverOverlay() const;
     void DrawSettingsScreen() const;
     void DrawGuideScreen() const;
+    void DrawTwoPlayersIntro() const;
     void DrawHighScoresScreen() const;
     void DrawVersusMatch() const;
     void DrawVersusSideHud(const VersusSideHud& hud) const;
@@ -125,6 +128,7 @@ private:
     int diffFocus = 0;         // 0=Easy, 1=Medium, 2=Hard, 3=Back
     int pauseFocus = 0;        // 0=Start(Resume), 1=Retry, 2=Settings, 3=Menu
     int gameOverFocus = 0;     // 0=Retry, 1=Menu
+    int introFocus = 0;        // Màn hướng dẫn 2P: 0=Start, 1=Back
     int versusFocus = 0;       // Pause: 0=Resume, 1=Restart, 2=Menu | Result: 0=Rematch, 1=Menu
     // Chế độ sẽ bắt đầu sau màn chọn độ khó: Playing (1P), PlayVsAI hoặc TwoPlayers
     ScreenState pendingMode = ScreenState::Playing;
