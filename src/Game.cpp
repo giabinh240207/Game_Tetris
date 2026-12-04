@@ -244,12 +244,13 @@ std::vector<Block> Game::GetAllBlocks() {
 void Game::Draw(const AssetManager* assets) {
     int cellSz = grid.getCellSize();
     if (assets != nullptr) {
-        assets->DrawBoardFrame(boardX, boardY);
+        assets->DrawBoardFrame(boardX, boardY, UI::GRID_COLS * cellSz, UI::GRID_ROWS * cellSz);
     }
 
     BeginScissorMode(boardX, boardY, UI::GRID_COLS * cellSz, UI::GRID_ROWS * cellSz);
     grid.Draw(boardX, boardY, assets);
 
+    // Ghost Piece rendered with dashed pixel sprite matching Sheet 1 GHOST PIECES
     if (!gameOver && !previewBlockHidden) {
         Block ghost = currentBlock;
         while (true) {
@@ -259,15 +260,16 @@ void Game::Draw(const AssetManager* assets) {
                 break;
             }
         }
-        Color ghostOutline = GetCellColors()[std::clamp(currentBlock.id, 1, 7)];
         for (const Position& tile : ghost.GetCellPosition()) {
             float gx = static_cast<float>(boardX + tile.col * cellSz);
             float gy = static_cast<float>(boardY + tile.row * cellSz);
             if (assets != nullptr) {
-                assets->DrawBlockTile(currentBlock.id, gx, gy, static_cast<float>(cellSz), Fade(WHITE, 0.20f));
+                assets->DrawGhostTile(currentBlock.id, gx, gy, static_cast<float>(cellSz));
+            } else {
+                Color ghostOutline = GetCellColors()[std::clamp(currentBlock.id, 1, 7)];
+                DrawRectangleLinesEx({gx + 1.0f, gy + 1.0f, static_cast<float>(cellSz - 2), static_cast<float>(cellSz - 2)},
+                                     2.0f, Fade(ghostOutline, 0.72f));
             }
-            DrawRectangleLinesEx({gx + 1.0f, gy + 1.0f, static_cast<float>(cellSz - 2), static_cast<float>(cellSz - 2)},
-                                 2.0f, Fade(ghostOutline, 0.72f));
         }
     }
 
@@ -275,6 +277,7 @@ void Game::Draw(const AssetManager* assets) {
         currentBlock.Draw(boardX, boardY, assets);
     }
 
+    // Original Hard Drop lightning bolt effect (Effects/block_lightning_sprite_sheet.png)
     if (lightningTexture.id != 0 && lightningStartTime >= 0.0 &&
         lightningEndRow > lightningStartRow) {
         double elapsed = GetTime() - lightningStartTime;
@@ -298,17 +301,19 @@ void Game::Draw(const AssetManager* assets) {
         }
     }
 
+    // Original row-clear white flash
     if (clearEffectStartTime >= 0.0) {
         double elapsed = GetTime() - clearEffectStartTime;
-        if (elapsed < CLEAR_FLASH_SECONDS) {
+        if (elapsed >= 0.0 && elapsed < CLEAR_FLASH_SECONDS) {
             float alpha = static_cast<float>(0.65 * (1.0 - elapsed / CLEAR_FLASH_SECONDS));
             for (int row : clearEffectRows) {
                 DrawRectangle(boardX, boardY + row * cellSz,
-                              UI::GRID_COLS * cellSz, cellSz, Fade(UI::ACCENT_CYAN, alpha));
+                              UI::GRID_COLS * cellSz, cellSz, Fade(WHITE, alpha));
             }
         }
     }
 
+    // Original landing & row-clear electric spark impact flash
     if (impactStartTime >= 0.0) {
         double elapsed = GetTime() - impactStartTime;
         if (elapsed >= 0.0 && elapsed < 0.24) {
@@ -321,37 +326,43 @@ void Game::Draw(const AssetManager* assets) {
                 float x = static_cast<float>(boardX + tile.col * cellSz);
                 float y = static_cast<float>(boardY + tile.row * cellSz);
                 float size = static_cast<float>(cellSz);
-                DrawRectangleRec({x, y, size - 1.0f, size - 1.0f}, Fade(flash, 0.46f * fade));
-                DrawRectangleLinesEx({x + 1.0f, y + 1.0f, size - 3.0f, size - 3.0f}, 2.0f, Fade(impactColor, fade));
+                DrawRectangleRec({x, y, size - 1.0f, size - 1.0f}, Fade(flash, 0.48f * fade));
+                DrawRectangleLinesEx({x + 1.0f, y + 1.0f, size - 3.0f, size - 3.0f},
+                                     3.0f, Fade(impactColor, fade));
+                DrawLineEx({x + size * 0.15f, y - 5.0f}, {x + size * 0.55f, y + size * 0.3f},
+                           3.0f, Fade(impactColor, fade));
+                DrawLineEx({x + size * 0.55f, y + size * 0.3f},
+                           {x + size * 0.4f, y + size + 5.0f}, 3.0f, Fade(flash, fade));
             }
         }
     }
 
+    // Original smoothly fading score notice
     if (clearEffectStartTime >= 0.0 && !previewMode) {
         double elapsed = GetTime() - clearEffectStartTime;
         if (elapsed < CLEAR_SCORE_SECONDS) {
             float fade = static_cast<float>(1.0 - elapsed / CLEAR_SCORE_SECONDS);
-            Rectangle notice = {static_cast<float>(boardX + 18), static_cast<float>(boardY + 236), 264.0f, 84.0f};
-            DrawRectangleRec(notice, Fade(UI::BG_DEEP, 0.90f * fade));
-            DrawRectangleLinesEx(notice, 2.0f, Fade(UI::ACCENT_CYAN, 0.85f * fade));
-
+            Rectangle notice = {
+                static_cast<float>(boardX + 24),
+                static_cast<float>(boardY + 238),
+                static_cast<float>(UI::BOARD_WIDTH - 48),
+                84.0f
+            };
+            DrawRectangleRec(notice, Fade(UI::BG_DEEP, 0.84f * fade));
+            DrawRectangleLinesEx(notice, 2.0f, Fade(UI::SLATE_LIGHT, 0.75f * fade));
             std::string points = "+" + std::to_string(clearEffectPoints);
             if (assets != nullptr) {
                 const Font& f = assets->GetFont();
                 Vector2 pw = MeasureTextEx(f, points.c_str(), UI::FONT_HEADING, UI::FONT_SPACING);
                 DrawTextEx(f, points.c_str(),
                            {boardX + (UI::BOARD_WIDTH - pw.x) * 0.5f, notice.y + 18.0f},
-                           UI::FONT_HEADING, UI::FONT_SPACING, Fade(UI::TEXT_PRIMARY, fade));
+                           UI::FONT_HEADING, UI::FONT_SPACING, Fade(WHITE, fade));
                 if (!clearEffectLabel.empty()) {
                     Vector2 lw = MeasureTextEx(f, clearEffectLabel.c_str(), UI::FONT_SMALL, UI::FONT_SPACING);
                     DrawTextEx(f, clearEffectLabel.c_str(),
                                {boardX + (UI::BOARD_WIDTH - lw.x) * 0.5f, notice.y + 52.0f},
-                               UI::FONT_SMALL, UI::FONT_SPACING, Fade(UI::ACCENT_GOLD, fade));
+                               UI::FONT_SMALL, UI::FONT_SPACING, Fade(GOLD, fade));
                 }
-            } else {
-                int pw = MeasureText(points.c_str(), 28);
-                DrawText(points.c_str(), boardX + (UI::BOARD_WIDTH - pw) / 2,
-                         static_cast<int>(notice.y + 16), 28, Fade(WHITE, fade));
             }
         } else {
             clearEffectRows.clear();

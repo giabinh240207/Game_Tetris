@@ -57,7 +57,7 @@ public:
     void TogglePause();
     Difficulty GetDifficulty() const { return difficulty; }
     int GetLinesCleared() const { return linesCleared; }
-    int GetLevel() const { return 1 + linesCleared / 10; }
+    int GetLevel() const { return 1 + linesCleared / 5; }
     double GetDropInterval() const;
     Vector2 GetShakeOffset() const;
 
