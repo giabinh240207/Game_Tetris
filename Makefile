@@ -10,7 +10,7 @@ LDFLAGS       := -L$(PREFIX)/lib -lraylib -framework OpenGL -framework Cocoa -fr
 
 # Directories & Files
 TARGET := build/tetris
-SRCS   := $(shell find src -name '*.cpp')
+SRCS   := $(sort $(wildcard src/*.cpp))
 OBJS   := $(patsubst src/%.cpp,build/obj/%.o,$(SRCS))
 DEPS   := $(OBJS:.o=.d)
 

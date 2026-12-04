@@ -1,24 +1,18 @@
 #pragma once
-#include<vector>
+#include <vector>
 #include <raylib.h>
 
-
-using namespace std;
-
+extern const Color darkGrey;
 extern const Color darkGray;
-extern const Color cyan;    
-extern const Color yellow ;
-extern const Color magenta ;
-extern const Color green   ;
-extern const Color red     ;
-extern const Color blue   ;
-extern const Color orange  ;
-extern const Color lightBlue ; 
-extern const Color darkBlue ;
+extern const Color cyan;
+extern const Color yellow;
+extern const Color magenta;
+extern const Color green;
+extern const Color red;
+extern const Color blue;
+extern const Color orange;
+extern const Color lightBlue;
+extern const Color darkBlue;
+extern const Color garbageGray;
 
-vector<Color> GetCellColors();
-
-
-
-
-  
+std::vector<Color> GetCellColors();

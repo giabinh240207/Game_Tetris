@@ -1,29 +1,30 @@
-#pragma once 
+#pragma once
+#include <map>
 #include <vector>
-#include<map>
+#include <raylib.h>
 #include "position.h"
 #include "colors.h"
 
+class AssetManager;
 
-using namespace std;
+class Block {
+public:
+    Block();
+    void Draw(int offsetX, int offsetY, const AssetManager* assets = nullptr) const;
+    void DrawCentered(Rectangle bounds, const AssetManager* assets, float tileSize = 24.0f, Color tint = WHITE) const;
+    void Move(int row, int col);
+    std::vector<Position> GetCellPosition() const;
+    int id;
+    std::map<int, std::vector<Position>> cells;
+    void Rotate();
+    void UndoRotation();
+    int RotationState() const { return rotationState; }
+    Position RotationCenter() const { return {rowOffset + 1, colOffset + 1}; }
 
-class Block
-{
-    public:
-        Block();
-        void Draw(int offSetX , int offSetY);
-        void Move(int row, int col);
-        vector<Position> GetCellPosition();
-        int id; // ma dinh danh phan biet cac khoi khac nhau
-        map<int, vector<Position>> cells;
-        void Rotate();
-        void UndoRotation(); // hoan tac viec xoay khoi 
-        int RotationState() const { return rotationState; }
-        Position RotationCenter() const { return {rowOffset + 1, colOffset + 1}; }
-    private:
-        int cellSize;
-        int rotationState;
-        vector<Color> colors;
-        int rowOffset;
-        int colOffset;
+private:
+    int cellSize;
+    int rotationState;
+    std::vector<Color> colors;
+    int rowOffset;
+    int colOffset;
 };
