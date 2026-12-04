@@ -1,47 +1,38 @@
 #include "VersusMatch.h"
 #include "UIConstants.h"
 
-VersusMatch::VersusMatch(Game& playerGame) : player(playerGame) {}
-
-AIDifficulty VersusMatch::ToAIDifficulty(Difficulty level) {
-    switch (level) {
-        case Difficulty::Easy:   return AIDifficulty::EASY;
-        case Difficulty::Normal: return AIDifficulty::MEDIUM;
-        case Difficulty::Hard:   return AIDifficulty::HARD;
-    }
-    return AIDifficulty::MEDIUM;
-}
+VersusMatch::VersusMatch(Game& leftGame) : left(leftGame) {}
 
 void VersusMatch::Start(Difficulty level) {
     difficulty = level;
     result = MatchResult::None;
     paused = false;
     elapsedSeconds = 0.0;
-    playerDropTimer = 0.0;
-    cpuDropTimer = 0.0;
-    sentByPlayer = 0;
-    sentByCpu = 0;
+    leftDropTimer = 0.0;
+    rightDropTimer = 0.0;
+    sentByLeft = 0;
+    sentByRight = 0;
 
-    player.SetBoardPosition(UI::VERSUS_PLAYER_BOARD_X, UI::VERSUS_BOARD_Y);
-    player.StartNewGame(level);
+    // Bàn phải dùng cùng luật với bàn trái nhưng không phát âm thanh
+    Settings rightSettings = left.settings;
+    rightSettings.music = false;
+    rightSettings.effects = false;
+    rightSettings.shake = false;
+    right.SetSettings(rightSettings);
 
-    // Bàn của máy dùng cùng luật nhưng tắt âm thanh và rung hình
-    Settings cpuSettings = player.settings;
-    cpuSettings.music = false;
-    cpuSettings.effects = false;
-    cpuSettings.shake = false;
-    cpu.SetSettings(cpuSettings);
-    cpu.SetBoardPosition(UI::VERSUS_CPU_BOARD_X, UI::VERSUS_BOARD_Y);
-    cpu.StartNewGame(level);
+    ConfigureBoards();
 
-    bot.Reset(ToAIDifficulty(level));
+    left.SetBoardPosition(UI::VERSUS_PLAYER_BOARD_X, UI::VERSUS_BOARD_Y);
+    left.StartNewGame(level);
+    right.SetBoardPosition(UI::VERSUS_CPU_BOARD_X, UI::VERSUS_BOARD_Y);
+    right.StartNewGame(level);
 }
 
 void VersusMatch::TogglePause() {
     if (IsOver()) return;
     paused = !paused;
-    if (player.paused != paused) player.TogglePause();
-    if (cpu.paused != paused) cpu.TogglePause();
+    if (left.paused != paused) left.TogglePause();
+    if (right.paused != paused) right.TogglePause();
 }
 
 void VersusMatch::Update() {
@@ -50,55 +41,47 @@ void VersusMatch::Update() {
     float dt = GetFrameTime();
     elapsedSeconds += dt;
 
-    UpdatePlayer(dt);
-    UpdateCpu(dt);
+    UpdateLeftBoard(dt);
+    UpdateRightBoard(dt);
     ExchangeGarbage();
     CheckResult();
 }
 
-void VersusMatch::UpdatePlayer(float dt) {
-    bool hardDropPressed = IsKeyPressed(player.settings.keys[static_cast<int>(Action::Drop)]);
-    player.HandleInput();
-
-    playerDropTimer += dt;
-    if (hardDropPressed || player.holdActivated) {
-        playerDropTimer = 0.0;
-    } else if (playerDropTimer >= player.GetDropInterval()) {
-        playerDropTimer = 0.0;
-        player.MoveBlockDown();
-    }
-    player.UpdateLockDelay();
+void VersusMatch::UpdateLeftBoard(float dt) {
+    DriveHumanBoard(left, leftDropTimer, dt);
 }
 
-void VersusMatch::UpdateCpu(float dt) {
-    int pieceBefore = cpu.GetPieceCount();
-    bot.Update(cpu, dt);
+void VersusMatch::DriveHumanBoard(Game& board, double& dropTimer, float dt) {
+    board.HandleInput();
+    ApplyGravity(board, dropTimer, dt, board.hardDropActivated || board.holdActivated);
+}
 
-    cpuDropTimer += dt;
-    if (cpu.GetPieceCount() != pieceBefore) {
-        cpuDropTimer = 0.0;
-    } else if (cpuDropTimer >= cpu.GetDropInterval()) {
-        cpuDropTimer = 0.0;
-        cpu.MoveBlockDown();
+void VersusMatch::ApplyGravity(Game& board, double& dropTimer, float dt, bool resetTimer) {
+    dropTimer += dt;
+    if (resetTimer) {
+        dropTimer = 0.0;
+    } else if (dropTimer >= board.GetDropInterval()) {
+        dropTimer = 0.0;
+        board.MoveBlockDown();
     }
-    cpu.UpdateLockDelay();
+    board.UpdateLockDelay();
 }
 
 void VersusMatch::ExchangeGarbage() {
-    int fromPlayer = player.TakeOutgoingGarbage();
-    if (fromPlayer > 0) {
-        cpu.ReceiveGarbage(fromPlayer);
-        sentByPlayer += fromPlayer;
+    int fromLeft = left.TakeOutgoingGarbage();
+    if (fromLeft > 0) {
+        right.ReceiveGarbage(fromLeft);
+        sentByLeft += fromLeft;
     }
-    int fromCpu = cpu.TakeOutgoingGarbage();
-    if (fromCpu > 0) {
-        player.ReceiveGarbage(fromCpu);
-        sentByCpu += fromCpu;
+    int fromRight = right.TakeOutgoingGarbage();
+    if (fromRight > 0) {
+        left.ReceiveGarbage(fromRight);
+        sentByRight += fromRight;
     }
 }
 
 void VersusMatch::CheckResult() {
-    if (player.gameOver && cpu.gameOver) result = MatchResult::Draw;
-    else if (player.gameOver) result = MatchResult::CpuWins;
-    else if (cpu.gameOver) result = MatchResult::PlayerWins;
+    if (left.gameOver && right.gameOver) result = MatchResult::Draw;
+    else if (left.gameOver) result = MatchResult::RightWins;
+    else if (right.gameOver) result = MatchResult::LeftWins;
 }

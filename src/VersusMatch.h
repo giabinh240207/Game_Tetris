@@ -1,17 +1,19 @@
 #pragma once
-#include "AIPlayer.h"
 #include "Game.h"
 
-enum class MatchResult { None, PlayerWins, CpuWins, Draw };
+// Kết quả theo vị trí bàn: Left = bàn trái (P1 / người), Right = bàn phải (P2 / máy)
+enum class MatchResult { None, LeftWins, RightWins, Draw };
 
-// "Trọng tài" của chế độ PLAY VS AI: hai bàn chơi cạnh nhau.
-//  - Bàn trái: Game của người chơi (dùng chung đối tượng Game có âm thanh).
-//  - Bàn phải: Game riêng của máy (không âm thanh), do AIPlayer điều khiển.
-// Lớp này lo trọng lực của cả hai bàn, trao đổi hàng rác và xác định thắng/thua;
-// phần vẽ do UIManager đảm nhận.
+// Lớp cơ sở (trừu tượng) cho mọi chế độ hai bàn chơi cạnh nhau.
+// Phần chung: trọng lực từng bàn, trao đổi hàng rác, tạm dừng, thắng/thua.
+// Lớp con chỉ quyết định ai điều khiển mỗi bàn:
+//   - AIMatch       : bàn phải do AIPlayer (Heuristic Search) điều khiển
+//   - TwoPlayerMatch: cả hai bàn do bàn phím, mỗi bàn một ControlScheme
+// Phần vẽ do UIManager đảm nhận.
 class VersusMatch {
 public:
-    explicit VersusMatch(Game& playerGame);
+    explicit VersusMatch(Game& leftGame);
+    virtual ~VersusMatch() = default;
 
     VersusMatch(const VersusMatch&) = delete;
     VersusMatch& operator=(const VersusMatch&) = delete;
@@ -26,31 +28,36 @@ public:
     Difficulty GetDifficulty() const { return difficulty; }
     double GetElapsedSeconds() const { return elapsedSeconds; }
 
-    Game& PlayerGame() const { return player; }
-    Game& CpuGame() { return cpu; }
-    const AIPlayer& Bot() const { return bot; }
+    Game& LeftGame() const { return left; }
+    Game& RightGame() { return right; }
 
-    int GarbageSentByPlayer() const { return sentByPlayer; }
-    int GarbageSentByCpu() const { return sentByCpu; }
+    int GarbageSentByLeft() const { return sentByLeft; }
+    int GarbageSentByRight() const { return sentByRight; }
 
-    static AIDifficulty ToAIDifficulty(Difficulty level);
+protected:
+    // Gán bộ phím / bộ điều khiển cho hai bàn trước khi ván bắt đầu
+    virtual void ConfigureBoards() = 0;
+    virtual void UpdateLeftBoard(float dt);
+    virtual void UpdateRightBoard(float dt) = 0;
+
+    // Bàn do người điều khiển: đọc phím rồi áp trọng lực
+    void DriveHumanBoard(Game& board, double& dropTimer, float dt);
+    // Trọng lực + lock delay; resetTimer = true khi khối vừa được thay
+    void ApplyGravity(Game& board, double& dropTimer, float dt, bool resetTimer);
+
+    Game& left;
+    Game right{false};   // Bàn phải không mở audio riêng
+    Difficulty difficulty = Difficulty::Normal;
+    double leftDropTimer = 0.0;
+    double rightDropTimer = 0.0;
 
 private:
-    void UpdatePlayer(float dt);
-    void UpdateCpu(float dt);
     void ExchangeGarbage();
     void CheckResult();
 
-    Game& player;
-    Game cpu{false};
-    AIPlayer bot;
-
-    Difficulty difficulty = Difficulty::Normal;
     MatchResult result = MatchResult::None;
     bool paused = false;
     double elapsedSeconds = 0.0;
-    double playerDropTimer = 0.0;
-    double cpuDropTimer = 0.0;
-    int sentByPlayer = 0;
-    int sentByCpu = 0;
+    int sentByLeft = 0;
+    int sentByRight = 0;
 };

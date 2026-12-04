@@ -1,7 +1,9 @@
 #pragma once
+#include <optional>
 #include <string>
 #include <vector>
 #include "Blocks.h"
+#include "ControlScheme.h"
 #include "Grid.h"
 #include "Settings.h"
 #include "UIConstants.h"
@@ -32,6 +34,9 @@ public:
     Grid grid;
 
     void HandleInput();
+    // Gán bộ phím riêng (chế độ 2 người); Clear = quay về phím trong Settings
+    void SetControlScheme(const ControlScheme& scheme) { controls = scheme; }
+    void ClearControlScheme() { controls.reset(); }
     void UpdateLockDelay();
     void SetSettings(const Settings& value);
     void SetMusicTrack(int track);
@@ -80,6 +85,7 @@ public:
     bool gameOver = false;
     bool paused = false;
     bool holdActivated = false;
+    bool hardDropActivated = false;   // Hard Drop vừa được kích hoạt bởi HandleInput()
     int score = 0;
     Music music = {};
     Settings settings;
@@ -100,6 +106,7 @@ private:
 
     void ApplyGarbageAttack(int cleared, bool tSpin);
 
+    std::optional<ControlScheme> controls;
     bool audioEnabled = true;
     int pieceCount = 0;
     int pendingGarbage = 0;

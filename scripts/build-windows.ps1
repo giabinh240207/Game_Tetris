@@ -25,7 +25,8 @@ $sourceFiles = @(
     'src/AssetManager.cpp', 'src/UIManager.cpp',
     'src/ScoreStore.cpp', 'src/Settings.cpp', 'src/PlayerProfile.cpp',
     'src/colors.cpp', 'src/position.cpp',
-    'src/RotationSystem.cpp', 'src/TetrisAI.cpp', 'src/AIPlayer.cpp', 'src/VersusMatch.cpp'
+    'src/RotationSystem.cpp', 'src/TetrisAI.cpp', 'src/AIPlayer.cpp', 'src/VersusMatch.cpp',
+    'src/AIMatch.cpp', 'src/TwoPlayerMatch.cpp', 'src/ControlScheme.cpp'
 )
 $arguments = @('-std=c++17', '-Wall', '-Wextra') + $sourceFiles +
     @('-Isrc', '-o', 'build/tetris.exe', '-lraylib', '-lopengl32', '-lgdi32', '-lwinmm')
