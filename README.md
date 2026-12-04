@@ -38,7 +38,9 @@
 - **HOW TO PLAY:** bấm nút ở sảnh chờ để xem bốn bài tự phát và lặp lại: Controls, T-Spin Single, Combo hai lượt, Back-to-Back hai lần Tetris. Bấm chuột đổi bài; màn hình hiện chuỗi phím theo Settings, khối tự thao tác bằng logic game thật, điểm và hiệu ứng tương ứng. Điểm thưởng và tên kỹ thuật hiện ở giữa bảng chơi. Điểm demo không lưu vào bảng điểm. Sáu tiếng pixel riêng cho bài hướng dẫn được tạo bằng `scripts/generate-tutorial-sounds.py`. Nhấn `Esc` trong HOW TO PLAY, FX TEST, Settings hoặc Highscores sẽ trở về menu chính; chỉ `Esc` ở menu chính mới thoát ứng dụng.
 
 ### Định hướng mở rộng tiếp theo
-- Việc cần làm tiếp: **Chơi với AI (2 màn hình)**, **đổi màu khối theo mốc điểm / Theme / Particle** và **Multiplayer**.
+- **Chơi với máy (PLAY VS AI):** hai bàn cạnh nhau, máy dùng Heuristic Search với 3 độ khó (Easy nhiễu ngẫu nhiên, Medium greedy, Hard nhìn trước khối Next), có trao đổi hàng rác. Chi tiết tại [doc/Feature.md](doc/Feature.md) mục 3.6.1.
+- **Hai người chơi (TWO PLAYERS):** hai bàn cạnh nhau trên cùng bàn phím, có trao đổi hàng rác. P1: `←` `→` `↓` di chuyển, `↑` xoay, `Command` (macOS) / `Ctrl` (Windows) rơi tức thì. P2: `A` `D` `S` di chuyển, `W` xoay, `Space` rơi tức thì. `Esc` tạm dừng.
+- Việc cần làm tiếp: **đổi màu khối theo mốc điểm / Theme / Particle** và **chơi qua mạng**.
 - Chi tiết đối chiếu tiến độ và lộ trình xem tại [doc/Feature.md](doc/Feature.md).
 
 ---

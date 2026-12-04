@@ -33,9 +33,9 @@ Các tính năng của game Tetris được chia thành hai nhóm:
 | **Extended** | Level tăng tốc | ✅ Đã vào `main` qua PR #12 | Mỗi 10 hàng xóa tăng Level; nhịp rơi nhân `0.85`, sàn `0.08s` |
 | **Extended** | High Score & Bảng xếp hạng | ✅ Đã vào `main` qua PR #12 | Trong ván hiện vương miện + điểm cao; Top 10 xem từ nút `HIGHSCORES` ở menu |
 | **Extended** | Bật/tắt tiếng | ✅ Có trên nhánh `codex/player-settings-srs-audio` | Settings ở sảnh chờ lưu riêng Music/SFX/Shake; menu Pause có icon Sound/Shake |
-| **Extended** | Chơi với máy (AI — 2 màn hình song song) | ⬜ Chưa triển khai | Cần chuẩn hóa tọa độ vẽ lưới trước khi nhân bản `Game` |
+| **Extended** | Chơi với máy (AI — 2 màn hình song song) | ✅ Trên nhánh `feat/AI-for-Game` | `TetrisAI` (Heuristic Search), `AIPlayer`, `VersusMatch`, `RotationSystem`; giao diện trong `UIManager::DrawVersusMatch()` |
 | **Extended** | Đổi hình dạng/màu khối theo điểm, Theme, Particle | ⬜ Chưa triển khai | Đã có chớp sáng khi xóa hàng; chưa có đổi màu theo mốc điểm hoặc hệ Particle |
-| **Extended** | Chế độ nhiều người chơi (Multiplayer) | ⬜ Chưa triển khai | Giai đoạn cuối sau khi ổn định Core & AI |
+| **Extended** | Chế độ nhiều người chơi (Local 2P) | ✅ Trên nhánh `feat/AI-for-Game` | `TwoPlayerMatch`, `ControlScheme`; chơi qua mạng chưa làm |
 
 ---
 
@@ -208,12 +208,45 @@ Dưới đây là đánh giá chi tiết từng tính năng mở rộng khi đ�
 
 ### 3.8. Chế độ nhiều người chơi (`Multiplayer`)
 
+**Đã cài đặt: TWO PLAYERS (Local 2P, nhánh `feat/AI-for-Game`)**
+
+- `TwoPlayerMatch` kế thừa `VersusMatch` (cùng lớp cơ sở với `AIMatch`): khác biệt duy nhất là bàn phải do bàn phím điều khiển thay vì `AIPlayer`.
+- `ControlScheme` gán bộ phím riêng cho từng `Game` (một hành động có thể nhiều phím); khi có bộ phím riêng, `Game` bỏ qua phím trong Settings và phím dự phòng WASD.
+
+| Người chơi | Di chuyển | Xoay | Rơi tức thì |
+|---|---|---|---|
+| P1 (bàn trái) | `←` `→` `↓` | `↑` | `Command` (macOS) / `Ctrl` (Windows, Linux), trái hoặc phải |
+| P2 (bàn phải) | `A` `D` `S` | `W` | `Space` |
+
+- Hold và xoay ngược bị tắt ở chế độ 2 người. `Esc`/`F1` tạm dừng (Resume / Restart / Main Menu); màn kết quả chỉ nhận `Enter` hoặc chuột để `Space` của P2 không bấm nhầm Rematch.
+- Chọn TWO PLAYERS sẽ mở màn hướng dẫn phím của P1 và P2 cùng luật trận đấu; bấm START (`Enter`) để vào trận, `Esc` để quay lại. Không có bước chọn độ khó: tốc độ gốc là Medium, hai bàn dùng chung level tốc độ bằng level cao nhất của hai người. Luật hàng rác giống PLAY VS AI. Ván 2 người không ghi vào High Score; chỉ bàn P1 phát âm thanh.
+
+**Chưa làm:**
+
 - **Phương án cục bộ (Local 2P trên cùng máy — khả thi nhất):**
   - Cần thiết kế lại bộ phím riêng cho mỗi người chơi; hiện `Shift` đã dùng cho Hold và `Enter` dùng để bắt đầu/chơi lại.
   - Chia sẻ chung kiến trúc 2 thực thể `Game` cạnh nhau giống chế độ AI; khi một bên xóa từ 2 hàng trở lên sẽ đẩy thêm **hàng rác (garbage lines)** có 1 ô trống sang bảng của đối thủ.
 - **Phương án qua mạng (LAN/Online):** Đánh giá độ khó **cao** (cần đồng bộ trạng thái socket, xử lý độ trễ), xếp vào giai đoạn cuối cùng nếu còn thời gian.
 
 ---
+
+### 3.6.1. Đã cài đặt: PLAY VS AI (nhánh `feat/AI-for-Game`)
+
+| Lớp | Vai trò |
+|---|---|
+| `RotationSystem` | Bảng SRS dùng chung cho người chơi (`Game::RotateBlock`) và AI, nên vị trí AI tính trước trùng với vị trí khối thật. |
+| `Grid::CanPlace()` | Quy tắc va chạm duy nhất (cho phép khối nhô trên đỉnh lưới). Sửa lỗi AI bỏ qua khối I dựng đứng và lỗi khối I dựng đứng vừa sinh không dịch ngang được. |
+| `TetrisAI` | Heuristic Search: duyệt mọi vị trí (xoay + dịch) tới được, mô phỏng thả và chấm điểm `-0.51·Height + 0.76·Lines − 0.36·Holes − 0.18·Bumpiness`; vị trí làm tràn đỉnh bị phạt nặng. |
+| `AIPlayer` | Thực thi nước đi bằng đúng thao tác của người chơi theo nhịp từng độ khó, kiểm tra lại trạng thái thật mỗi bước, tính lại khi bị chặn. |
+| `VersusMatch` (lớp cơ sở trừu tượng) | Hai bàn chơi, trọng lực mỗi bàn, trao đổi hàng rác, thắng/thua, tạm dừng. Lớp con `AIMatch` cho bàn phải do `AIPlayer` điều khiển. |
+
+- **Độ khó** (chọn trên màn hình độ khó dùng chung với 1P; đồng thời quyết định tốc độ rơi của cả hai bàn):
+  - *Easy:* xét 1 khối, cộng nhiễu ngẫu nhiên ±1.2 vào điểm đánh giá, suy nghĩ 0.45s, mỗi thao tác 0.16s, Soft Drop.
+  - *Medium:* xét 1 khối (greedy), 0.25s / 0.09s, Hard Drop.
+  - *Hard:* xét 2 khối (hiện tại + Next, 2-ply lookahead), 0.10s / 0.045s, Hard Drop.
+- **Hàng rác:** xóa 2/3/4 hàng gửi 1/2/4 hàng; T-Spin gửi 2 hàng mỗi hàng xóa. Tấn công trước hết hủy rác đang chờ; rác chèn vào khi khối khóa mà không xóa hàng, chừa một ô trống ngẫu nhiên.
+- **Cửa sổ** `920 × 680`: HUD người chơi (Hold, Next, Score/Lines/Sent/Incoming) — bàn người — bàn máy — HUD máy. `Esc`/`P`/`F1` tạm dừng (Resume / Restart / Main Menu); kết thúc hiện YOU WIN / CPU WINS, thời gian, điểm và nút Rematch. Ván đấu với máy không ghi vào High Score.
+- `Game(false)` tạo bàn chơi không mở thiết bị âm thanh, cho phép hai đối tượng `Game` cùng tồn tại.
 
 ## 4. Đánh giá kiến trúc OOP hiện tại & Các điểm cần chuẩn hóa trước khi mở rộng
 

@@ -12,7 +12,7 @@ New-Item -ItemType Directory -Path $gameDir -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $buildDir 'tetris.exe') -Destination $gameDir
 Get-ChildItem -LiteralPath $buildDir -Filter '*.dll' -File |
     ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $gameDir }
-foreach ($assetDir in @('Sounds', 'Font', 'Effects')) {
+foreach ($assetDir in @('Assets', 'Sounds', 'Font', 'Effects')) {
     Copy-Item -LiteralPath (Join-Path $projectRoot $assetDir) -Destination $gameDir -Recurse
 }
 
@@ -22,7 +22,7 @@ TETRIS FOR WINDOWS
 1. Extract the whole ZIP file.
 2. Open the Tetris-Windows-Portable folder.
 3. Double-click Start-Game.bat or tetris.exe.
-4. Keep the Sounds, Font, Effects and DLL files beside tetris.exe.
+4. Keep the Assets, Sounds, Font, Effects and DLL files beside tetris.exe.
 
 The game saves names, settings and high scores locally in a data folder.
 No installation is required on 64-bit Windows with a working graphics driver.
