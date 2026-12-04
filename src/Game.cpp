@@ -206,14 +206,19 @@ void Game::OpenMenu() {
     if (audioEnabled && settings.effects && settings.sfxVolume > 0.0f) PlaySound(popupSound);
 }
 
-double Game::GetDropInterval() const {
+double Game::DropIntervalFor(Difficulty level, int speedLevel) {
     const double base[] = {
         UI::DROP_INTERVAL_EASY,
         UI::DROP_INTERVAL_MEDIUM,
         UI::DROP_INTERVAL_HARD
     };
-    int index = std::clamp(static_cast<int>(difficulty), 0, 2);
-    return std::max(UI::DROP_INTERVAL_MIN, base[index] * std::pow(UI::LEVEL_SPEED_FACTOR, GetLevel() - 1));
+    int index = std::clamp(static_cast<int>(level), 0, 2);
+    int steps = std::max(0, speedLevel - 1);
+    return std::max(UI::DROP_INTERVAL_MIN, base[index] * std::pow(UI::LEVEL_SPEED_FACTOR, steps));
+}
+
+double Game::GetDropInterval() const {
+    return DropIntervalFor(difficulty, GetLevel());
 }
 
 Vector2 Game::GetShakeOffset() const {

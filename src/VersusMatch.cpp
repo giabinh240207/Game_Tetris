@@ -60,11 +60,15 @@ void VersusMatch::ApplyGravity(Game& board, double& dropTimer, float dt, bool re
     dropTimer += dt;
     if (resetTimer) {
         dropTimer = 0.0;
-    } else if (dropTimer >= board.GetDropInterval()) {
+    } else if (dropTimer >= DropIntervalOf(board)) {
         dropTimer = 0.0;
         board.MoveBlockDown();
     }
     board.UpdateLockDelay();
+}
+
+double VersusMatch::DropIntervalOf(const Game& board) const {
+    return Game::DropIntervalFor(difficulty, SpeedLevelOf(board));
 }
 
 void VersusMatch::ExchangeGarbage() {
