@@ -11,10 +11,12 @@ namespace {
 // ============================================================================
 // 600 x 680 MENU GEOMETRY (Balanced & Symmetrical with Solo Game window)
 // ============================================================================
-constexpr Rectangle MENU_PROFILE_CHIP = {40.0f,  126.0f, 268.0f, 54.0f};
-constexpr Rectangle MENU_SCORES_CHIP  = {324.0f, 126.0f, 236.0f, 54.0f};
+// Khối menu được căn giữa theo chiều dọc: tiêu đề -> 2 ô thông tin -> 3 chế độ -> Settings/Guide
+constexpr float MENU_TITLE_Y = 97.0f;
+constexpr Rectangle MENU_PROFILE_CHIP = {42.0f,  217.0f, 250.0f, 52.0f};
+constexpr Rectangle MENU_SCORES_CHIP  = {308.0f, 217.0f, 250.0f, 52.0f};
 
-// Mode Rows (centered: 58 + 12 + 290 = 360px -> x = 120..480)
+// Mode Rows (58 + 12 + 290 = 360px -> x = 120..480)
 constexpr float MODE_ICON_X = 120.0f;
 constexpr float MODE_ICON_W = 58.0f;
 constexpr float MODE_ICON_H = 58.0f;
@@ -22,28 +24,31 @@ constexpr float MODE_BTN_X  = 190.0f;
 constexpr float MODE_BTN_W  = 290.0f;
 constexpr float MODE_BTN_H  = 58.0f;
 
-constexpr Rectangle MENU_ICON_1P = {MODE_ICON_X, 344.0f, MODE_ICON_W, MODE_ICON_H};
-constexpr Rectangle MENU_BTN_1P  = {MODE_BTN_X,  344.0f, MODE_BTN_W,  MODE_BTN_H};
-constexpr Rectangle MENU_HIT_1P  = {MODE_ICON_X, 344.0f, MODE_ICON_W + 12.0f + MODE_BTN_W, MODE_BTN_H};
+constexpr Rectangle MENU_ICON_1P = {MODE_ICON_X, 301.0f, MODE_ICON_W, MODE_ICON_H};
+constexpr Rectangle MENU_BTN_1P  = {MODE_BTN_X,  301.0f, MODE_BTN_W,  MODE_BTN_H};
+constexpr Rectangle MENU_HIT_1P  = {MODE_ICON_X, 301.0f, MODE_ICON_W + 12.0f + MODE_BTN_W, MODE_BTN_H};
 
-constexpr Rectangle MENU_ICON_2P = {MODE_ICON_X, 412.0f, MODE_ICON_W, MODE_ICON_H};
-constexpr Rectangle MENU_BTN_2P  = {MODE_BTN_X,  412.0f, MODE_BTN_W,  MODE_BTN_H};
-constexpr Rectangle MENU_HIT_2P  = {MODE_ICON_X, 412.0f, MODE_ICON_W + 12.0f + MODE_BTN_W, MODE_BTN_H};
+constexpr Rectangle MENU_ICON_2P = {MODE_ICON_X, 371.0f, MODE_ICON_W, MODE_ICON_H};
+constexpr Rectangle MENU_BTN_2P  = {MODE_BTN_X,  371.0f, MODE_BTN_W,  MODE_BTN_H};
+constexpr Rectangle MENU_HIT_2P  = {MODE_ICON_X, 371.0f, MODE_ICON_W + 12.0f + MODE_BTN_W, MODE_BTN_H};
 
-constexpr Rectangle MENU_ICON_AI = {MODE_ICON_X, 480.0f, MODE_ICON_W, MODE_ICON_H};
-constexpr Rectangle MENU_BTN_AI  = {MODE_BTN_X,  480.0f, MODE_BTN_W,  MODE_BTN_H};
-constexpr Rectangle MENU_HIT_AI  = {MODE_ICON_X, 480.0f, MODE_ICON_W + 12.0f + MODE_BTN_W, MODE_BTN_H};
+constexpr Rectangle MENU_ICON_AI = {MODE_ICON_X, 441.0f, MODE_ICON_W, MODE_ICON_H};
+constexpr Rectangle MENU_BTN_AI  = {MODE_BTN_X,  441.0f, MODE_BTN_W,  MODE_BTN_H};
+constexpr Rectangle MENU_HIT_AI  = {MODE_ICON_X, 441.0f, MODE_ICON_W + 12.0f + MODE_BTN_W, MODE_BTN_H};
 
-constexpr Rectangle MENU_BTN_SETTINGS = {120.0f, 556.0f, 172.0f, 64.0f};
-constexpr Rectangle MENU_BTN_GUIDE    = {308.0f, 556.0f, 172.0f, 64.0f};
+constexpr Rectangle MENU_BTN_SETTINGS = {120.0f, 519.0f, 172.0f, 64.0f};
+constexpr Rectangle MENU_BTN_GUIDE    = {308.0f, 519.0f, 172.0f, 64.0f};
+
+// Các màn phụ (độ khó, hướng dẫn 2P) dùng tiêu đề nhỏ phía trên
+constexpr float SUBSCREEN_TITLE_Y = 36.0f;
 
 // ============================================================================
 // 600 x 680 SOLO DIFFICULTY GEOMETRY
 // ============================================================================
-constexpr Rectangle DIFF_BTN_EASY   = {220.0f, 200.0f, 160.0f, 88.0f};
-constexpr Rectangle DIFF_BTN_MEDIUM = {211.0f, 326.0f, 178.0f, 88.0f};
-constexpr Rectangle DIFF_BTN_HARD   = {220.0f, 452.0f, 160.0f, 88.0f};
-constexpr Rectangle PORTRAIT_BACK_BTN = {210.0f, 602.0f, 180.0f, 48.0f};
+constexpr Rectangle DIFF_BTN_EASY   = {220.0f, 204.0f, 160.0f, 88.0f};
+constexpr Rectangle DIFF_BTN_MEDIUM = {211.0f, 316.0f, 178.0f, 88.0f};
+constexpr Rectangle DIFF_BTN_HARD   = {220.0f, 428.0f, 160.0f, 88.0f};
+constexpr Rectangle PORTRAIT_BACK_BTN = {210.0f, 604.0f, 180.0f, 48.0f};
 
 Rectangle DifficultyBtnRect(int idx) {
     if (idx == 0) return DIFF_BTN_EASY;
@@ -75,11 +80,11 @@ constexpr Rectangle OVER_BTN_MENU   = {312.0f, 432.0f, 136.0f, 56.0f};
 // VERSUS 920 x 680 MODAL GEOMETRY (HUD columns at x = 14 and x = 794)
 // ============================================================================
 // TWO PLAYERS controls intro (600 x 680 portrait menu)
-constexpr Rectangle INTRO_PANEL_P1 = {40.0f,  150.0f, 250.0f, 236.0f};
-constexpr Rectangle INTRO_PANEL_P2 = {310.0f, 150.0f, 250.0f, 236.0f};
-constexpr Rectangle INTRO_RULES    = {40.0f,  400.0f, 520.0f, 120.0f};
-constexpr Rectangle INTRO_BTN_START = {136.0f, 538.0f, 150.0f, 82.0f};
-constexpr Rectangle INTRO_BTN_BACK  = {314.0f, 552.0f, 150.0f, 54.0f};
+constexpr Rectangle INTRO_PANEL_P1 = {40.0f,  176.0f, 250.0f, 226.0f};
+constexpr Rectangle INTRO_PANEL_P2 = {310.0f, 176.0f, 250.0f, 226.0f};
+constexpr Rectangle INTRO_RULES    = {40.0f,  416.0f, 520.0f, 118.0f};
+constexpr Rectangle INTRO_BTN_START = {136.0f, 556.0f, 150.0f, 82.0f};
+constexpr Rectangle INTRO_BTN_BACK  = {314.0f, 570.0f, 150.0f, 54.0f};
 
 constexpr Rectangle VS_MODAL      = {280.0f, 160.0f, 360.0f, 352.0f};
 constexpr Rectangle VS_BTN_TOP    = {322.0f, 330.0f, 276.0f, 46.0f};
@@ -194,15 +199,6 @@ const char* UIManager::DifficultyLabel(Difficulty diff) {
         case Difficulty::Hard: return "HARD";
     }
     return "EASY";
-}
-
-const char* UIManager::DifficultySpeedDesc(Difficulty diff) {
-    switch (diff) {
-        case Difficulty::Easy: return "SLOW  -  0.45S / STEP";
-        case Difficulty::Normal: return "NORMAL - 0.25S / STEP";
-        case Difficulty::Hard: return "FAST  -  0.10S / STEP";
-    }
-    return "";
 }
 
 Color UIManager::DifficultyColor(Difficulty diff) {
@@ -618,7 +614,7 @@ void UIManager::UpdateGameOver(Vector2 mouse, bool clicked) {
 
 void UIManager::UpdateSettings(Vector2 mouse, bool clicked) {
     int winW = GetScreenWidth();
-    Rectangle backBtn = {(winW - 180.0f) * 0.5f, 602.0f, 180.0f, 48.0f};
+    Rectangle backBtn = {(winW - 180.0f) * 0.5f, 604.0f, 180.0f, 48.0f};
     Rectangle tabAudio = {winW * 0.5f - 196.0f, 82.0f, 188.0f, 36.0f};
     Rectangle tabKeys  = {winW * 0.5f + 8.0f,   82.0f, 188.0f, 36.0f};
 
@@ -886,10 +882,10 @@ void UIManager::Draw() {
     }
 }
 
-void UIManager::DrawPortraitBackdrop(bool drawCenterShowcase) const {
+void UIManager::DrawPortraitBackdrop(float titleY) const {
     ClearBackground(UI::BG_DEEP);
 
-    // Seamless starry pixel sky across the entire 600x680 canvas (no separated top band)
+    // Seamless starry pixel sky across the entire 600x680 canvas
     float t = static_cast<float>(GetTime());
     for (int i = 0; i < 48; ++i) {
         int sx = (i * 113 + 29) % (UI::MENU_WINDOW_WIDTH - 24) + 12;
@@ -900,12 +896,12 @@ void UIManager::DrawPortraitBackdrop(bool drawCenterShowcase) const {
         DrawRectangle(sx, sy, 2, 2, sc);
     }
 
-    // Subtle drifting miniature SINGLE TILES in symmetric left/right margins
+    // Subtle drifting miniature tiles in the left/right margins
     for (const BgParticle& p : bgParticles) {
         assets.DrawBlockTile(p.tileId, p.x, p.y, p.size, Fade(WHITE, 0.20f));
     }
 
-    // Centered Multi-Color Pixel Hero Title ("TETRIS" + "TETRIS RETRO") integrated into the unified background
+    // Multi-color pixel hero title "TETRIS" + "TETRIS RETRO" sprite
     const char* letters[6] = {"T", "E", "T", "R", "I", "S"};
     const Color letterCols[6] = {
         UI::ACCENT_CYAN, UI::ACCENT_GOLD, UI::ACCENT_PURPLE,
@@ -916,49 +912,21 @@ void UIManager::DrawPortraitBackdrop(bool drawCenterShowcase) const {
     float startX = (UI::MENU_WINDOW_WIDTH - (5.0f * stepX + 40.0f)) * 0.5f;
     for (int i = 0; i < 6; ++i) {
         float lx = startX + i * stepX;
-        float ly = 24.0f + std::floor(std::sin(t * 2.8f + i * 0.55f) * 2.0f);
+        float ly = titleY + std::floor(std::sin(t * 2.8f + i * 0.55f) * 2.0f);
         DrawTextEx(assets.GetFont(), letters[i], {lx + 3.0f, ly + 4.0f}, heroSize, 1.0f, {8, 10, 18, 255});
         DrawTextEx(assets.GetFont(), letters[i], {lx, ly}, heroSize, 1.0f, letterCols[i]);
     }
 
     assets.DrawSprite(SpriteId::TitleTetrisRetro,
-                      {(UI::MENU_WINDOW_WIDTH - 280.0f) * 0.5f, 76.0f, 280.0f, 28.0f});
-
-    if (drawCenterShowcase) {
-        // Symmetrically centered Tetromino Spacecraft & flanking crystals (y = 198..324)
-        float bob = std::floor(std::sin(t * 2.4f) * 3.0f);
-        float cx = UI::MENU_WINDOW_WIDTH * 0.5f;  // 300.0f
-        float cy = 264.0f + bob;
-
-        // Exact mirrored floating Tetromino crystals
-        assets.DrawBlockTile(5, cx - 134.0f, 224.0f - bob * 0.5f, 22.0f);
-        assets.DrawBlockTile(3, cx + 112.0f, 224.0f + bob * 0.5f, 22.0f);
-        assets.DrawBlockTile(4, cx - 100.0f, 276.0f + bob * 0.4f, 16.0f);
-        assets.DrawBlockTile(6, cx + 84.0f,  276.0f - bob * 0.4f, 16.0f);
-
-        // Pixel Tetromino Spacecraft built symmetrically around cx
-        const float ts = 24.0f;
-        assets.DrawBlockTile(7, cx - ts * 0.5f, cy - ts * 1.5f, ts);         // Nose (Red)
-        assets.DrawBlockTile(1, cx - ts * 0.5f, cy - ts * 0.5f, ts);         // Core (Orange)
-        assets.DrawBlockTile(6, cx - ts * 1.5f, cy - ts * 0.5f, ts);         // Left Wing (Purple)
-        assets.DrawBlockTile(2, cx + ts * 0.5f, cy - ts * 0.5f, ts);         // Right Wing (Blue)
-        assets.DrawBlockTile(3, cx - ts * 2.5f, cy + ts * 0.5f, ts);         // Outer Left Fin (Cyan)
-        assets.DrawBlockTile(3, cx + ts * 1.5f, cy + ts * 0.5f, ts);         // Outer Right Fin (Cyan)
-        assets.DrawBlockTile(4, cx - ts * 0.5f, cy + ts * 0.5f, ts);         // Thruster Core (Yellow)
-
-        // Mirrored pixel thruster glow bars
-        float flameH = 6.0f + std::floor(std::abs(std::sin(t * 14.0f)) * 7.0f);
-        DrawRectangleRec({cx - 9.0f, cy + ts * 1.55f, 6.0f, flameH}, UI::ACCENT_GOLD);
-        DrawRectangleRec({cx + 3.0f, cy + ts * 1.55f, 6.0f, flameH}, UI::ACCENT_ORANGE);
-    }
+                      {(UI::MENU_WINDOW_WIDTH - 280.0f) * 0.5f, titleY + 52.0f, 280.0f, 28.0f});
 }
 
 void UIManager::DrawMainMenu() const {
-    DrawPortraitBackdrop(true);
+    DrawPortraitBackdrop(MENU_TITLE_Y);
     Vector2 mouse = GetMousePosition();
     bool mouseDown = IsMouseButtonDown(MOUSE_LEFT_BUTTON);
 
-    // Enlarged Profile Name & Top Scores boxes centered symmetrically beneath title
+    // Ô tên người chơi (bấm để sửa) & ô TOP SCORES
     bool hoverProf = CheckCollisionPointRec(mouse, MENU_PROFILE_CHIP) || editingProfile;
     assets.DrawModalPanel(MENU_PROFILE_CHIP);
     if (editingProfile) {
@@ -967,13 +935,13 @@ void UIManager::DrawMainMenu() const {
         DrawRectangleLinesEx(MENU_PROFILE_CHIP, 1.0f, UI::ACCENT_CYAN);
     }
     assets.DrawSprite(SpriteId::IconPerson,
-                      {MENU_PROFILE_CHIP.x + 14.0f, MENU_PROFILE_CHIP.y + 13.0f, 24.0f, 28.0f});
+                      {MENU_PROFILE_CHIP.x + 14.0f, MENU_PROFILE_CHIP.y + 12.0f, 24.0f, 28.0f});
     std::string tagText = editingProfile
-        ? ("P1: " + profileDraft + (static_cast<int>(GetTime() * 3.0) % 2 == 0 ? "_" : ""))
-        : ("P1: " + profileName);
+        ? profileDraft + (static_cast<int>(GetTime() * 3.0) % 2 == 0 ? "_" : " ")
+        : profileName;
     DrawTextCentered(tagText,
-                     {MENU_PROFILE_CHIP.x + 42.0f, MENU_PROFILE_CHIP.y, MENU_PROFILE_CHIP.width - 52.0f, MENU_PROFILE_CHIP.height},
-                     UI::FONT_BODY, hoverProf ? UI::ACCENT_GOLD : UI::CREAM_TITLE);
+                     {MENU_PROFILE_CHIP.x + 44.0f, MENU_PROFILE_CHIP.y, MENU_PROFILE_CHIP.width - 54.0f, MENU_PROFILE_CHIP.height},
+                     UI::FONT_TEXT, hoverProf ? UI::ACCENT_GOLD : UI::CREAM_TITLE);
 
     bool hoverScores = CheckCollisionPointRec(mouse, MENU_SCORES_CHIP);
     assets.DrawModalPanel(MENU_SCORES_CHIP);
@@ -981,12 +949,12 @@ void UIManager::DrawMainMenu() const {
         DrawRectangleLinesEx(MENU_SCORES_CHIP, 1.0f, UI::ACCENT_GOLD);
     }
     assets.DrawSprite(SpriteId::IconStarGold,
-                      {MENU_SCORES_CHIP.x + 14.0f, MENU_SCORES_CHIP.y + 14.0f, 26.0f, 26.0f});
+                      {MENU_SCORES_CHIP.x + 14.0f, MENU_SCORES_CHIP.y + 13.0f, 26.0f, 26.0f});
     DrawTextCentered("TOP SCORES",
                      {MENU_SCORES_CHIP.x + 44.0f, MENU_SCORES_CHIP.y, MENU_SCORES_CHIP.width - 54.0f, MENU_SCORES_CHIP.height},
-                     UI::FONT_BODY, hoverScores ? UI::ACCENT_GOLD : UI::CREAM_TITLE);
+                     UI::FONT_TEXT, hoverScores ? UI::ACCENT_GOLD : UI::CREAM_TITLE);
 
-    // 3 Mode Buttons + Square Mode Icons centered symmetrically
+    // 3 chế độ chơi
     auto drawModeRow = [&](int idx, SpriteId iconId, SpriteId btnId, Rectangle iconR, Rectangle btnR, Rectangle hitR) {
         bool focused = (menuFocus == idx);
         bool pressed = focused && ((mouseDown && CheckCollisionPointRec(mouse, hitR)) || IsKeyDown(KEY_ENTER));
@@ -995,60 +963,36 @@ void UIManager::DrawMainMenu() const {
         assets.DrawSprite(iconId, ir);
         assets.DrawSpriteButton(btnId, btnR, focused, pressed);
     };
-
     drawModeRow(0, SpriteId::ModeIcon1P, SpriteId::BtnSinglePlayer, MENU_ICON_1P, MENU_BTN_1P, MENU_HIT_1P);
     drawModeRow(1, SpriteId::ModeIcon2P, SpriteId::BtnTwoPlayers,   MENU_ICON_2P, MENU_BTN_2P, MENU_HIT_2P);
     drawModeRow(2, SpriteId::ModeIconAI, SpriteId::BtnPlayVsAI,     MENU_ICON_AI, MENU_BTN_AI, MENU_HIT_AI);
 
-    // Bottom Row: SETTINGS and GUIDE centered symmetrically
+    // SETTINGS & GUIDE
     bool setPressed = (menuFocus == 3) && ((mouseDown && CheckCollisionPointRec(mouse, MENU_BTN_SETTINGS)) || IsKeyDown(KEY_ENTER));
     assets.DrawSpriteButton(SpriteId::BtnSettings, MENU_BTN_SETTINGS, menuFocus == 3, setPressed);
-
     bool guidePressed = (menuFocus == 4) && ((mouseDown && CheckCollisionPointRec(mouse, MENU_BTN_GUIDE)) || IsKeyDown(KEY_ENTER));
     assets.DrawSpriteButton(SpriteId::BtnGuide, MENU_BTN_GUIDE, menuFocus == 4, guidePressed);
-
-    DrawTextCentered("ARROWS / ENTER  |  ESC: EXIT",
-                     {40.0f, 638.0f, 520.0f, 22.0f}, UI::FONT_TINY, UI::TEXT_DIM);
 }
 
 void UIManager::DrawSoloDifficulty() const {
-    DrawPortraitBackdrop(false);
+    DrawPortraitBackdrop(SUBSCREEN_TITLE_Y);
     Vector2 mouse = GetMousePosition();
     bool mouseDown = IsMouseButtonDown(MOUSE_LEFT_BUTTON);
 
-    assets.DrawSprite(SpriteId::IconStarGold, {148.0f, 134.0f, 24.0f, 24.0f});
-    DrawTextCentered("SELECT DIFFICULTY", {178.0f, 132.0f, 244.0f, 28.0f},
-                     UI::FONT_BODY, UI::CREAM_TITLE);
-    assets.DrawSprite(SpriteId::IconStarGold, {428.0f, 134.0f, 24.0f, 24.0f});
-
-    const char* subtitle = "SINGLE PLAYER GRAVITY SPEED";
-    if (pendingMode == ScreenState::PlayVsAI) subtitle = "PLAY VS AI  -  CPU STRENGTH & SPEED";
-    DrawTextCentered(subtitle, {70.0f, 166.0f, 460.0f, 18.0f}, UI::FONT_TINY,
-                     pendingMode == ScreenState::Playing ? UI::TEXT_MUTED : UI::ACCENT_CYAN);
+    DrawTextCentered(pendingMode == ScreenState::PlayVsAI ? "CPU DIFFICULTY" : "SELECT DIFFICULTY",
+                     {60.0f, 146.0f, 480.0f, 30.0f}, UI::FONT_HEADING, UI::CREAM_TITLE);
 
     const SpriteId btnIds[3] = {SpriteId::BtnEasy, SpriteId::BtnMedium, SpriteId::BtnHard};
-    const Difficulty diffs[3] = {Difficulty::Easy, Difficulty::Normal, Difficulty::Hard};
-
     for (int i = 0; i < 3; ++i) {
         Rectangle r = DifficultyBtnRect(i);
         bool focused = (diffFocus == i);
         bool pressed = focused && ((mouseDown && CheckCollisionPointRec(mouse, r)) || IsKeyDown(KEY_ENTER));
         assets.DrawSpriteButton(btnIds[i], r, focused, pressed);
-
-        // Speed caption underneath each difficulty button
-        static const char* versusDesc[3] = {
-            "CPU: NOISY HEURISTIC, SLOW HANDS",
-            "CPU: GREEDY HEURISTIC",
-            "CPU: 2-PIECE LOOKAHEAD, FAST"
-        };
-        DrawTextCentered(pendingMode == ScreenState::PlayVsAI ? versusDesc[i] : DifficultySpeedDesc(diffs[i]),
-                         {70.0f, r.y + r.height + 6.0f, 460.0f, 18.0f},
-                         UI::FONT_SMALL, focused ? DifficultyColor(diffs[i]) : UI::TEXT_MUTED);
     }
 
     bool backFocused = (diffFocus == 3);
     bool backPressed = backFocused && ((mouseDown && CheckCollisionPointRec(mouse, PORTRAIT_BACK_BTN)) || IsKeyDown(KEY_ENTER));
-    DrawModalBackButton(PORTRAIT_BACK_BTN, backFocused, backPressed, "BACK [ESC]");
+    DrawModalBackButton(PORTRAIT_BACK_BTN, backFocused, backPressed, "BACK");
 }
 
 void UIManager::DrawSoloGameplay() const {
@@ -1082,14 +1026,19 @@ void UIManager::DrawSoloGameplay() const {
     }
 
     assets.DrawModalPanel(HUD_INFO_BOX);
-    DrawTextLeft("SCORE", HUD_INFO_BOX.x + 14.0f, HUD_INFO_BOX.y + 22.0f, UI::FONT_TINY, UI::TEXT_MUTED);
-    DrawTextLeft(std::to_string(game.score), HUD_INFO_BOX.x + 14.0f, HUD_INFO_BOX.y + 40.0f, UI::FONT_BODY, UI::CREAM_TITLE);
-
-    DrawTextLeft("LINES", HUD_INFO_BOX.x + 14.0f, HUD_INFO_BOX.y + 88.0f, UI::FONT_TINY, UI::TEXT_MUTED);
-    DrawTextLeft(std::to_string(game.GetLinesCleared()), HUD_INFO_BOX.x + 14.0f, HUD_INFO_BOX.y + 106.0f, UI::FONT_BODY, UI::TEXT_PRIMARY);
-
-    DrawTextLeft("LEVEL", HUD_INFO_BOX.x + 14.0f, HUD_INFO_BOX.y + 154.0f, UI::FONT_TINY, UI::TEXT_MUTED);
-    DrawTextLeft(std::to_string(game.GetLevel()), HUD_INFO_BOX.x + 14.0f, HUD_INFO_BOX.y + 172.0f, UI::FONT_BODY, UI::ACCENT_GOLD);
+    // Chỉ số: nhãn nhỏ + số lớn, canh giữa khung (số dài tự thu nhỏ cho vừa)
+    const char* statNames[3] = {"SCORE", "LINES", "LEVEL"};
+    const std::string statValues[3] = {
+        std::to_string(game.score), std::to_string(game.GetLinesCleared()), std::to_string(game.GetLevel())
+    };
+    const Color statColors[3] = {UI::CREAM_TITLE, UI::TEXT_PRIMARY, UI::ACCENT_GOLD};
+    for (int i = 0; i < 3; ++i) {
+        float y = HUD_INFO_BOX.y + 22.0f + i * 66.0f;
+        DrawTextCentered(statNames[i], {HUD_INFO_BOX.x + 6.0f, y, HUD_INFO_BOX.width - 12.0f, 14.0f},
+                         UI::FONT_LABEL, UI::TEXT_MUTED);
+        DrawTextCentered(statValues[i], {HUD_INFO_BOX.x + 6.0f, y + 18.0f, HUD_INFO_BOX.width - 12.0f, 22.0f},
+                         UI::FONT_STAT, statColors[i]);
+    }
 
     // 3. Right Column: NEXT (top) & PAUSE (bottom)
     assets.DrawSprite(SpriteId::FrameNext, HUD_NEXT_FRAME);
@@ -1136,9 +1085,6 @@ void UIManager::DrawPauseOverlay() const {
     bool pressMenu = (pauseFocus == 3) && ((mouseDown && CheckCollisionPointRec(mouse, PAUSE_BTN_MENU)) || IsKeyDown(KEY_ENTER));
     DrawModalBackButton(PAUSE_BTN_MENU, pauseFocus == 3, pressMenu, "MAIN MENU");
 
-    DrawTextCentered("PRESS P OR ESC TO RESUME",
-                     {PAUSE_MODAL_RECT.x, PAUSE_MODAL_RECT.y + 344.0f, PAUSE_MODAL_RECT.width, 22.0f},
-                     UI::FONT_TINY, UI::TEXT_MUTED);
 }
 
 void UIManager::DrawGameOverOverlay() const {
@@ -1159,7 +1105,7 @@ void UIManager::DrawGameOverOverlay() const {
 
     DrawTextCentered("FINAL SCORE",
                      {OVER_MODAL_RECT.x, OVER_MODAL_RECT.y + 158.0f, OVER_MODAL_RECT.width, 18.0f},
-                     UI::FONT_SMALL, UI::TEXT_MUTED);
+                     UI::FONT_LABEL, UI::TEXT_MUTED);
     DrawTextCentered(std::to_string(game.score),
                      {OVER_MODAL_RECT.x, OVER_MODAL_RECT.y + 182.0f, OVER_MODAL_RECT.width, 34.0f},
                      UI::FONT_TITLE, UI::CREAM_TITLE);
@@ -1167,7 +1113,7 @@ void UIManager::DrawGameOverOverlay() const {
     int best = std::max(scores.BestFor(profileName), game.score);
     DrawTextCentered("BEST: " + std::to_string(best) + "   |   LINES: " + std::to_string(game.GetLinesCleared()),
                      {OVER_MODAL_RECT.x + 16.0f, OVER_MODAL_RECT.y + 234.0f, OVER_MODAL_RECT.width - 32.0f, 22.0f},
-                     UI::FONT_TINY, UI::ACCENT_GOLD);
+                     UI::FONT_LABEL, UI::ACCENT_GOLD);
 
     bool pressRetry = (gameOverFocus == 0) && ((mouseDown && CheckCollisionPointRec(mouse, OVER_BTN_RETRY)) || IsKeyDown(KEY_ENTER));
     assets.DrawSpriteButton(SpriteId::BtnRetry, OVER_BTN_RETRY, gameOverFocus == 0, pressRetry);
@@ -1186,26 +1132,26 @@ void UIManager::DrawSettingsScreen() const {
                      UI::FONT_HEADING, UI::CREAM_TITLE);
 
     float panelX = (winW - 420.0f) * 0.5f;
-    Rectangle mainBox = {panelX, 130.0f, 420.0f, 444.0f};
+    Rectangle mainBox = {panelX, 130.0f, 420.0f, 434.0f};
     assets.DrawModalPanel(mainBox);
 
     Rectangle tabAudio = {winW * 0.5f - 196.0f, 82.0f, 188.0f, 36.0f};
     Rectangle tabKeys  = {winW * 0.5f + 8.0f,   82.0f, 188.0f, 36.0f};
     assets.DrawModalPanel(tabAudio);
-    DrawTextCentered("AUDIO & FX", tabAudio, UI::FONT_SMALL,
+    DrawTextCentered("AUDIO & FX", tabAudio, UI::FONT_TEXT,
                      settingsTab == 0 ? UI::ACCENT_GOLD : UI::TEXT_MUTED);
     assets.DrawModalPanel(tabKeys);
-    DrawTextCentered("CONTROLS", tabKeys, UI::FONT_SMALL,
+    DrawTextCentered("CONTROLS", tabKeys, UI::FONT_TEXT,
                      settingsTab == 1 ? UI::ACCENT_GOLD : UI::TEXT_MUTED);
 
     const Settings& s = game.settings;
     if (settingsTab == 0) {
-        const char* names[6] = {"MUSIC", "BGM VOL", "SFX", "SFX VOL", "TRACK", "SHAKE"};
+        const char* names[6] = {"MUSIC", "MUSIC VOL", "SFX", "SFX VOL", "TRACK", "SHAKE"};
         for (int r = 0; r < 6; ++r) {
             Rectangle row = {panelX + 18.0f, 148.0f + r * 64.0f, 384.0f, 52.0f};
             bool active = (settingsRow == r);
             DrawRectangleLinesEx(row, 1.0f, active ? UI::ACCENT_GOLD : UI::BG_GRID_LINE);
-            DrawTextLeft(names[r], row.x + 16.0f, row.y + 19.0f, UI::FONT_SMALL,
+            DrawTextLeft(names[r], row.x + 16.0f, row.y + 20.0f, UI::FONT_TEXT,
                          active ? UI::ACCENT_GOLD : UI::CREAM_TITLE);
 
             if (r == 0) {
@@ -1219,8 +1165,8 @@ void UIManager::DrawSettingsScreen() const {
             } else if (r == 3) {
                 DrawVolumeBar({panelX + 198.0f, row.y + 13.0f, 176.0f, 26.0f}, s.sfxVolume, s.effects, active);
             } else if (r == 4) {
-                DrawTextLeft(s.track == 0 ? "CRAZY" : "OVERWORLD", row.x + 234.0f, row.y + 20.0f,
-                             UI::FONT_SMALL, UI::ACCENT_CYAN);
+                DrawTextCentered(s.track == 0 ? "CRAZY" : "OVERWORLD", {row.x + 180.0f, row.y, 196.0f, row.height},
+                                 UI::FONT_TEXT, UI::ACCENT_CYAN);
             } else if (r == 5) {
                 DrawTextLeft(s.shake ? "ON" : "OFF", row.x + 280.0f, row.y + 18.0f,
                              UI::FONT_BODY, s.shake ? UI::ACCENT_GREEN : UI::TEXT_MUTED);
@@ -1233,126 +1179,129 @@ void UIManager::DrawSettingsScreen() const {
             bool hov = CheckCollisionPointRec(mouse, row);
             DrawRectangleLinesEx(row, 1.0f, (cap || hov) ? UI::ACCENT_GOLD : UI::BG_GRID_LINE);
             DrawTextLeft(Settings::ActionName(static_cast<Action>(i)), row.x + 14.0f, row.y + 12.0f,
-                         UI::FONT_TINY, UI::TEXT_MUTED);
-            DrawTextLeft(cap ? "PRESS KEY..." : Settings::KeyName(s.keys[i]),
-                         row.x + 250.0f, row.y + 11.0f, UI::FONT_SMALL,
-                         cap ? UI::ACCENT_GREEN : UI::CREAM_TITLE);
+                         UI::FONT_TEXT, UI::TEXT_PRIMARY);
+            DrawTextCentered(cap ? "PRESS KEY" : Settings::KeyName(s.keys[i]),
+                             {row.x + 230.0f, row.y, 146.0f, row.height}, UI::FONT_TEXT,
+                             cap ? UI::ACCENT_GREEN : UI::ACCENT_GOLD);
         }
 
         Rectangle resetBtn = {panelX + 90.0f, 492.0f, 240.0f, 36.0f};
         assets.DrawModalPanel(resetBtn);
-        DrawTextCentered("RESET KEYS", resetBtn, UI::FONT_SMALL, UI::CREAM_TITLE);
+        DrawTextCentered("RESET KEYS", resetBtn, UI::FONT_TEXT, UI::CREAM_TITLE);
 
         if (!settingsNotice.empty()) {
-            DrawTextCentered(settingsNotice, {panelX, 538.0f, 420.0f, 18.0f}, UI::FONT_TINY, UI::ACCENT_CYAN);
+            DrawTextCentered(settingsNotice, {panelX, 536.0f, 420.0f, 18.0f}, UI::FONT_LABEL, UI::ACCENT_CYAN);
         }
     }
 
-    Rectangle backBtn = {(winW - 180.0f) * 0.5f, 602.0f, 180.0f, 48.0f};
+    Rectangle backBtn = {(winW - 180.0f) * 0.5f, 604.0f, 180.0f, 48.0f};
     bool hoverBack = CheckCollisionPointRec(mouse, backBtn);
-    DrawModalBackButton(backBtn, hoverBack, hoverBack && mouseDown, "BACK [ESC]");
+    DrawModalBackButton(backBtn, hoverBack, hoverBack && mouseDown, "BACK");
 }
 
 void UIManager::DrawGuideScreen() const {
     Vector2 mouse = GetMousePosition();
     bool mouseDown = IsMouseButtonDown(MOUSE_LEFT_BUTTON);
+    const Settings& keys = game.settings;
+    auto key = [&](Action a) { return Settings::KeyName(keys.keys[static_cast<int>(a)]); };
 
-    assets.DrawSprite(SpriteId::TitleTetrisRetro,
-                      {(UI::MENU_WINDOW_WIDTH - 260.0f) * 0.5f, 18.0f, 260.0f, 26.0f});
-    assets.DrawSprite(SpriteId::IconQuestion, {208.0f, 54.0f, 24.0f, 28.0f});
-    DrawTextLeft("HOW TO PLAY", 242.0f, 60.0f, UI::FONT_BODY, UI::CREAM_TITLE);
+    assets.DrawSprite(SpriteId::IconQuestion, {188.0f, 30.0f, 24.0f, 28.0f});
+    DrawTextCentered("HOW TO PLAY", {218.0f, 28.0f, 200.0f, 32.0f}, UI::FONT_HEADING, UI::CREAM_TITLE);
 
-    // Controls Panel
-    Rectangle ctrlPanel = {40.0f, 96.0f, 520.0f, 214.0f};
+    // Phím điều khiển (lấy theo Settings hiện tại)
+    Rectangle ctrlPanel = {40.0f, 80.0f, 520.0f, 248.0f};
     assets.DrawModalPanel(ctrlPanel);
-    DrawTextCentered("CONTROLS", {ctrlPanel.x, ctrlPanel.y + 14.0f, ctrlPanel.width, 18.0f},
-                     UI::FONT_SMALL, UI::ACCENT_CYAN);
+    DrawTextCentered("CONTROLS", {ctrlPanel.x, ctrlPanel.y + 14.0f, ctrlPanel.width, 20.0f},
+                     UI::FONT_TEXT, UI::ACCENT_CYAN);
 
-    const char* keys[6] = {"LEFT / RIGHT / AD", "UP / W  &  Z", "DOWN / S", "SPACE", "C", "P / ESC"};
+    const std::string keyText[6] = {
+        key(Action::Left) + " / " + key(Action::Right),
+        key(Action::Rotate) + " / " + key(Action::RotateLeft),
+        key(Action::Down),
+        key(Action::Drop),
+        key(Action::Hold),
+        key(Action::Pause) + " / ESC"
+    };
     const char* acts[6] = {"MOVE", "ROTATE", "SOFT DROP", "HARD DROP", "HOLD", "PAUSE"};
     for (int i = 0; i < 6; ++i) {
-        float ry = ctrlPanel.y + 44.0f + i * 26.0f;
-        DrawTextLeft(keys[i], ctrlPanel.x + 34.0f, ry, UI::FONT_TINY, UI::ACCENT_GOLD);
-        DrawTextLeft(acts[i], ctrlPanel.x + 324.0f, ry, UI::FONT_TINY, UI::TEXT_PRIMARY);
+        float ry = ctrlPanel.y + 50.0f + i * 31.0f;
+        DrawTextLeft(acts[i], ctrlPanel.x + 40.0f, ry, UI::FONT_TEXT, UI::TEXT_PRIMARY);
+        DrawTextLeft(keyText[i], ctrlPanel.x + 270.0f, ry, UI::FONT_TEXT, UI::ACCENT_GOLD);
     }
 
-    // Blocks & Ghost Showcase + Scoring Panel
-    Rectangle scorePanel = {40.0f, 324.0f, 520.0f, 256.0f};
+    // Cách tính điểm
+    Rectangle scorePanel = {40.0f, 344.0f, 520.0f, 240.0f};
     assets.DrawModalPanel(scorePanel);
-    DrawTextCentered("TILES, GHOST & SCORING",
-                     {scorePanel.x, scorePanel.y + 14.0f, scorePanel.width, 18.0f},
-                     UI::FONT_SMALL, UI::ACCENT_GOLD);
+    DrawTextCentered("SCORING", {scorePanel.x, scorePanel.y + 14.0f, scorePanel.width, 20.0f},
+                     UI::FONT_TEXT, UI::ACCENT_GOLD);
 
-    // Display all 7 SINGLE TILES + GHOST tile centered across 520px
-    float startTilesX = scorePanel.x + (scorePanel.width - (7 * 46.0f + 32.0f)) * 0.5f;
-    for (int i = 1; i <= 7; ++i) {
-        assets.DrawBlockTile(i, startTilesX + (i - 1) * 46.0f, scorePanel.y + 42.0f, 32.0f);
+    struct Row { const char* label; const char* points; Color color; };
+    const Row rows[8] = {
+        {"1 LINE",  "+100",  UI::TEXT_PRIMARY}, {"2 LINES", "+300", UI::TEXT_PRIMARY},
+        {"3 LINES", "+500",  UI::TEXT_PRIMARY}, {"TETRIS",  "+800", UI::ACCENT_GOLD},
+        {"T-SPIN",  "+400+", UI::ACCENT_PURPLE}, {"B2B",    "+50%", UI::ACCENT_CYAN},
+        {"COMBO",   "+50 X", UI::ACCENT_GREEN}, {"DROP",    "+1/+2", UI::TEXT_MUTED}
+    };
+    for (int i = 0; i < 8; ++i) {
+        float cx = scorePanel.x + (i % 2 == 0 ? 40.0f : 280.0f);
+        float ry = scorePanel.y + 50.0f + (i / 2) * 34.0f;
+        DrawTextLeft(rows[i].label, cx, ry, UI::FONT_TEXT, rows[i].color);
+        DrawTextLeft(rows[i].points, cx + 120.0f, ry, UI::FONT_TEXT, rows[i].color);
     }
-    assets.DrawGhostTile(3, startTilesX + 7 * 46.0f, scorePanel.y + 42.0f, 32.0f);
-
-    DrawTextLeft("1 LINE    +100",       scorePanel.x + 42.0f,  scorePanel.y + 94.0f,  UI::FONT_TINY, UI::TEXT_PRIMARY);
-    DrawTextLeft("2 LINES   +300",       scorePanel.x + 286.0f, scorePanel.y + 94.0f,  UI::FONT_TINY, UI::TEXT_PRIMARY);
-    DrawTextLeft("3 LINES   +500",       scorePanel.x + 42.0f,  scorePanel.y + 122.0f, UI::FONT_TINY, UI::TEXT_PRIMARY);
-    DrawTextLeft("TETRIS    +800",       scorePanel.x + 286.0f, scorePanel.y + 122.0f, UI::FONT_TINY, UI::ACCENT_GOLD);
-    DrawTextLeft("T-SPIN    +400..1600", scorePanel.x + 42.0f,  scorePanel.y + 150.0f, UI::FONT_TINY, UI::ACCENT_PURPLE);
-    DrawTextLeft("B2B       +50%",       scorePanel.x + 42.0f,  scorePanel.y + 178.0f, UI::FONT_TINY, UI::ACCENT_CYAN);
-    DrawTextLeft("COMBO     +50 X",      scorePanel.x + 286.0f, scorePanel.y + 178.0f, UI::FONT_TINY, UI::ACCENT_GREEN);
-    DrawTextCentered("EVERY 5 LINES = LEVEL UP & FASTER DROP",
-                     {scorePanel.x + 16.0f, scorePanel.y + 216.0f, scorePanel.width - 32.0f, 20.0f},
-                     UI::FONT_TINY, UI::TEXT_MUTED);
+    DrawTextCentered("LEVEL UP EVERY 5 LINES",
+                     {scorePanel.x, scorePanel.y + 196.0f, scorePanel.width, 20.0f},
+                     UI::FONT_LABEL, UI::TEXT_MUTED);
 
     bool hoverBack = CheckCollisionPointRec(mouse, PORTRAIT_BACK_BTN);
-    DrawModalBackButton(PORTRAIT_BACK_BTN, hoverBack, hoverBack && mouseDown, "BACK [ESC]");
+    DrawModalBackButton(PORTRAIT_BACK_BTN, hoverBack, hoverBack && mouseDown, "BACK");
 }
 
 void UIManager::DrawHighScoresScreen() const {
     Vector2 mouse = GetMousePosition();
     bool mouseDown = IsMouseButtonDown(MOUSE_LEFT_BUTTON);
 
-    assets.DrawSprite(SpriteId::IconStarGold, {134.0f, 26.0f, 26.0f, 26.0f});
-    DrawTextCentered("TOP 10 HIGH SCORES", {164.0f, 24.0f, 272.0f, 30.0f},
-                     UI::FONT_BODY, UI::CREAM_TITLE);
-    assets.DrawSprite(SpriteId::IconStarGold, {440.0f, 26.0f, 26.0f, 26.0f});
+    assets.DrawSprite(SpriteId::IconStarGold, {196.0f, 30.0f, 26.0f, 26.0f});
+    DrawTextCentered("TOP SCORES", {226.0f, 28.0f, 180.0f, 32.0f}, UI::FONT_HEADING, UI::CREAM_TITLE);
 
     const char* filters[4] = {"ALL", "EASY", "MED", "HARD"};
     for (int i = 0; i < 4; ++i) {
         Rectangle tab = {44.0f + i * 130.0f, 78.0f, 122.0f, 36.0f};
         assets.DrawModalPanel(tab);
-        DrawTextCentered(filters[i], tab, UI::FONT_SMALL,
+        DrawTextCentered(filters[i], tab, UI::FONT_TEXT,
                          (scoreFilter == i - 1) ? UI::ACCENT_GOLD : UI::TEXT_MUTED);
     }
 
-    Rectangle board = {40.0f, 128.0f, 520.0f, 452.0f};
+    Rectangle board = {40.0f, 128.0f, 520.0f, 456.0f};
     assets.DrawModalPanel(board);
 
-    DrawTextLeft("#",     board.x + 24.0f,  board.y + 18.0f, UI::FONT_TINY, UI::ACCENT_CYAN);
-    DrawTextLeft("NAME",  board.x + 70.0f,  board.y + 18.0f, UI::FONT_TINY, UI::ACCENT_CYAN);
-    DrawTextLeft("SCORE", board.x + 244.0f, board.y + 18.0f, UI::FONT_TINY, UI::ACCENT_CYAN);
-    DrawTextLeft("MODE",  board.x + 354.0f, board.y + 18.0f, UI::FONT_TINY, UI::ACCENT_CYAN);
-    DrawTextLeft("LINES", board.x + 444.0f, board.y + 18.0f, UI::FONT_TINY, UI::ACCENT_CYAN);
-    DrawRectangleRec({board.x + 18.0f, board.y + 38.0f, board.width - 36.0f, 2.0f}, UI::BG_GRID_LINE);
+    const float colRank = board.x + 24.0f, colName = board.x + 72.0f, colScore = board.x + 250.0f;
+    const float colMode = board.x + 350.0f, colLines = board.x + 440.0f;
+    DrawTextLeft("#",     colRank,  board.y + 18.0f, UI::FONT_LABEL, UI::ACCENT_CYAN);
+    DrawTextLeft("NAME",  colName,  board.y + 18.0f, UI::FONT_LABEL, UI::ACCENT_CYAN);
+    DrawTextLeft("SCORE", colScore, board.y + 18.0f, UI::FONT_LABEL, UI::ACCENT_CYAN);
+    DrawTextLeft("MODE",  colMode,  board.y + 18.0f, UI::FONT_LABEL, UI::ACCENT_CYAN);
+    DrawTextLeft("LINES", colLines, board.y + 18.0f, UI::FONT_LABEL, UI::ACCENT_CYAN);
+    DrawRectangleRec({board.x + 18.0f, board.y + 40.0f, board.width - 36.0f, 2.0f}, UI::BG_GRID_LINE);
 
     const auto list = scores.Top(scoreFilter);
     if (list.empty()) {
-        DrawTextCentered("NO SCORES YET", board, UI::FONT_BODY, UI::TEXT_DIM);
+        DrawTextCentered("NO SCORES YET", board, UI::FONT_TEXT, UI::TEXT_DIM);
     } else {
         for (std::size_t i = 0; i < list.size() && i < 10; ++i) {
-            float ry = board.y + 52.0f + static_cast<float>(i) * 38.0f;
+            float ry = board.y + 56.0f + static_cast<float>(i) * 39.0f;
             Color col = (i == 0) ? UI::ACCENT_GOLD : UI::TEXT_PRIMARY;
-            DrawTextLeft(std::to_string(i + 1) + ".", board.x + 24.0f, ry, UI::FONT_SMALL, col);
-            DrawTextLeft(list[i].name, board.x + 70.0f, ry, UI::FONT_SMALL, col);
-            DrawTextLeft(std::to_string(list[i].score), board.x + 244.0f, ry, UI::FONT_SMALL, col);
+            DrawTextLeft(std::to_string(i + 1), colRank, ry, UI::FONT_TEXT, col);
+            DrawTextLeft(list[i].name, colName, ry, UI::FONT_TEXT, col);
+            DrawTextLeft(std::to_string(list[i].score), colScore, ry, UI::FONT_TEXT, col);
             DrawTextLeft(DifficultyLabel(static_cast<Difficulty>(list[i].difficulty)),
-                         board.x + 354.0f, ry, UI::FONT_TINY, UI::TEXT_MUTED);
-            DrawTextLeft(std::to_string(list[i].lines), board.x + 444.0f, ry, UI::FONT_SMALL, UI::TEXT_MUTED);
+                         colMode, ry + 1.0f, UI::FONT_LABEL, UI::TEXT_MUTED);
+            DrawTextLeft(std::to_string(list[i].lines), colLines, ry, UI::FONT_TEXT, UI::TEXT_MUTED);
         }
     }
 
     bool hoverBack = CheckCollisionPointRec(mouse, PORTRAIT_BACK_BTN);
-    DrawModalBackButton(PORTRAIT_BACK_BTN, hoverBack, hoverBack && mouseDown, "BACK [ESC]");
+    DrawModalBackButton(PORTRAIT_BACK_BTN, hoverBack, hoverBack && mouseDown, "BACK");
 }
-
-
 
 // ============================================================================
 // VERSUS SCREENS: PLAY VS AI & TWO PLAYERS (dùng chung lớp cơ sở VersusMatch)
@@ -1503,15 +1452,11 @@ void UIManager::DrawVersusMatch() const {
         rightHud.roleColor = DifficultyColor(diff);
         rightHud.icon = SpriteId::IconRobot;
         rightHud.thinking = live && aiMatch->Bot().IsThinking();
-        rightHud.hints = {"ESC / " + Settings::KeyName(game.settings.keys[static_cast<int>(Action::Pause)]),
-                          "PAUSE"};
     } else {
         leftHud.name = "PLAYER 1";
-        leftHud.role = "P1";
         leftHud.roleColor = UI::ACCENT_CYAN;
 
         rightHud.name = "PLAYER 2";
-        rightHud.role = "P2";
         rightHud.roleColor = UI::ACCENT_ORANGE;
         rightHud.icon = SpriteId::IconPerson;
     }
@@ -1530,12 +1475,11 @@ void UIManager::DrawVersusSideHud(const VersusSideHud& hud) const {
     const Game& board = *hud.board;
     const float w = 112.0f;
 
-    // Có HOLD: HOLD / NEXT / INFO / TAG. Không HOLD: NEXT / INFO / TAG / HINT
+    // Có HOLD: HOLD / NEXT / INFO / TAG. Không HOLD: NEXT / INFO / TAG (giãn đều tới đáy bàn)
     Rectangle holdFrame = {hud.x, 40.0f, w, 126.0f};
     Rectangle nextFrame = hud.showHold ? Rectangle{hud.x, 180.0f, w, 134.0f} : Rectangle{hud.x, 40.0f, w, 134.0f};
-    Rectangle info      = hud.showHold ? Rectangle{hud.x, 328.0f, w, 212.0f} : Rectangle{hud.x, 188.0f, w, 212.0f};
-    Rectangle tag       = hud.showHold ? Rectangle{hud.x, 554.0f, w, 96.0f}  : Rectangle{hud.x, 414.0f, w, 126.0f};
-    Rectangle hintBox   = {hud.x, 554.0f, w, 96.0f};
+    Rectangle info      = hud.showHold ? Rectangle{hud.x, 328.0f, w, 212.0f} : Rectangle{hud.x, 188.0f, w, 260.0f};
+    Rectangle tag       = hud.showHold ? Rectangle{hud.x, 554.0f, w, 96.0f}  : Rectangle{hud.x, 462.0f, w, 188.0f};
 
     if (hud.showHold) {
         assets.DrawSprite(SpriteId::FrameHold, holdFrame);
@@ -1556,37 +1500,38 @@ void UIManager::DrawVersusSideHud(const VersusSideHud& hud) const {
                           nextFrame.width - 28.0f, nextFrame.height - 48.0f};
     board.GetNextBlock().DrawCentered(nextWell, &assets, 18.0f);
 
-    // SCORE / LINES / SENT / INCOMING
+    // SCORE / LINES / SENT / INCOMING: nhãn nhỏ + số lớn, canh giữa
     assets.DrawModalPanel(info);
-    DrawTextLeft("SCORE", info.x + 14.0f, info.y + 18.0f, UI::FONT_TINY, UI::TEXT_MUTED);
-    DrawTextLeft(std::to_string(board.score), info.x + 14.0f, info.y + 34.0f, UI::FONT_BODY, UI::CREAM_TITLE);
-    DrawTextLeft("LINES", info.x + 14.0f, info.y + 66.0f, UI::FONT_TINY, UI::TEXT_MUTED);
-    DrawTextLeft(std::to_string(board.GetLinesCleared()), info.x + 14.0f, info.y + 82.0f, UI::FONT_BODY, UI::TEXT_PRIMARY);
-    DrawTextLeft("SENT", info.x + 14.0f, info.y + 114.0f, UI::FONT_TINY, UI::TEXT_MUTED);
-    DrawTextLeft(std::to_string(hud.garbageSent), info.x + 14.0f, info.y + 130.0f, UI::FONT_BODY, UI::ACCENT_GREEN);
     int incoming = board.GetPendingGarbage();
-    DrawTextLeft("INCOMING", info.x + 14.0f, info.y + 162.0f, UI::FONT_TINY, UI::TEXT_MUTED);
-    DrawTextLeft(std::to_string(incoming), info.x + 14.0f, info.y + 178.0f, UI::FONT_BODY,
-                 incoming > 0 ? UI::ACCENT_RED : UI::TEXT_DIM);
-
-    // Thẻ tên
-    assets.DrawModalPanel(tag);
-    assets.DrawSprite(hud.icon, {tag.x + (w - 26.0f) * 0.5f, tag.y + 12.0f, 26.0f, 28.0f});
-    DrawTextCentered(hud.name, {tag.x + 4.0f, tag.y + 46.0f, w - 8.0f, 18.0f}, UI::FONT_SMALL, UI::CREAM_TITLE);
-    DrawTextCentered(hud.role, {tag.x, tag.y + 68.0f, w, 16.0f}, UI::FONT_TINY, hud.roleColor);
-    if (hud.thinking && static_cast<int>(GetTime() * 4.0) % 2 == 0) {
-        DrawTextCentered("THINKING", {tag.x, tag.y + 94.0f, w, 16.0f}, UI::FONT_TINY, UI::ACCENT_CYAN);
+    const char* names[4] = {"SCORE", "LINES", "SENT", "INCOMING"};
+    const std::string values[4] = {
+        std::to_string(board.score), std::to_string(board.GetLinesCleared()),
+        std::to_string(hud.garbageSent), std::to_string(incoming)
+    };
+    const Color colors[4] = {
+        UI::CREAM_TITLE, UI::TEXT_PRIMARY, UI::ACCENT_GREEN, incoming > 0 ? UI::ACCENT_RED : UI::TEXT_DIM
+    };
+    float step = (info.height - 24.0f) / 4.0f;
+    for (int i = 0; i < 4; ++i) {
+        float y = info.y + 14.0f + i * step;
+        DrawTextCentered(names[i], {info.x + 6.0f, y, w - 12.0f, 14.0f}, UI::FONT_LABEL, UI::TEXT_MUTED);
+        DrawTextCentered(values[i], {info.x + 6.0f, y + 17.0f, w - 12.0f, 22.0f}, UI::FONT_STAT, colors[i]);
     }
 
-    // Gợi ý phím
-    if (!hud.showHold && !hud.hints.empty()) {
-        assets.DrawModalPanel(hintBox);
-        float lineH = 18.0f;
-        float startY = hintBox.y + (hintBox.height - lineH * hud.hints.size()) * 0.5f;
-        for (std::size_t i = 0; i < hud.hints.size(); ++i) {
-            DrawTextCentered(hud.hints[i], {hintBox.x + 4.0f, startY + i * lineH, w - 8.0f, lineH},
-                             UI::FONT_TINY, i == 0 ? UI::ACCENT_GOLD : UI::TEXT_MUTED);
-        }
+    // Thẻ tên: icon, tên, vai trò (canh giữa theo chiều dọc)
+    assets.DrawModalPanel(tag);
+    // Không có dòng vai trò (2P): tên người chơi tô bằng màu vai trò
+    bool hasRole = !hud.role.empty();
+    float groupH = hasRole ? (hud.thinking ? 96.0f : 76.0f) : 54.0f;
+    float groupTop = tag.y + (tag.height - groupH) * 0.5f;
+    assets.DrawSprite(hud.icon, {tag.x + (w - 26.0f) * 0.5f, groupTop, 26.0f, 28.0f});
+    DrawTextCentered(hud.name, {tag.x + 4.0f, groupTop + 36.0f, w - 8.0f, 18.0f}, UI::FONT_TEXT,
+                     hasRole ? UI::CREAM_TITLE : hud.roleColor);
+    if (hasRole) {
+        DrawTextCentered(hud.role, {tag.x + 4.0f, groupTop + 60.0f, w - 8.0f, 16.0f}, UI::FONT_LABEL, hud.roleColor);
+    }
+    if (hud.thinking && static_cast<int>(GetTime() * 4.0) % 2 == 0) {
+        DrawTextCentered("THINKING", {tag.x + 4.0f, groupTop + 80.0f, w - 8.0f, 16.0f}, UI::FONT_LABEL, UI::ACCENT_CYAN);
     }
 }
 
@@ -1604,11 +1549,11 @@ void UIManager::DrawVersusPauseOverlay() const {
     std::string tally = std::string(vsAi ? "YOU " : "P1 ") + std::to_string(match->LeftGame().score) +
                         (vsAi ? "  |  CPU " : "  |  P2 ") + std::to_string(match->RightGame().score);
     DrawTextCentered(tally, {VS_MODAL.x + 16.0f, VS_MODAL.y + 90.0f, VS_MODAL.width - 32.0f, 20.0f},
-                     UI::FONT_SMALL, UI::CREAM_TITLE);
+                     UI::FONT_TEXT, UI::CREAM_TITLE);
     if (vsAi) {
         DrawTextCentered(std::string("CPU LEVEL: ") + DifficultyLabel(match->GetDifficulty()),
                          {VS_MODAL.x + 16.0f, VS_MODAL.y + 120.0f, VS_MODAL.width - 32.0f, 18.0f},
-                         UI::FONT_TINY, DifficultyColor(match->GetDifficulty()));
+                         UI::FONT_LABEL, DifficultyColor(match->GetDifficulty()));
     }
 
     auto pressed = [&](int idx, Rectangle r) {
@@ -1644,20 +1589,20 @@ void UIManager::DrawVersusResultOverlay() const {
     int seconds = static_cast<int>(match->GetElapsedSeconds());
     char timeText[32];
     std::snprintf(timeText, sizeof(timeText), "TIME %d:%02d", seconds / 60, seconds % 60);
-    DrawTextCentered(timeText, {VS_MODAL.x, VS_MODAL.y + 80.0f, VS_MODAL.width, 18.0f},
-                     UI::FONT_TINY, UI::TEXT_MUTED);
+    DrawTextCentered(timeText, {VS_MODAL.x, VS_MODAL.y + 78.0f, VS_MODAL.width, 18.0f},
+                     UI::FONT_LABEL, UI::TEXT_MUTED);
 
-    float col1 = VS_MODAL.x + 40.0f;
-    float col2 = VS_MODAL.x + 210.0f;
+    float col1 = VS_MODAL.x + 36.0f;
+    float col2 = VS_MODAL.x + 196.0f;
     float rowY = VS_MODAL.y + 112.0f;
-    DrawTextLeft(vsAi ? "YOU" : "P1", col1, rowY, UI::FONT_SMALL, UI::ACCENT_CYAN);
-    DrawTextLeft(vsAi ? "CPU" : "P2", col2, rowY, UI::FONT_SMALL, vsAi ? UI::ACCENT_RED : UI::ACCENT_ORANGE);
-    DrawTextLeft("SCORE " + std::to_string(leftBoard.score), col1, rowY + 24.0f, UI::FONT_TINY, UI::CREAM_TITLE);
-    DrawTextLeft("SCORE " + std::to_string(rightBoard.score), col2, rowY + 24.0f, UI::FONT_TINY, UI::CREAM_TITLE);
-    DrawTextLeft("LINES " + std::to_string(leftBoard.GetLinesCleared()), col1, rowY + 44.0f, UI::FONT_TINY, UI::TEXT_PRIMARY);
-    DrawTextLeft("LINES " + std::to_string(rightBoard.GetLinesCleared()), col2, rowY + 44.0f, UI::FONT_TINY, UI::TEXT_PRIMARY);
-    DrawTextLeft("SENT  " + std::to_string(match->GarbageSentByLeft()), col1, rowY + 64.0f, UI::FONT_TINY, UI::ACCENT_GREEN);
-    DrawTextLeft("SENT  " + std::to_string(match->GarbageSentByRight()), col2, rowY + 64.0f, UI::FONT_TINY, UI::ACCENT_GREEN);
+    DrawTextLeft(vsAi ? "YOU" : "P1", col1, rowY, UI::FONT_TEXT, UI::ACCENT_CYAN);
+    DrawTextLeft(vsAi ? "CPU" : "P2", col2, rowY, UI::FONT_TEXT, vsAi ? UI::ACCENT_RED : UI::ACCENT_ORANGE);
+    DrawTextLeft("SCORE " + std::to_string(leftBoard.score), col1, rowY + 28.0f, UI::FONT_LABEL, UI::CREAM_TITLE);
+    DrawTextLeft("SCORE " + std::to_string(rightBoard.score), col2, rowY + 28.0f, UI::FONT_LABEL, UI::CREAM_TITLE);
+    DrawTextLeft("LINES " + std::to_string(leftBoard.GetLinesCleared()), col1, rowY + 50.0f, UI::FONT_LABEL, UI::TEXT_PRIMARY);
+    DrawTextLeft("LINES " + std::to_string(rightBoard.GetLinesCleared()), col2, rowY + 50.0f, UI::FONT_LABEL, UI::TEXT_PRIMARY);
+    DrawTextLeft("SENT  " + std::to_string(match->GarbageSentByLeft()), col1, rowY + 72.0f, UI::FONT_LABEL, UI::ACCENT_GREEN);
+    DrawTextLeft("SENT  " + std::to_string(match->GarbageSentByRight()), col2, rowY + 72.0f, UI::FONT_LABEL, UI::ACCENT_GREEN);
 
     auto pressed = [&](int idx, Rectangle r) {
         return versusFocus == idx && ((mouseDown && CheckCollisionPointRec(mouse, r)) || IsKeyDown(KEY_ENTER));
@@ -1702,51 +1647,44 @@ void UIManager::UpdateTwoPlayersIntro(Vector2 mouse, bool clicked) {
 }
 
 void UIManager::DrawTwoPlayersIntro() const {
-    DrawPortraitBackdrop(false);
+    DrawPortraitBackdrop(SUBSCREEN_TITLE_Y);
     Vector2 mouse = GetMousePosition();
     bool mouseDown = IsMouseButtonDown(MOUSE_LEFT_BUTTON);
 
-    assets.DrawSprite(SpriteId::ModeIcon2P, {152.0f, 112.0f, 28.0f, 28.0f});
-    DrawTextCentered("TWO PLAYERS - CONTROLS", {186.0f, 112.0f, 262.0f, 28.0f}, UI::FONT_BODY, UI::CREAM_TITLE);
+    DrawTextCentered("TWO PLAYERS", {60.0f, 134.0f, 480.0f, 30.0f}, UI::FONT_HEADING, UI::CREAM_TITLE);
 
     const Action actions[5] = {Action::Left, Action::Right, Action::Down, Action::Rotate, Action::Drop};
-    const char* actionNames[5] = {"MOVE LEFT", "MOVE RIGHT", "SOFT DROP", "ROTATE", "HARD DROP"};
+    const char* actionNames[5] = {"LEFT", "RIGHT", "DOWN", "ROTATE", "DROP"};
 
-    auto drawPlayerPanel = [&](Rectangle panel, const char* title, const char* subtitle,
-                               Color accent, const ControlScheme& controls) {
+    auto drawPlayerPanel = [&](Rectangle panel, const char* title, Color accent, const ControlScheme& controls) {
         assets.DrawModalPanel(panel);
-        assets.DrawSprite(SpriteId::IconPerson, {panel.x + 22.0f, panel.y + 16.0f, 22.0f, 26.0f});
-        DrawTextLeft(title, panel.x + 54.0f, panel.y + 18.0f, UI::FONT_BODY, accent);
-        DrawTextLeft(subtitle, panel.x + 54.0f, panel.y + 34.0f, UI::FONT_TINY, UI::TEXT_MUTED);
-        DrawRectangleRec({panel.x + 16.0f, panel.y + 54.0f, panel.width - 32.0f, 2.0f}, UI::BG_GRID_LINE);
+        assets.DrawSprite(SpriteId::IconPerson, {panel.x + 62.0f, panel.y + 14.0f, 22.0f, 26.0f});
+        DrawTextLeft(title, panel.x + 94.0f, panel.y + 20.0f, UI::FONT_TEXT, accent);
+        DrawRectangleRec({panel.x + 16.0f, panel.y + 50.0f, panel.width - 32.0f, 2.0f}, UI::BG_GRID_LINE);
 
         for (int i = 0; i < 5; ++i) {
-            float rowY = panel.y + 68.0f + i * 32.0f;
-            DrawTextLeft(actionNames[i], panel.x + 20.0f, rowY + 6.0f, UI::FONT_TINY, UI::TEXT_PRIMARY);
-            Rectangle keyCap = {panel.x + panel.width - 92.0f, rowY, 74.0f, 22.0f};
+            float rowY = panel.y + 62.0f + i * 31.0f;
+            DrawTextLeft(actionNames[i], panel.x + 22.0f, rowY + 6.0f, UI::FONT_TEXT, UI::TEXT_PRIMARY);
+            Rectangle keyCap = {panel.x + panel.width - 104.0f, rowY, 84.0f, 24.0f};
             DrawRectangleRec(keyCap, UI::BG_DEEP);
             DrawRectangleLinesEx(keyCap, 1.0f, accent);
-            DrawTextCentered(controls.KeyLabel(actions[i]), keyCap, UI::FONT_TINY, UI::ACCENT_GOLD);
+            DrawTextCentered(controls.KeyLabel(actions[i]), keyCap, UI::FONT_TEXT, UI::ACCENT_GOLD);
         }
     };
+    drawPlayerPanel(INTRO_PANEL_P1, "PLAYER 1", UI::ACCENT_CYAN, duoMatch->PlayerOneControls());
+    drawPlayerPanel(INTRO_PANEL_P2, "PLAYER 2", UI::ACCENT_ORANGE, duoMatch->PlayerTwoControls());
 
-    drawPlayerPanel(INTRO_PANEL_P1, "PLAYER 1", "LEFT BOARD", UI::ACCENT_CYAN, duoMatch->PlayerOneControls());
-    drawPlayerPanel(INTRO_PANEL_P2, "PLAYER 2", "RIGHT BOARD", UI::ACCENT_ORANGE, duoMatch->PlayerTwoControls());
-
-    // Luật chung của trận đấu
+    // Luật chính của trận đấu
     assets.DrawModalPanel(INTRO_RULES);
-    DrawTextCentered("MATCH RULES", {INTRO_RULES.x, INTRO_RULES.y + 12.0f, INTRO_RULES.width, 16.0f},
-                     UI::FONT_SMALL, UI::ACCENT_GOLD);
-    const char* rules[4] = {
-        "CLEAR 2+ LINES TO SEND GARBAGE TO YOUR RIVAL",
-        "SPEED RISES WHEN EITHER PLAYER LEVELS UP",
-        "TOP OUT AND YOU LOSE THE ROUND",
-        "ESC: PAUSE THE MATCH"
+    const char* rules[3] = {
+        "CLEAR 2+ LINES TO SEND GARBAGE",
+        "SPEED UP WHEN ANYONE LEVELS UP",
+        "ESC TO PAUSE"
     };
-    for (int i = 0; i < 4; ++i) {
-        DrawTextCentered(rules[i], {INTRO_RULES.x + 12.0f, INTRO_RULES.y + 36.0f + i * 19.0f,
-                                    INTRO_RULES.width - 24.0f, 16.0f},
-                         UI::FONT_TINY, i == 3 ? UI::ACCENT_CYAN : UI::TEXT_MUTED);
+    for (int i = 0; i < 3; ++i) {
+        DrawTextCentered(rules[i], {INTRO_RULES.x + 12.0f, INTRO_RULES.y + 22.0f + i * 26.0f,
+                                    INTRO_RULES.width - 24.0f, 20.0f},
+                         UI::FONT_TEXT, i == 2 ? UI::ACCENT_CYAN : UI::TEXT_MUTED);
     }
 
     bool startPressed = introFocus == 0 &&
@@ -1756,6 +1694,5 @@ void UIManager::DrawTwoPlayersIntro() const {
     bool backPressed = introFocus == 1 &&
         ((mouseDown && CheckCollisionPointRec(mouse, INTRO_BTN_BACK)) || IsKeyDown(KEY_ENTER));
     DrawModalBackButton(INTRO_BTN_BACK, introFocus == 1, backPressed, "BACK");
-
-    DrawTextCentered("ENTER: START  |  ESC: BACK", {40.0f, 638.0f, 520.0f, 22.0f}, UI::FONT_TINY, UI::TEXT_DIM);
 }
+
