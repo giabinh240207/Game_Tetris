@@ -8,16 +8,34 @@ Game có ba chế độ: **chơi đơn**, **đấu với máy** (AI dùng thuậ
 
 ## 📑 Mục lục
 
-- [1. Giới thiệu & Tính năng](#1-giới-thiệu--tính-năng)
-- [2. Cài đặt & Chạy game](#2-cài-đặt--chạy-game)
-- [3. Hướng dẫn chơi](#3-hướng-dẫn-chơi)
-- [4. Kiến trúc OOP](#4-kiến-trúc-oop)
-- [5. Thuật toán AI (Heuristic Search)](#5-thuật-toán-ai-heuristic-search)
-- [6. Kỹ thuật nổi bật trong mã nguồn](#6-kỹ-thuật-nổi-bật-trong-mã-nguồn)
-- [7. Cấu trúc thư mục](#7-cấu-trúc-thư-mục)
-- [8. Dữ liệu lưu trên máy](#8-dữ-liệu-lưu-trên-máy)
-- [9. Xử lý sự cố thường gặp](#9-xử-lý-sự-cố-thường-gặp)
-- [10. Tài liệu liên quan, nguồn tài nguyên & Giấy phép](#10-tài-liệu-liên-quan-nguồn-tài-nguyên--giấy-phép)
+- [🎮 Game Tetris (OOP C++ \& Raylib)](#-game-tetris-oop-c--raylib)
+  - [📑 Mục lục](#-mục-lục)
+  - [1. Giới thiệu \& Tính năng](#1-giới-thiệu--tính-năng)
+    - [Chế độ chơi](#chế-độ-chơi)
+    - [Tính năng gameplay](#tính-năng-gameplay)
+    - [Tính năng giao diện \& hệ thống](#tính-năng-giao-diện--hệ-thống)
+  - [2. Cài đặt \& Chạy game](#2-cài-đặt--chạy-game)
+    - [Yêu cầu](#yêu-cầu)
+    - [2.1. macOS (Intel \& Apple Silicon)](#21-macos-intel--apple-silicon)
+    - [2.2. Windows (MSYS2 / MinGW-w64)](#22-windows-msys2--mingw-w64)
+    - [2.3. Linux (Ubuntu / Debian)](#23-linux-ubuntu--debian)
+  - [3. Hướng dẫn chơi](#3-hướng-dẫn-chơi)
+    - [3.1. Menu chính](#31-menu-chính)
+    - [3.2. Chơi đơn (SINGLE PLAYER)](#32-chơi-đơn-single-player)
+    - [3.3. Đấu với máy (PLAY VS AI)](#33-đấu-với-máy-play-vs-ai)
+    - [3.4. Hai người chơi (TWO PLAYERS)](#34-hai-người-chơi-two-players)
+    - [3.5. Luật đấu hai bàn \& hàng rác](#35-luật-đấu-hai-bàn--hàng-rác)
+    - [3.6. Cách tính điểm](#36-cách-tính-điểm)
+    - [3.7. Mẹo chơi](#37-mẹo-chơi)
+  - [4. Kiến trúc OOP](#4-kiến-trúc-oop)
+    - [4.1. Sơ đồ lớp](#41-sơ-đồ-lớp)
+    - [4.2. Vai trò từng lớp](#42-vai-trò-từng-lớp)
+    - [4.3. Nguyên lý OOP được áp dụng](#43-nguyên-lý-oop-được-áp-dụng)
+  - [5. Thuật toán AI (Heuristic Search)](#5-thuật-toán-ai-heuristic-search)
+  - [6. Kỹ thuật nổi bật trong mã nguồn](#6-kỹ-thuật-nổi-bật-trong-mã-nguồn)
+  - [7. Cấu trúc thư mục](#7-cấu-trúc-thư-mục)
+  - [8. Dữ liệu lưu trên máy](#8-dữ-liệu-lưu-trên-máy)
+  - [9. Xử lý sự cố thường gặp](#9-xử-lý-sự-cố-thường-gặp)
 
 ---
 
@@ -458,11 +476,3 @@ Xóa file tương ứng để đặt lại về mặc định.
 
 ---
 
-## 10. Tài liệu liên quan, nguồn tài nguyên & Giấy phép
-
-- **[doc/Feature.md](doc/Feature.md):** đặc tả tính năng Core & Extended, đối chiếu với mã nguồn và lộ trình.
-- **[doc/Steps_to_development_Tetris.md](doc/Steps_to_development_Tetris.md):** các bước xây dựng game và sơ đồ lớp giai đoạn đầu.
-- **Âm thanh:** nhạc nền [Crazy – MatiasVME](https://opengameart.org/content/chiptune-loop-crazy) và [Overworld Theme – Louswan](https://opengameart.org/content/overworld-theme-0) (CC0); các SFX CC0 khác ghi rõ tác giả và link trong [Sounds/ASSET_SOURCES.md](Sounds/ASSET_SOURCES.md). Tiếng click và các tiếng `tutorial_*.wav` do dự án tự tổng hợp. Nguồn gốc giấy phép của `rotate.mp3` và `clear.mp3` chưa được xác minh.
-- **Font:** Press Start 2P (SIL Open Font License), monogram.
-- **Tham khảo luật chơi:** [TetrisWiki – SRS](https://tetris.wiki/SRS), [TetrisWiki – Tetris Guideline](https://tetris.wiki/Tetris_Guideline). Đây là cài đặt riêng của đồ án, không tự nhận tuân thủ toàn bộ Guideline.
-- **Giấy phép mã nguồn:** **MIT** — xem [LICENSE](LICENSE).

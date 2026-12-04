@@ -51,6 +51,9 @@ constexpr float FONT_BODY = 11.0f;
 constexpr float FONT_SMALL = 9.0f;
 constexpr float FONT_TINY = 8.0f;
 constexpr float FONT_SPACING = 1.0f;
+constexpr float FONT_TEXT = 12.0f;    // Chữ chính trong menu, bảng, nút phụ
+constexpr float FONT_LABEL = 10.0f;   // Nhãn phụ (SCORE, LINES, ...)
+constexpr float FONT_STAT = 16.0f;    // Giá trị chỉ số trong ván chơi
 
 // Difficulty Base Drop Intervals (seconds per step)
 constexpr double DROP_INTERVAL_EASY = 0.45;

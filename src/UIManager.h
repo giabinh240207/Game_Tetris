@@ -38,11 +38,10 @@ struct VersusSideHud {
     bool showHold = false;             // Chỉ hiện khung HOLD khi bàn đó dùng được Hold
     int garbageSent = 0;
     std::string name;
-    std::string role;                  // "YOU", "P1", "P2", "CPU"...
+    std::string role;                  // "YOU", độ khó CPU...; rỗng = chỉ hiện tên
     Color roleColor = WHITE;
     SpriteId icon = SpriteId::IconPerson;
     bool thinking = false;             // Nhấp nháy "THINKING" cho máy
-    std::vector<std::string> hints;    // Gợi ý phím (khi không có khung HOLD)
 };
 
 struct BgParticle {
@@ -78,7 +77,7 @@ private:
     void UpdateVersusMatch(Vector2 mouse, bool clicked);
 
     // Draw handlers
-    void DrawPortraitBackdrop(bool drawCenterShowcase) const;
+    void DrawPortraitBackdrop(float titleY) const;
     void DrawMainMenu() const;
     void DrawSoloDifficulty() const;
     void DrawSoloGameplay() const;
@@ -108,7 +107,6 @@ private:
     void DrawVolumeBar(Rectangle bounds, float value, bool enabled, bool active) const;
 
     static const char* DifficultyLabel(Difficulty diff);
-    static const char* DifficultySpeedDesc(Difficulty diff);
     static Color DifficultyColor(Difficulty diff);
 
     Game& game;
