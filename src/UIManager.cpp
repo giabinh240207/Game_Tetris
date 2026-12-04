@@ -1248,7 +1248,7 @@ void UIManager::DrawGuideScreen() const {
     DrawTextLeft("T-SPIN    +400..1600", scorePanel.x + 42.0f,  scorePanel.y + 150.0f, UI::FONT_TINY, UI::ACCENT_PURPLE);
     DrawTextLeft("B2B       +50%",       scorePanel.x + 42.0f,  scorePanel.y + 178.0f, UI::FONT_TINY, UI::ACCENT_CYAN);
     DrawTextLeft("COMBO     +50 X",      scorePanel.x + 286.0f, scorePanel.y + 178.0f, UI::FONT_TINY, UI::ACCENT_GREEN);
-    DrawTextCentered("EVERY 10 LINES = LEVEL UP & FASTER DROP",
+    DrawTextCentered("EVERY 5 LINES = LEVEL UP & FASTER DROP",
                      {scorePanel.x + 16.0f, scorePanel.y + 216.0f, scorePanel.width - 32.0f, 20.0f},
                      UI::FONT_TINY, UI::TEXT_MUTED);
 
