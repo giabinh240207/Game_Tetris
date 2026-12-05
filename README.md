@@ -408,7 +408,7 @@ Trong kiểm thử tự động (500 khối mỗi ván), mức Hard không thua 
 - **Một quy tắc va chạm duy nhất (`Grid::CanPlace`):** cho phép khối nhô lên trên đỉnh lúc mới sinh, dùng chung cho người chơi, Ghost Piece, Hard Drop và AI.
 - **Xóa và dồn hàng trong một lượt quét `O(R × C)`:** `Grid::ClearFullRows()` duyệt từ đáy lên, vừa xóa vừa dồn hàng.
 - **Cắt vùng vẽ (`BeginScissorMode`)** để khối nhô trên đỉnh không vẽ đè ra ngoài khung bàn.
-- **Cửa sổ đổi kích thước theo màn hình:** `600 × 680` cho menu và chơi đơn, `920 × 680` cho hai bàn.
+- **Cửa sổ đổi kích thước theo màn hình:** `520 × 600` cho menu và các màn phụ, `600 × 680` cho chơi đơn, `920 × 680` cho hai bàn.
 
 ---
 

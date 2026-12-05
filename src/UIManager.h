@@ -26,7 +26,7 @@ enum class ScreenState {
 
 enum class WindowLayout {
     None,
-    PortraitMenu,   // 600 x 680 (Balanced Menu screens matching Solo window)
+    PortraitMenu,   // 520 x 600 (Compact Arcade Menu & Subscreens)
     SoloGame,       // 600 x 680 (Balanced 1P board + HUD)
     VersusArena     // 920 x 680 (Expanded 2P / AI dual arena)
 };
@@ -77,7 +77,10 @@ private:
     void UpdateVersusMatch(Vector2 mouse, bool clicked);
 
     // Draw handlers
-    void DrawPortraitBackdrop(float titleY) const;
+    void DrawStarfield(int width, int height, bool drawCabinetFrame, bool drawMarginTiles) const;
+    void DrawHeroLogo(float titleY) const;
+    void DrawSubscreenHeader(SpriteId icon, const std::string& title, float y = 22.0f) const;
+    void DrawKeyCap(Rectangle bounds, const std::string& label, Color borderColor) const;
     void DrawMainMenu() const;
     void DrawSoloDifficulty() const;
     void DrawSoloGameplay() const;
@@ -107,6 +110,7 @@ private:
     void DrawVolumeBar(Rectangle bounds, float value, bool enabled, bool active) const;
 
     static const char* DifficultyLabel(Difficulty diff);
+    static const char* DifficultyDesc(Difficulty diff, bool vsAi);
     static Color DifficultyColor(Difficulty diff);
 
     Game& game;
