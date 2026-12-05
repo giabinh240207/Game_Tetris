@@ -1,6 +1,5 @@
 # Tài liệu kỹ thuật & Phân tích tính năng: Game Tetris (OOP C++ / Raylib)
 
-
 ## 1. Tổng quan & Bảng tổng hợp tiến độ
 
 Các tính năng của game Tetris được chia thành hai nhóm:
