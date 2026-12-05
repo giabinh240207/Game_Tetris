@@ -4,9 +4,9 @@
 namespace UI {
 
 // Dynamic Window Dimensions
-// 1) Balanced 600 x 680 Menu Window (MAIN_MENU, SOLO_DIFFICULTY, SETTINGS, GUIDE, HIGHSCORES)
-constexpr int MENU_WINDOW_WIDTH = 600;
-constexpr int MENU_WINDOW_HEIGHT = 680;
+// 1) Compact 520 x 600 Arcade Menu Window (MAIN_MENU, SOLO_DIFFICULTY, SETTINGS, GUIDE, HIGHSCORES)
+constexpr int MENU_WINDOW_WIDTH = 520;
+constexpr int MENU_WINDOW_HEIGHT = 600;
 
 // 2) Balanced Solo In-Game Window (PLAYING, PAUSED, GAME_OVER)
 constexpr int GAME_WINDOW_WIDTH = 600;
