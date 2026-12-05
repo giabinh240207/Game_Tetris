@@ -1,8 +1,5 @@
 # Tài liệu kỹ thuật & Phân tích tính năng: Game Tetris (OOP C++ / Raylib)
 
-> Tài liệu này đối chiếu trực tiếp giữa **đặc tả yêu cầu ban đầu** (file `Tính năng của game tetris.pdf` và `Đồ án môn SS004.pdf`) với **mã nguồn OOP hiện tại trong `src/`**, nhằm theo dõi tiến độ, phát hiện các điểm cần vá và định hướng triển khai các tính năng cải tiến.
-
----
 
 ## 1. Tổng quan & Bảng tổng hợp tiến độ
 
