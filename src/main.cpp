@@ -758,6 +758,7 @@ int main()
             EndDrawing();
             continue;
         }
+        game.UpdateStatisticsTime(GetFrameTime());
         bool wasPaused = game.paused;
         bool wasGameOver = game.gameOver;
         if (IsKeyPressed(KEY_F4) ||

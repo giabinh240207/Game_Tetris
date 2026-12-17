@@ -595,6 +595,7 @@ void Game::LockBlock(bool hardDropped){
     int LineClear = grid.ClearFullRows(&clearedRows);
     int previousScore = score;
     AwardLockScore(LineClear, tSpin);
+    statistics.RecordLock(LineClear, tSpin, combo, LineClear > 0 && IsBoardEmpty());
     if(LineClear>0){
         impactStartTime = GetTime();
         impactStrength = static_cast<float>(4 + 2 * LineClear);
@@ -640,6 +641,7 @@ bool Game::BlockFits(Block block){
 
 void Game::Reset()
 {
+    statistics.Reset();
     paused = false;
     hasHold = false;
     canHold = true;
@@ -705,4 +707,20 @@ void Game::AwardLockScore(int cleared, bool tSpin)
     if (continuedBackToBack)
         clearEffectLabel += " B2B";
     if (combo > 0) clearEffectLabel += " COMBO x" + std::to_string(combo + 1);
+}
+
+bool Game::IsBoardEmpty() const
+{
+    for (int row = 0; row < 20; ++row)
+    {
+        for (int col = 0; col < 10; ++col)
+        {
+            if (grid.grid[row][col] != 0)
+            {
+                return false;
+            }
+        }
+    }
+
+    return true;
 }

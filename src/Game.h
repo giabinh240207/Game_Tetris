@@ -2,6 +2,7 @@
 #include "Grid.h"
 #include "Blocks.cpp"
 #include "Settings.h"
+#include "GameStatistics.h"
 
 enum class Difficulty { Easy = 0, Normal = 1, Hard = 2 };
 enum class LightningColorMode { Block = 0, White = 1, Gray = 2 };
@@ -39,6 +40,18 @@ class Game{
         Difficulty GetDifficulty() const { return difficulty; }
         int GetLinesCleared() const { return linesCleared; }
         int GetLevel() const { return 1 + linesCleared / 10; }
+        const GameStatistics& GetStatistics() const
+        {
+            return statistics;
+        }
+
+        void UpdateStatisticsTime(double deltaTime)
+        {
+            if (!paused && !gameOver) {
+                statistics.UpdateTime(deltaTime);
+            }
+        }
+
         double GetDropInterval() const;
         Vector2 GetShakeOffset() const;
         void CycleLightningColorMode();
@@ -52,6 +65,8 @@ class Game{
 
 
     private: 
+        GameStatistics statistics;
+        bool IsBoardEmpty() const;
         bool IsTSpin() const;
         void AwardLockScore(int cleared, bool tSpin);
         bool IsBlockOutSide();
