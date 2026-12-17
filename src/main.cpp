@@ -69,37 +69,65 @@ void DrawButton(Rectangle rect, Color color)
     DrawRectangleRounded(rect, 0.2f, 6, hover ? ColorBrightness(color, 0.18f) : color);
 }
 
-void DrawMenuIcon(int kind, Vector2 center)
+namespace MenuArt {
+constexpr Color ink{27, 26, 86, 255};
+constexpr Color mint{139, 246, 202, 255};
+constexpr Color gold{255, 220, 105, 255};
+constexpr Color sky{112, 206, 255, 255};
+constexpr Color coral{255, 131, 130, 255};
+constexpr Color aqua{66, 243, 214, 255};
+constexpr Color teal{6, 72, 83, 255};
+
+// Three strips leave stepped corners inside the original hit box.
+void Face(Rectangle r, Color color)
 {
-    if (kind == 0) {
-        DrawCircleLines(int(center.x), int(center.y), 14, WHITE);
-        DrawCircleLines(int(center.x), int(center.y), 5, WHITE);
-        for (int i = 0; i < 8; ++i) {
-            float angle = float(i) * 0.785398f;
-            DrawLineEx({center.x + 18 * cosf(angle), center.y + 18 * sinf(angle)},
-                       {center.x + 23 * cosf(angle), center.y + 23 * sinf(angle)}, 3, WHITE);
-        }
-    } else if (kind == 1) {
-        DrawLineEx({center.x - 19, center.y + 14}, {center.x + 19, center.y + 14}, 4, WHITE);
-        DrawLineEx({center.x - 19, center.y + 11}, {center.x - 19, center.y - 12}, 3, WHITE);
-        DrawLineEx({center.x - 19, center.y - 12}, {center.x - 8, center.y - 2}, 3, WHITE);
-        DrawLineEx({center.x - 8, center.y - 2}, {center.x, center.y - 18}, 3, WHITE);
-        DrawLineEx({center.x, center.y - 18}, {center.x + 8, center.y - 2}, 3, WHITE);
-        DrawLineEx({center.x + 8, center.y - 2}, {center.x + 19, center.y - 12}, 3, WHITE);
-        DrawLineEx({center.x + 19, center.y - 12}, {center.x + 19, center.y + 11}, 3, WHITE);
-    } else if (kind == 2) {
-        DrawRectangleLinesEx({center.x - 19, center.y - 16, 18, 31}, 3, WHITE);
-        DrawRectangleLinesEx({center.x + 1, center.y - 16, 18, 31}, 3, WHITE);
-        DrawLineEx({center.x, center.y - 15}, {center.x, center.y + 17}, 2, WHITE);
-        DrawLineEx({center.x - 15, center.y - 9}, {center.x - 5, center.y - 9}, 2, WHITE);
-        DrawLineEx({center.x + 5, center.y - 9}, {center.x + 15, center.y - 9}, 2, WHITE);
-    } else {
-        DrawLineEx({center.x + 5, center.y - 20}, {center.x - 12, center.y + 1}, 5, WHITE);
-        DrawLineEx({center.x - 12, center.y + 1}, {center.x + 3, center.y + 1}, 5, WHITE);
-        DrawLineEx({center.x + 3, center.y + 1}, {center.x - 5, center.y + 20}, 5, WHITE);
-        DrawLineEx({center.x - 5, center.y + 20}, {center.x + 15, center.y - 5}, 5, WHITE);
-    }
+    DrawRectangleRec({r.x + 4, r.y, r.width - 8, r.height}, color);
+    DrawRectangleRec({r.x + 2, r.y + 2, r.width - 4, r.height - 4}, color);
+    DrawRectangleRec({r.x, r.y + 4, r.width, r.height - 8}, color);
 }
+
+void Button(Rectangle r, Color fill, Color border = ink)
+{
+    const bool hover = CheckCollisionPointRec(GetMousePosition(), r);
+    Face(r, ink);
+    r.height -= 3;
+    Face(r, border);
+    const float edge = 2;
+    Face({r.x + edge, r.y + edge, r.width - 2 * edge, r.height - 2 * edge},
+         hover ? ColorBrightness(fill, 0.13f) : fill);
+}
+
+void Tiles(int x)
+{
+    DrawRectangle(x, 59, 15, 15, Color{229, 99, 227, 255});
+    DrawRectangle(x + 19, 59, 15, 15, gold);
+    DrawRectangle(x, 78, 15, 15, aqua);
+    DrawRectangle(x + 19, 78, 15, 15, sky);
+}
+
+void Icon(int kind, int x, int y)
+{
+    static constexpr Color colors[] = {mint, gold, sky, coral};
+    static constexpr const char* pixels[][11] = {
+        {"....###....", ".##.###.##.", ".#########.", "..##...##..",
+         "###.....###", "###.....###", "###.....###", "..##...##..",
+         ".#########.", ".##.###.##.", "....###...."},
+        {".....#.....", "....#.#....", "#...#.#...#", "##.#...#.##",
+         "#.#.....#.#", "#.........#", "#.........#", "#.........#",
+         "###########", "###########", "..........."},
+        {"...........", "####...####", "#...###...#", "#....#....#",
+         "#....#....#", "#....#....#", "#....#....#", "#....#....#",
+         "#....#....#", "####.#.####", "....###...."},
+        {".....####..", "....####...", "...####....", "..####.....",
+         ".#########.", ".########..", ".....###...", "....###....",
+         "...###.....", "..##.......", ".#........."}
+    };
+    for (int row = 0; row < 11; ++row)
+        for (int col = 0; col < 11; ++col)
+            if (pixels[kind][row][col] == '#')
+                DrawRectangle(x + 3 * col - 16, y + 3 * row - 16, 3, 3, colors[kind]);
+}
+} // namespace MenuArt
 
 void DrawFittedText(Font font, const char* value, Rectangle bounds,
                     float preferredSize, Color color, float spacing = 2)
@@ -322,9 +350,13 @@ void DrawStartMenu(Font font, Difficulty selected, const string& profileName,
     ClearBackground(darkBlue);
     DrawRectangleRounded({40, 20, 620, 555}, 0.12f, 8, lightBlue);
     DrawRectangleRounded({55, 30, 590, 94}, 0.18f, 8, darkBlue);
-    DrawFittedText(font, "TETRIS", {55, 30, 590, 94}, 60, WHITE);
+    MenuArt::Tiles(162);
+    MenuArt::Tiles(504);
+    DrawFittedText(font, "TETRIS", {58, 33, 590, 94}, 64, MenuArt::teal);
+    DrawFittedText(font, "TETRIS", {55, 30, 590, 94}, 64, WHITE);
+    DrawFittedText(font, "TETRIS", {56, 30, 590, 94}, 64, WHITE);
     DrawFittedText(font, "PLAYER NAME - CLICK TO EDIT", {75, 127, 545, 30}, 22, WHITE);
-    DrawButton(MENU_NAME, darkBlue);
+    MenuArt::Button(MENU_NAME, darkBlue, editingName ? MenuArt::aqua : MenuArt::ink);
     const string shown = editingName ? draftName : profileName;
     if (shown.empty())
         DrawFittedText(font, "EX: BINH", MENU_NAME, 25, LIGHTGRAY);
@@ -337,8 +369,8 @@ void DrawStartMenu(Font font, Difficulty selected, const string& profileName,
                        MENU_NAME.x + (MENU_NAME.width - textWidth) / 2 + textWidth + 3;
         DrawRectangle(int(std::min(caretX, MENU_NAME.x + MENU_NAME.width - 18)), 169, 3, 29, WHITE);
     }
-    DrawButton(MENU_NAME_SAVE, darkBlue);
-    DrawFittedText(font, "SAVE", MENU_NAME_SAVE, 25, WHITE);
+    MenuArt::Button(MENU_NAME_SAVE, MenuArt::mint);
+    DrawFittedText(font, "SAVE", MENU_NAME_SAVE, 25, MenuArt::ink);
     DrawFittedText(font, nameMessage.empty() ? (profileName.empty() ? "SET NAME BEFORE PLAY" :
                     ("PROFILE: " + profileName).c_str()) : nameMessage.c_str(),
                    {75, 210, 545, 28}, 18, WHITE);
@@ -347,25 +379,35 @@ void DrawStartMenu(Font font, Difficulty selected, const string& profileName,
     for (int i = 0; i < 3; ++i)
     {
         bool active = static_cast<int>(selected) == i;
-        DrawButton(DifficultyButton(i), active ? darkBlue : Fade(darkBlue, 0.45f));
-        DrawFittedText(font, names[i], DifficultyButton(i), 32,
-                       active ? WHITE : LIGHTGRAY);
+        constexpr Color accents[] = {MenuArt::mint, MenuArt::gold, MenuArt::coral};
+        Rectangle r = DifficultyButton(i);
+        MenuArt::Button(r, active ? accents[i] : darkBlue);
+        if (active) {
+            const float x = r.x + r.width - 34;
+            DrawLineEx({x, r.y + 27}, {x + 6, r.y + 33}, 4, MenuArt::ink);
+            DrawLineEx({x + 5, r.y + 33}, {x + 18, r.y + 20}, 4, MenuArt::ink);
+            r.width -= 28;
+        }
+        DrawFittedText(font, names[i], r, 32, active ? MenuArt::ink : WHITE);
     }
-    DrawButton(MENU_START, profileName.empty() || editingName ? Fade(darkBlue, 0.45f) : darkBlue);
-    DrawFittedText(font, profileName.empty() || editingName ? "SAVE NAME FIRST" : "START / ENTER",
-                   MENU_START, 29, WHITE);
-    DrawButton(MENU_SETTINGS, darkBlue);
-    DrawMenuIcon(0, {112, 429});
-    DrawFittedText(font, "SETTINGS", {143, 407, 154, 45}, 25, WHITE);
-    DrawButton(MENU_SCORES, darkBlue);
-    DrawMenuIcon(1, {386, 429});
-    DrawFittedText(font, "HIGHSCORES", {416, 407, 196, 45}, 25, WHITE);
-    DrawButton(MENU_TUTORIAL, darkBlue);
-    DrawMenuIcon(2, {112, 488});
-    DrawFittedText(font, "HOW TO PLAY", {143, 466, 194, 45}, 25, WHITE);
-    DrawButton(MENU_FX_TEST, darkBlue);
-    DrawMenuIcon(3, {386, 488});
-    DrawFittedText(font, "FX TEST", {416, 466, 196, 45}, 25, WHITE);
+    const bool ready = !profileName.empty() && !editingName;
+    MenuArt::Button(MENU_START, ready ? MenuArt::teal : darkBlue,
+                    ready ? MenuArt::aqua : MenuArt::ink);
+    if (ready) {
+        DrawTriangle({244, 358}, {244, 378}, {259, 368}, WHITE);
+        DrawFittedText(font, "START / ENTER", {263, 344, 207, 48}, 29, WHITE);
+    } else {
+        DrawFittedText(font, "SAVE NAME FIRST", MENU_START, 29, LIGHTGRAY);
+    }
+
+    const Rectangle actions[] = {MENU_SETTINGS, MENU_SCORES, MENU_TUTORIAL, MENU_FX_TEST};
+    const char* labels[] = {"SETTINGS", "HIGHSCORES", "HOW TO PLAY", "FX TEST"};
+    for (int i = 0; i < 4; ++i) {
+        const Rectangle r = actions[i];
+        MenuArt::Button(r, darkBlue);
+        MenuArt::Icon(i, int(r.x) + 36, int(r.y) + 21);
+        DrawFittedText(font, labels[i], {r.x + 61, r.y, r.width - 69, r.height - 3}, 25, WHITE);
+    }
     DrawFittedText(font, "ESC - EXIT", {205, 523, 290, 30}, 20, WHITE);
 }
 
