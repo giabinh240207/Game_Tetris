@@ -162,6 +162,36 @@ void DrawOverlayIcon(OverlayAction action, Vector2 center, bool enabled)
             DrawRectangle(int(center.x - 22), int(center.y + offset - 3), 44, 6, ink);
 }
 
+void DrawMatchStats(Font font, const Game& game)
+{
+    const auto& s = game.GetStatistics();
+    const int seconds = static_cast<int>(s.GetElapsedSeconds());
+    DrawRectangle(0, 0, 700, 620, Fade(BLACK, 0.78f));
+    DrawRectangleRounded({35, 165, 630, 295}, 0.10f, 8, lightBlue);
+    DrawFittedText(font, "MATCH STATS", {85, 178, 530, 42}, 34, WHITE);
+
+    auto row = [&](int i, const char* label, int value) {
+        const float x = i < 6 ? 56 : 356;
+        const float y = 228 + (i % 6) * 29;
+        DrawFittedText(font, label, {x, y, 174, 27}, 19, WHITE);
+        DrawFittedText(font, to_string(value).c_str(), {x + 174, y, 102, 27}, 19, WHITE);
+    };
+    row(0, "SCORE", game.score);
+    row(1, "LEVEL", game.GetLevel());
+    row(2, "LINES", game.GetLinesCleared());
+    row(3, "PIECES", s.GetPiecesPlaced());
+    row(4, "MAX COMBO", s.GetMaxCombo());
+    row(5, "T-SPINS", s.GetTSpinCount());
+    row(6, "SINGLE", s.GetSingleClears());
+    row(7, "DOUBLE", s.GetDoubleClears());
+    row(8, "TRIPLE", s.GetTripleClears());
+    row(9, "TETRIS", s.GetTetrisClears());
+    row(10, "PERFECT CLEAR", s.GetPerfectClears());
+    DrawFittedText(font, TextFormat("TIME %02d:%02d   PPS %.2f", seconds / 60,
+                   seconds % 60, s.GetPPS(s.GetElapsedSeconds())), {356, 373, 276, 27}, 18, WHITE);
+    DrawFittedText(font, "RELEASE TAB TO RETURN", {85, 404, 530, 37}, 21, WHITE);
+}
+
 void DrawPauseOverlay(Font font, bool gameOver, bool muted, bool shakeEnabled, bool saveFailed)
 {
     DrawRectangle(0, 0, 700, 620, Fade(BLACK, 0.78f));
@@ -184,7 +214,7 @@ void DrawPauseOverlay(Font font, bool gameOver, bool muted, bool shakeEnabled, b
                        21, active ? WHITE : LIGHTGRAY);
     }
     DrawFittedText(font, saveFailed ? "SCORE SAVE FAILED" :
-                   gameOver ? "RETRY OR MENU" : "ESC / P / F1 TO RESUME",
+                   gameOver ? "RETRY OR MENU  /  HOLD TAB FOR STATS" : "ESC / P / F1 TO RESUME",
                    {85, 404, 530, 37}, 23, saveFailed ? RED : WHITE);
 }
 
@@ -755,6 +785,14 @@ int main()
             }
             BeginDrawing();
             DrawFxPreviewScreen(font, game, settings.shake, previewAutoDrop);
+            EndDrawing();
+            continue;
+        }
+        if (game.gameOver && IsKeyDown(KEY_TAB))
+        {
+            BeginDrawing();
+            ClearBackground(darkBlue);
+            DrawMatchStats(font, game);
             EndDrawing();
             continue;
         }
