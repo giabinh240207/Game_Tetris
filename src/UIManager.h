@@ -104,6 +104,11 @@ private:
     void OpenSettingsFrom(ScreenState origin);
     bool EventTriggered(double interval);
 
+    //Countdown
+    void StartCountdown();
+    bool UpdateCountdown();
+    void DrawCountdown() const;
+
     void DrawTextCentered(const std::string& text, Rectangle bounds, float fontSize, Color color) const;
     void DrawTextLeft(const std::string& text, float x, float y, float fontSize, Color color) const;
     void DrawModalBackButton(Rectangle bounds, bool hovered, bool pressed, const char* label = "BACK") const;
@@ -149,6 +154,9 @@ private:
     double lastDropUpdateTime = 0.0;
     int preGameBestScore = 0;
     bool newRecordAchieved = false;
+
+    //Countdown
+    float countdownRemaining = 0.0f;
 
     std::array<BgParticle, 8> bgParticles = {};
 };
