@@ -8,7 +8,7 @@
 
 int main() {
     // Launch in compact 520 x 600 portrait arcade layout for the Opening Menu
-    InitWindow(UI::MENU_WINDOW_WIDTH, UI::MENU_WINDOW_HEIGHT, "TETRIS RETRO - SS004 UIT");
+    InitWindow(UI::MENU_WINDOW_WIDTH, UI::MENU_WINDOW_HEIGHT, "TETRIS RETRO v2.0 - SS004");
     SetExitKey(KEY_NULL);
     SetTargetFPS(UI::TARGET_FPS);
 
