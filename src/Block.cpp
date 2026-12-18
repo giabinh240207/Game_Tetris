@@ -92,3 +92,20 @@ void Block::UndoRotation() {
         rotationState = static_cast<int>(cells.size()) - 1;
     }
 }
+
+void Block::GenerateRotations(int boxSize) {
+    auto it = cells.find(0);
+    if (it == cells.end()) return;
+
+    // Matrix 90-degree clockwise rotation inside boxSize x boxSize:
+    // (row, col) -> (col, boxSize - 1 - row)
+    for (int state = 1; state < 4; ++state) {
+        const std::vector<Position>& prev = cells[state - 1];
+        std::vector<Position> rotated;
+        rotated.reserve(prev.size());
+        for (const Position& p : prev) {
+            rotated.emplace_back(p.col, boxSize - 1 - p.row);
+        }
+        cells[state] = std::move(rotated);
+    }
+}
