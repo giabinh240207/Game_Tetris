@@ -203,6 +203,61 @@ bool UIManager::EventTriggered(double interval) {
     return false;
 }
 
+void UIManager::StartCountdown() {
+    countdownRemaining = 3.5f;
+}
+
+bool UIManager::UpdateCountdown() {
+    if (countdownRemaining <= 0.0f) {
+        return false;
+    }
+
+    countdownRemaining -= GetFrameTime();
+
+    if (countdownRemaining <= 0.0f) {
+        countdownRemaining = 0.0f;
+        lastDropUpdateTime = GetTime();
+    }
+
+    return true;
+}
+
+void UIManager::DrawCountdown() const {
+    if (countdownRemaining <= 0.0f) {
+        return;
+    }
+
+    std::string text;
+
+    if (countdownRemaining > 0.5f) {
+        int number = static_cast<int>(
+            std::ceil(countdownRemaining - 0.5f)
+        );
+
+        text = std::to_string(number);
+    } else {
+        text = "GO!";
+    }
+
+    Rectangle bounds = {
+        0.0f,
+        0.0f,
+        static_cast<float>(GetScreenWidth()),
+        static_cast<float>(GetScreenHeight())
+    };
+
+    DrawRectangleRec(bounds, Fade(BLACK, 0.55f));
+
+    DrawTextCentered(
+        text,
+        bounds,
+        64.0f,
+        countdownRemaining > 0.5f
+            ? UI::ACCENT_GOLD
+            : GREEN
+    );
+}
+
 const char* UIManager::DifficultyLabel(Difficulty diff) {
     switch (diff) {
         case Difficulty::Easy: return "EASY";
@@ -253,6 +308,7 @@ void UIManager::StartSoloGame(Difficulty diff) {
     lastDropUpdateTime = GetTime();
     state = ScreenState::Playing;
     SyncWindowLayout();
+    StartCountdown();
 }
 
 VersusMatch* UIManager::ActiveMatch() const {
@@ -271,6 +327,7 @@ void UIManager::StartMatch(ScreenState mode, Difficulty diff) {
     }
     versusFocus = 0;
     SyncWindowLayout();
+    StartCountdown();
 }
 
 void UIManager::LeaveVersusToMenu() {
@@ -296,6 +353,10 @@ void UIManager::OpenSettingsFrom(ScreenState origin) {
 void UIManager::Update() {
     SyncWindowLayout();
     UpdateMusicStream(game.music);
+
+    if (UpdateCountdown()) {
+        return;
+    }
 
     if (activeLayout == WindowLayout::PortraitMenu) {
         float dt = GetFrameTime();
@@ -548,6 +609,7 @@ void UIManager::UpdatePaused(Vector2 mouse, bool clicked) {
         game.TogglePause();
         lastDropUpdateTime = GetTime();
         state = ScreenState::Playing;
+        StartCountdown();
         return;
     }
 
@@ -588,6 +650,7 @@ void UIManager::UpdatePaused(Vector2 mouse, bool clicked) {
         game.TogglePause();
         lastDropUpdateTime = GetTime();
         state = ScreenState::Playing;
+        StartCountdown();
     } else if (triggered == 1) {
         game.Click();
         StartSoloGame(game.GetDifficulty());
@@ -971,6 +1034,7 @@ void UIManager::DrawSubscreenHeader(SpriteId icon, const std::string& title, flo
 // SCREEN RENDERERS
 // ============================================================================
 
+
 void UIManager::Draw() {
     switch (state) {
         case ScreenState::MainMenu:
@@ -1013,6 +1077,8 @@ void UIManager::Draw() {
             DrawHighScoresScreen();
             break;
     }
+
+    DrawCountdown();
 }
 
 void UIManager::DrawMainMenu() const {
@@ -1599,6 +1665,7 @@ void UIManager::UpdateVersusMatch(Vector2 mouse, bool clicked) {
     if (match->IsPaused()) {
         if (pauseKey) {
             match->TogglePause();
+            StartCountdown();
             return;
         }
         if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) {
@@ -1622,6 +1689,7 @@ void UIManager::UpdateVersusMatch(Vector2 mouse, bool clicked) {
         if (triggered == 0) {
             game.Click();
             match->TogglePause();
+            StartCountdown();
         } else if (triggered == 1) {
             game.Click();
             StartMatch(state, match->GetDifficulty());
