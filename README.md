@@ -58,6 +58,7 @@ Game có ba chế độ: **chơi đơn**, **đấu với máy** (AI dùng thuậ
 - **Lock delay 0,5 giây** khi khối chạm đáy (tối đa 15 lần gia hạn), giữ phím để di chuyển/rơi liên tục (DAS/ARR).
 - **Tính điểm nâng cao:** xóa 1–4 hàng, **T-Spin**, **Combo**, **Back-to-Back**, cộng điểm Soft Drop / Hard Drop.
 - **Level & tốc độ:** mỗi 5 hàng xóa lên 1 level, khối rơi nhanh hơn ~12% mỗi level.
+- **Bảng xếp hạng:** lưu điểm cao theo tên người chơi, xem từ menu chính.
 - **Hiệu ứng:** tia sét khi Hard Drop (đổi màu bằng `F4`), chớp sáng hàng vừa xóa, điểm thưởng hiện giữa bảng, rung hình khi khối đáp (bật/tắt được).
 
 ### Tính năng giao diện & hệ thống
