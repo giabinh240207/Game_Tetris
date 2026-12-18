@@ -1,6 +1,6 @@
 #include "colors.h"
 
-const Color cyan      = { 24, 210, 230, 255}; // I
+const Color cyan      = {0, 240, 240, 255}; // I
 const Color yellow    = {242, 204,  28, 255}; // O
 const Color magenta   = {188,  54, 236, 255}; // T
 const Color green     = { 44, 214,  68, 255}; // S
