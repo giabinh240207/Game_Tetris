@@ -1,5 +1,6 @@
 #include "Block.h"
 #include <algorithm>
+#include <cmath>
 #include "AssetManager.h"
 #include "UIConstants.h"
 
@@ -90,5 +91,31 @@ void Block::UndoRotation() {
     rotationState--;
     if (rotationState == -1) {
         rotationState = static_cast<int>(cells.size()) - 1;
+    }
+}
+
+void Block::GenerateRotations(int boxSize) {
+    auto it = cells.find(0);
+    if (it == cells.end()) return;
+
+    // Trigonometric rotation matrix around bounding-box center (boxSize - 1) / 2.0
+    constexpr double kHalfPi = 1.5707963267948966;
+    const double center = (boxSize - 1) * 0.5;
+    const std::vector<Position>& base = it->second;
+
+    for (int state = 1; state < 4; ++state) {
+        const double angle = state * kHalfPi;
+        const double cosA = std::cos(angle);
+        const double sinA = std::sin(angle);
+        std::vector<Position> rotated;
+        rotated.reserve(base.size());
+        for (const Position& p : base) {
+            const double dr = p.row - center;
+            const double dc = p.col - center;
+            int newRow = static_cast<int>(std::round(center + dc * sinA + dr * cosA));
+            int newCol = static_cast<int>(std::round(center + dc * cosA - dr * sinA));
+            rotated.emplace_back(newRow, newCol);
+        }
+        cells[state] = std::move(rotated);
     }
 }

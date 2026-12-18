@@ -21,6 +21,9 @@ public:
     int RotationState() const { return rotationState; }
     Position RotationCenter() const { return {rowOffset + 1, colOffset + 1}; }
 
+protected:
+    void GenerateRotations(int boxSize);
+
 private:
     int cellSize;
     int rotationState;
