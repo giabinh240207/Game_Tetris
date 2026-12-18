@@ -252,6 +252,90 @@ std::vector<Block> Game::GetAllBlocks() {
     return {LBlock(), JBlock(), IBlock(), OBlock(), SBlock(), TBlock(), ZBlock()};
 }
 
+
+void Game::DrawDangerZone(const AssetManager* assets) const {
+    // Không hiển thị trong preview, tutorial hoặc Game Over
+    if (previewMode || tutorialMode || gameOver) {
+        return;
+    }
+
+    const int cellSz = grid.getCellSize();
+
+    const int dangerRows = std::min(
+        UI::DANGER_ZONE_ROWS, UI::GRID_ROWS
+    );
+
+    const int boardWidth = UI::GRID_COLS * cellSz;
+    const int zoneHeight = dangerRows * cellSz;
+
+    const bool danger = grid.IsInDangerZone();
+
+    Rectangle dangerArea = {
+        static_cast<float>(boardX),
+        static_cast<float>(boardY),
+        static_cast<float>(boardWidth),
+        static_cast<float>(zoneHeight)
+    };
+
+    // Trạng thái bình thường: vẽ đường phân cách mờ
+    if (!danger) {
+        for (int x = 0; x < boardWidth; x += 12) {
+            DrawRectangle(
+                boardX + x,
+                boardY + zoneHeight - 2,
+                std::min(6, boardWidth - x),
+                2,
+                Fade(UI::SLATE_LIGHT, 0.35f)
+            );
+        }
+
+        return;
+    }
+
+    // Trạng thái nguy hiểm: phủ màu đỏ lên vùng cảnh báo
+    DrawRectangleRec(
+        dangerArea,
+        Fade(UI::ACCENT_RED, 0.20f)
+    );
+
+    // Vẽ đường viền màu đỏ
+    DrawRectangleLinesEx(
+        dangerArea,
+        2.0f,
+        UI::ACCENT_RED
+    );
+
+    // Nội dung cảnh báo
+    const char* warning = "DANGER ZONE";
+
+    Font font = (assets != nullptr)
+        ? assets->GetFont()
+        : GetFontDefault();
+
+    const float fontSize = 12.0f;
+    const float spacing = UI::FONT_SPACING;
+
+    Vector2 textSize = MeasureTextEx(
+        font, warning, fontSize, spacing
+    );
+
+    Vector2 textPosition = {
+        boardX + (boardWidth - textSize.x) / 2.0f,
+        static_cast<float>(boardY) - 26.0f
+    };
+
+    DrawTextEx(
+        font,
+        warning,
+        textPosition,
+        fontSize,
+        spacing,
+        UI::ACCENT_RED
+    );
+}
+
+
+
 void Game::Draw(const AssetManager* assets) {
     int cellSz = grid.getCellSize();
     if (assets != nullptr) {
@@ -382,6 +466,7 @@ void Game::Draw(const AssetManager* assets) {
     }
 
     EndScissorMode();
+    DrawDangerZone(assets);
 }
 
 bool Game::IsActionDown(Action action, int fallbackWasdKey) const {
