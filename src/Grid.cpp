@@ -45,6 +45,24 @@ bool Grid::IsCellEmpty(int row, int col) const {
     return grid[row][col] == 0;
 }
 
+
+bool Grid::IsInDangerZone() const {
+    const int dangerRows = std::min(
+        UI::DANGER_ZONE_ROWS, numRows
+    );
+
+    for (int row = 0; row < dangerRows; ++row) {
+        for (int col = 0; col < numColumns; ++col) {
+            if (grid[row][col] != 0) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+
 bool Grid::CanPlace(const Block& block) const {
     for (const Position& item : block.GetCellPosition()) {
         if (item.col < 0 || item.col >= numColumns || item.row >= numRows) return false;

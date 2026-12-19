@@ -95,6 +95,7 @@ public:
     Settings settings;
 
 private:
+    void DrawDangerZone(const AssetManager* assets) const;
     bool IsActionDown(Action action, int fallbackWasdKey = 0) const;
     bool IsActionPressed(Action action, int fallbackWasdKey = 0) const;
     bool IsTSpin() const;

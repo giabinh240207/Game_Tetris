@@ -22,6 +22,7 @@ constexpr int TARGET_FPS = 60;
 constexpr int GRID_ROWS = 20;
 constexpr int GRID_COLS = 10;
 constexpr int CELL_SIZE = 30;
+constexpr int DANGER_ZONE_ROWS = 4;
 constexpr int BOARD_WIDTH = GRID_COLS * CELL_SIZE;   // 300 px
 constexpr int BOARD_HEIGHT = GRID_ROWS * CELL_SIZE;  // 600 px
 constexpr int BOARD_BEZEL = 10;
