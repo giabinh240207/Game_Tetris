@@ -4,6 +4,10 @@
 
 Game có ba chế độ: **chơi đơn**, **đấu với máy** (AI dùng thuật toán Heuristic Search) và **hai người chơi** trên cùng một bàn phím.
 
+| Menu chính (`520 × 600`) | Chơi đơn (`600 × 680`) | Đấu với máy AI (`920 × 680`) |
+|:---:|:---:|:---:|
+| ![Menu chính](doc/images/new_main_menu.png) | ![Chơi đơn](doc/images/new_main_solo.png) | ![Đấu với máy AI](doc/images/new_main_versus_ai.png) |
+
 ---
 
 ## 📑 Mục lục
@@ -59,6 +63,7 @@ Game có ba chế độ: **chơi đơn**, **đấu với máy** (AI dùng thuậ
 - **Tính điểm nâng cao:** xóa 1–4 hàng, **T-Spin**, **Combo**, **Back-to-Back**, cộng điểm Soft Drop / Hard Drop.
 - **Level & tốc độ:** mỗi 5 hàng xóa lên 1 level, khối rơi nhanh hơn ~12% mỗi level.
 - **Bảng xếp hạng:** lưu điểm cao theo tên người chơi, xem từ menu chính.
+- **Đếm ngược vào ván (Countdown):** đếm ngược `3 → 2 → 1 → GO!` trước khi khối bắt đầu rơi để người chơi sẵn sàng.
 - **Hiệu ứng:** tia sét khi Hard Drop (đổi màu bằng `F4`), chớp sáng hàng vừa xóa, điểm thưởng hiện giữa bảng, rung hình khi khối đáp (bật/tắt được).
 
 ### Tính năng giao diện & hệ thống
@@ -270,6 +275,7 @@ classDiagram
         +Rotate()
         +UndoRotation()
         +GetCellPosition()
+        #GenerateRotations(boxSize)
     }
     class LBlock
     class IBlock
@@ -349,8 +355,8 @@ classDiagram
 | Lớp | File | Trách nhiệm |
 |---|---|---|
 | `Position` | `src/position.*` | Tọa độ ô `(row, col)`. |
-| `Block` | `src/Block.*` | Lớp cơ sở của khối: `id`, các trạng thái xoay, vị trí; di chuyển, xoay, vẽ. |
-| `LBlock` … `ZBlock` | `src/Blocks.*` | 7 lớp con **kế thừa** `Block`, mỗi lớp khai báo hình dạng 4 trạng thái xoay và vị trí xuất hiện. |
+| `Block` | `src/Block.*` | Lớp cơ sở của khối: `id`, sinh 4 trạng thái xoay bằng phép xoay ma trận `GenerateRotations()`, di chuyển, xoay, vẽ. |
+| `LBlock` … `ZBlock` | `src/Blocks.*` | 7 lớp con **kế thừa** `Block`, chỉ khai báo trạng thái gốc `cells[0]` rồi gọi `GenerateRotations()` và vị trí xuất hiện. |
 | `Grid` | `src/Grid.*` | Lưới `20 × 10`: quy tắc va chạm duy nhất `CanPlace()`, xóa và dồn hàng, chèn hàng rác. |
 | `RotationSystem` | `src/RotationSystem.*` | Bảng xoay **SRS** + wall kick, dùng **chung** cho người chơi và AI. |
 | `Game` | `src/Game.*` | Luật chơi của **một bàn**: 7-Bag, nhận phím, trọng lực, lock delay, Hold, tính điểm, hàng rác, hiệu ứng, âm thanh (RAII). `Game(false)` tạo bàn không mở âm thanh để hai bàn chạy cùng lúc. |
@@ -406,6 +412,7 @@ Trong kiểm thử tự động (500 khối mỗi ván), mức Hard không thua 
 
 - **Vòng lặp game 60 FPS tách nhịp rơi:** vẽ và nhận phím mỗi khung hình; trọng lực chạy theo bộ đếm thời gian riêng của từng bàn.
 - **7-Bag với `std::mt19937`:** rút ngẫu nhiên từng khối khỏi túi 7 khối, hết túi mới nạp lại.
+- **Sinh trạng thái xoay bằng phép xoay ma trận (`Block::GenerateRotations`):** chỉ định nghĩa trạng thái gốc `cells[0]` rồi xoay 90° theo công thức $(r, c) \mapsto (c, N - 1 - r)$, giảm lặp code trong `src/Blocks.cpp` và đảm bảo chuẩn SRS.
 - **Một quy tắc va chạm duy nhất (`Grid::CanPlace`):** cho phép khối nhô lên trên đỉnh lúc mới sinh, dùng chung cho người chơi, Ghost Piece, Hard Drop và AI.
 - **Xóa và dồn hàng trong một lượt quét `O(R × C)`:** `Grid::ClearFullRows()` duyệt từ đáy lên, vừa xóa vừa dồn hàng.
 - **Cắt vùng vẽ (`BeginScissorMode`)** để khối nhô trên đỉnh không vẽ đè ra ngoài khung bàn.
@@ -423,8 +430,9 @@ Game_Tetris/
 ├── Sounds/                  # Nhạc nền, SFX và ASSET_SOURCES.md (nguồn & giấy phép)
 ├── data/                    # Dữ liệu người chơi trên máy (tự tạo, không commit)
 ├── doc/
+│   ├── images/                          # Ảnh chụp cửa sổ game thực tế (so sánh bản cũ & mới)
 │   ├── Feature.md                       # Đặc tả tính năng & đối chiếu mã nguồn
-│   └── Steps_to_development_Tetris.md   # Các bước phát triển & sơ đồ lớp ban đầu
+│   └── Steps_to_development_Tetris.md   # Các bước phát triển, sơ đồ lớp OOP, so sánh bản cũ/mới & danh mục asset
 ├── scripts/
 │   ├── build-windows.ps1                # Build trên Windows (MSYS2)
 │   ├── package-windows.ps1              # Đóng gói bản chơi portable cho Windows

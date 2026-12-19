@@ -1,6 +1,5 @@
 #include "Block.h"
 #include <algorithm>
-#include <cmath>
 #include "AssetManager.h"
 #include "UIConstants.h"
 
