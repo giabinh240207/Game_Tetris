@@ -1,5 +1,6 @@
 #include "Block.h"
 #include <algorithm>
+#include <cmath>
 #include "AssetManager.h"
 #include "UIConstants.h"
 
@@ -97,8 +98,7 @@ void Block::GenerateRotations(int boxSize) {
     auto it = cells.find(0);
     if (it == cells.end()) return;
 
-    // Matrix 90-degree clockwise rotation inside boxSize x boxSize:
-    // (row, col) -> (col, boxSize - 1 - row)
+    
     for (int state = 1; state < 4; ++state) {
         const std::vector<Position>& prev = cells[state - 1];
         std::vector<Position> rotated;
