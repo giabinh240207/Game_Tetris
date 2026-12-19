@@ -15,6 +15,7 @@ public:
     int grid[UI::GRID_ROWS][UI::GRID_COLS];
     bool IsCellEmpty(int row, int column) const;
     int ClearFullRows(std::vector<int>* clearedRows = nullptr);
+    bool IsInDangerZone() const;
 
     // Quy tắc va chạm duy nhất cho cả người chơi lẫn AI:
     // ô phải nằm trong cột hợp lệ, không vượt đáy và không đè ô đã khóa

@@ -65,6 +65,9 @@ Game có ba chế độ: **chơi đơn**, **đấu với máy** (AI dùng thuậ
 - **Bảng xếp hạng:** lưu điểm cao theo tên người chơi, xem từ menu chính.
 - **Đếm ngược vào ván (Countdown):** đếm ngược `3 → 2 → 1 → GO!` trước khi khối bắt đầu rơi để người chơi sẵn sàng.
 - **Hiệu ứng:** tia sét khi Hard Drop (đổi màu bằng `F4`), chớp sáng hàng vừa xóa, điểm thưởng hiện giữa bảng, rung hình khi khối đáp (bật/tắt được).
+- **Countdown:** đếm ngược `3 → 2 → 1 → GO!` trước khi bắt đầu hoặc chơi lại ván đấu. Tạm khóa gameplay input và gravity trong quá trình đếm ngược.
+- **Danger Zone:** cảnh báo trực quan khi các locked blocks tiến vào 4 hàng trên cùng của bàn chơi. Hiển thị vùng cảnh báo màu đỏ và tự động biến mất khi các khối gạch rời khỏi vùng nguy hiểm.
+
 
 ### Tính năng giao diện & hệ thống
 - Giao diện **pixel retro** dùng sprite trong `Assets/sprites/` và font **Press Start 2P**; điều khiển được bằng cả chuột và bàn phím.
